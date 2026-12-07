@@ -8,6 +8,19 @@ GitHub Pages serve a raiz. **Nenhum dado da empresa entra aqui** (nomes de clien
 Os dados ficam no repo privado `davileles/mellpe-dados`, lido e gravado só pelo proxy.
 O `.gitignore` bloqueia `preview*.html`, `amostra/`, `*.xlsx`, `*.xlsm`, `node_modules`.
 
+## Como trabalhar neste repositório (vale para qualquer pessoa e qualquer sessão do Claude)
+Mais de uma pessoa trabalha aqui, cada uma com o seu Claude. Estas regras valem para todas.
+- **Idioma**: responder e escrever sempre em português (PT-BR): interface, comentários e mensagens de commit.
+- **Antes de editar**: `git fetch origin main` e partir do estado atual da `main`. Nunca editar a partir de cópia antiga nem reescrever `index.html` ou `proxy/server.js` inteiros a partir de saída de ferramenta (pode vir cortada): usar patches pontuais.
+- **Commit e push direto na `main`**, sem branch e sem pull request. Antes de enviar: validar (seção "Validação antes de commitar"), mostrar à pessoa o que muda (arquivo + resumo) e esperar o OK dela.
+- **Push recusado** → `git pull --rebase origin main` e enviar de novo. **Nunca `push --force`**: outra pessoa pode ter publicado nesse meio-tempo.
+- **Todo push publica em produção**: a página sai no GitHub Pages em 1 a 10 minutos; mudança em `proxy/**` faz o Railway publicar o proxy sozinho. Não pedir redeploy manual.
+- **Nada fixo no código**: todo parâmetro, lista ou regra de negócio tem que ser ajustável por tela dentro de Configurações (gravado no `config.json`). Valor fixo só como padrão inicial.
+- **Dados e segredos**: o repositório de dados (`mellpe-dados`) e o Railway são acessados só pelo Davi. Quem não tem esse acesso trabalha no código e testa pelo preview com dados fictícios (seção "Preview") ou pelo painel publicado. Precisou de variável de ambiente nova, mudança no Railway ou ajuste direto nos dados: pedir ao Davi. Nunca colocar token, senha, e-mail de pessoa ou dado da empresa neste repositório.
+- **Quem entra no painel** é definido em Configurações › Acesso (ou pelo Davi), nunca no código.
+- **Documentação junto**: mudou arquitetura, rota, regra de cálculo ou regra de negócio → atualizar este `CLAUDE.md` no mesmo commit.
+- **Visual**: seguir a seção "Design system" (tokens, componentes, ícones Phosphor); não criar estilo paralelo.
+
 ## Arquivos
 | Arquivo | O que é |
 |---|---|
@@ -136,9 +149,7 @@ No preview não há login; o usuário é tratado como admin validado (e-mail de 
 - Dados: repo privado `davileles/mellpe-dados`.
 
 ## Pendências
-- Estado atual de `mellpe-dados` (incidente de 07/12/2026): só `vendas/2026-08.json` e `meta.json` sem `vendas`. A leitura já mostra vendas recalculado; para consertar de vez, reenviar o arquivo do robô em Importar dados (a gravação atômica completa os meses e o meta no mesmo commit).
 - Variáveis secretas do proxy que o Davi preenche no Railway: `RESEND_API_KEY`, `EMAIL_FROM`, `GITHUB_TOKEN` (escrita em `mellpe-dados`).
-- `config.json` ainda não existe no repo de dados: até o 1º "Salvar" em Configurações vale o padrão (validação ligada, só os e-mails de `ALLOWED_EMAILS`).
 - Telas Boletos e Custos (Dashboard) aguardam definição de como os dados saem do sistema.
 - Compras: definir de onde sai o relatório (o robô só exporta vendas por item).
 - ~50 produtos da base de amostra caem em "sem grupo definido" (lista em Configurações): o gerente decide se cria grupos para eles.
