@@ -1,0 +1,5 @@
+preview*.html
+amostra/
+*.xlsx
+*.xlsm
+node_modules
