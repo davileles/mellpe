@@ -141,6 +141,7 @@ label.campo>span,.rot-campo{display:block;font-size:10px;font-weight:700;color:v
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:var(--sombra)}
 .kpi .rot{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
 .kpi .val{font-size:24px;font-weight:800;margin:5px 0 2px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .val.longo{font-size:19px}
 .kpi .det{font-size:11px;color:var(--muted);font-weight:500}
 .kpi.destaque{border-left:4px solid var(--accent)}
 .pos{color:var(--green)}.neg{color:var(--red)}.aten{color:var(--amber-txt)}
@@ -181,8 +182,6 @@ table.tabela{width:100%;border-collapse:collapse;font-size:12.5px}
 .chev{width:13px!important;height:13px!important;margin-right:6px;vertical-align:-2px;transition:transform .15s;color:var(--muted)}
 tr.aberto .chev{transform:rotate(90deg)}
 .fornecedores{color:var(--muted);font-size:11.5px;font-weight:500}
-.barra-mini{display:inline-block;height:6px;border-radius:3px;background:var(--card-deep);vertical-align:middle;margin-left:8px}
-.barra-mini i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 
 /* ══ AVISOS, TAGS, VAZIOS ══ */
 .aviso{display:flex;gap:10px;align-items:flex-start;background:var(--amber-dim);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:1.5;color:var(--text)}
@@ -210,6 +209,51 @@ tr.aberto .chev{transform:rotate(90deg)}
 .busca{position:relative;max-width:460px}
 .busca .ic{position:absolute;left:12px;top:12px;width:15px;height:15px;color:var(--muted)}
 .busca input{padding-left:36px;width:100%}
+
+/* ══ VISUAIS DOS PAINÉIS — tendência nos KPIs, barras nas tabelas, mapa de calor, treemap ══ */
+/* Tintas de texto sobre cor de dado (grupo/mapa): iguais nos dois temas, escolhidas por contraste em JS. */
+:root{--tinta-clara:#FFFFFF;--tinta-escura:#1E2A1F}
+.kpi-tend{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+.tend{display:inline-flex;align-items:center;gap:3px;font-weight:800;white-space:nowrap}
+.tend .ic{width:11px;height:11px}
+.tend.neutro{color:var(--muted)}
+.kpi{display:flex;flex-direction:column}
+.spark{display:block;width:100%;height:38px;margin-top:auto;padding-top:10px;overflow:visible;flex:none}
+.spark .sl{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark .sd{stroke-dasharray:3 3}
+.spark .sa{fill:var(--accent-dim);stroke:none}
+.spark .sp{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+.vbar{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;width:100%}
+.vbar-t{flex:none;width:44px;height:6px;border-radius:3px;background:var(--card-deep);overflow:hidden}
+.vbar-t i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.tabela tr.total .vbar-t{visibility:hidden}
+.legenda-viz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:11px;color:var(--muted);font-weight:600}
+.sw{display:inline-block;width:12px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.resumo-viz{font-size:12.5px;font-weight:600;color:var(--muted);margin:-4px 0 10px}
+.resumo-viz b{color:var(--text);font-weight:800}
+/* Mapa de calor (calendário do mês) */
+.calor{container-type:inline-size}
+.calor-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.calor-cab{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:center;padding-bottom:3px}
+.calor-cel{border-radius:6px;min-height:46px;padding:4px 4px 3px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;line-height:1.15;overflow:hidden;min-width:0}
+.calor-cel .cd{font-weight:700}
+.calor-cel .cv{font-weight:800;font-size:9.5px;white-space:nowrap;overflow:hidden;text-align:right;letter-spacing:-.2px}
+.calor-cel.fora{background:transparent}
+.calor-cel.zero{background:var(--card-deep);color:var(--muted)}
+.calor-cel.futuro{background:transparent;border:1px dashed var(--border-ctrl);color:var(--muted)}
+@container (max-width:300px){.calor-cel .cv{display:none}.calor-cel{min-height:34px}}
+.calor-esc{display:inline-flex;gap:2px;vertical-align:middle;margin:0 4px}
+.calor-esc i{width:18px;height:10px;border-radius:2px;display:block}
+/* Treemap do mix */
+.treemap{position:relative;height:280px;border-radius:10px;overflow:hidden}
+.tm{position:absolute;border:1px solid var(--surface);border-radius:7px;padding:6px 8px;overflow:hidden;display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.2;min-width:0}
+.tm b{font-weight:800;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista-conc.compacta{margin-top:12px;gap:8px}
+.lista-conc.compacta .conc{padding:8px 10px}
+.lista-conc.compacta .val{font-size:16px;margin-top:2px}
+.lista-conc.compacta .trilho{margin-top:6px;height:4px}
+.sub-viz{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 8px}
 
 /* ══ ABA DADOS ══ */
 .situacao{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;font-size:12.5px}
@@ -317,6 +361,9 @@ select.mini-sel{padding-right:28px}
   .tabela-wrap{margin:0 -14px;padding:0 14px}
   .grafico{height:260px}
   .lista-conc{grid-template-columns:1fr}
+  .lista-conc.compacta{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .treemap{height:240px}
+  .vbar-t{width:32px}
   .controles{width:100%}
   .controles select.sel{flex:1;min-width:0}
   .tabela-grupos thead{display:none}
@@ -864,8 +911,98 @@ function kpi(rotulo, valor, detalhe, opcoes) {
   const o = opcoes || {};
   return '<div class="kpi' + (o.destaque ? ' destaque' : '') + '"' + (o.id ? ' data-kpi="' + o.id + '"' : '') + '>' +
     '<div class="rot">' + rotulo + '</div>' +
-    '<div class="val num' + (o.cls ? ' ' + o.cls : '') + '">' + valor + '</div>' +
-    (detalhe ? '<div class="det">' + detalhe + '</div>' : '') + '</div>';
+    '<div class="val num' + (o.cls ? ' ' + o.cls : '') + (String(valor).replace(/<[^>]*>/g, '').length > 13 ? ' longo' : '') + '">' + valor + '</div>' +
+    (o.tend ? '<div class="kpi-tend">' + o.tend + '</div>' : '') +
+    (detalhe ? '<div class="det">' + detalhe + '</div>' : '') +
+    (o.spark || '') + '</div>';
+}
+/* Tendência de um indicador: seta + sinal + texto (nunca só cor).
+   o.bom: 1 = subir é bom, -1 = subir é ruim, 0 = neutro. o.pp: variação em pontos percentuais (frações).
+   o.ref: texto da comparação (ex.: "vs. mar/2026"). */
+function tendencia(novo, ant, o) {
+  o = o || {};
+  const ref = o.ref ? ' <span>' + o.ref + '</span>' : '';
+  if (!isFinite(novo) || ant == null || !isFinite(ant)) return '';
+  let dif, txt;
+  if (o.pp) {
+    dif = novo - ant;
+    const v = Math.round(dif * 1000) / 10;
+    dif = v / 100;
+    txt = NF1.format(Math.abs(v)) + ' p.p.';
+  } else {
+    if (!ant) return novo ? '<span class="tend neutro">novo</span>' + ref : '<span class="tend neutro">estável</span>' + ref;
+    dif = (novo - ant) / Math.abs(ant);
+    txt = NF1.format(Math.abs(dif * 100)) + '%';
+  }
+  if (Math.abs(dif) < 0.0005) return '<span class="tend neutro">estável</span>' + ref;
+  const sobe = dif > 0;
+  const bom = o.bom == null ? 1 : o.bom;
+  const cls = bom === 0 ? 'neutro' : (sobe === (bom > 0) ? 'pos' : 'neg');
+  return '<span class="tend ' + cls + '">' + icone(sobe ? 'i-caret-up' : 'i-caret-down') + (sobe ? '+' : '−') + txt + '</span>' + ref;
+}
+/* Minilinha (sparkline) em SVG inline. pts = [{r: rótulo, v: número}] em ordem cronológica.
+   Com menos de 2 pontos devolve '' (não ocupa espaço). o.parcial: último ponto é parcial (trecho tracejado). */
+function sparkline(pts, o) {
+  o = o || {};
+  const val = (pts || []).filter((p) => p && isFinite(p.v));
+  if (val.length < 2) return '';
+  const fmt = o.fmt || ((v) => NF1.format(v));
+  let mn = Infinity, mx = -Infinity;
+  for (const p of val) { if (p.v < mn) mn = p.v; if (p.v > mx) mx = p.v; }
+  const W = 100, H = 28, pad = 3;
+  const faixa = mx - mn || 1;
+  const xy = val.map((p, j) => [(j / (val.length - 1)) * W, mx === mn ? H / 2 : pad + (1 - (p.v - mn) / faixa) * (H - 2 * pad)]);
+  const fmtP = (q) => q[0].toFixed(2) + ',' + q[1].toFixed(2);
+  const ultimoParcial = !!o.parcial && val.length >= 2;
+  const cheio = ultimoParcial ? xy.slice(0, -1) : xy;
+  const area = 'M' + fmtP([xy[0][0], H]) + ' L' + xy.map(fmtP).join(' L') + ' L' + fmtP([xy[xy.length - 1][0], H]) + ' Z';
+  const ult = xy[xy.length - 1];
+  const desc = (o.rot || 'Tendência') + ': ' + val.map((p) => p.r + ' ' + fmt(p.v)).join('; ') + (ultimoParcial ? ' (último parcial)' : '');
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(desc) + '"><title>' + esc(desc) + '</title>' +
+    '<path class="sa" d="' + area + '"/>' +
+    (cheio.length >= 2 ? '<polyline class="sl" vector-effect="non-scaling-stroke" points="' + cheio.map(fmtP).join(' ') + '"/>' : '') +
+    (ultimoParcial ? '<polyline class="sl sd" vector-effect="non-scaling-stroke" points="' + fmtP(xy[xy.length - 2]) + ' ' + fmtP(ult) + '"/>' : '') +
+    '<line class="sp" vector-effect="non-scaling-stroke" x1="' + ult[0].toFixed(2) + '" y1="' + ult[1].toFixed(2) + '" x2="' + ult[0].toFixed(2) + '" y2="' + ult[1].toFixed(2) + '"/></svg>';
+}
+/* Valor de tabela com barra proporcional discreta ao lado (número continua alinhado à direita). */
+function comBarra(html, frac, cor) {
+  const f = isFinite(frac) ? Math.max(0, Math.min(1, frac)) : 0;
+  return '<span class="vbar"><span>' + html + '</span><span class="vbar-t" aria-hidden="true"><i style="width:' + (f > 0 ? Math.max(3, f * 100).toFixed(1) : 0) + '%' + (cor ? ';background:' + cor : '') + '"></i></span></span>';
+}
+/* Cores: mistura, luminância e tinta de texto com melhor contraste sobre um fundo. */
+function hexRgb(h) {
+  const s = String(h || '').trim().replace('#', '');
+  const t = s.length === 3 ? s.split('').map((c) => c + c).join('') : s;
+  const n = parseInt(t, 16);
+  return isFinite(n) && t.length === 6 ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [128, 128, 128];
+}
+function rgbHex(c) {
+  return '#' + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+}
+function misturar(a, b, t) {
+  const A = hexRgb(a), B = hexRgb(b);
+  return rgbHex(A.map((x, j) => x + (B[j] - x) * t));
+}
+function luminancia(hex) {
+  const c = hexRgb(hex).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contraste(a, b) {
+  const la = luminancia(a), lb = luminancia(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+// Entre duas tintas, a de maior contraste com o fundo.
+function tintaSobre(fundo, clara, escura) {
+  const c = clara || tok('--tinta-clara'), e = escura || tok('--tinta-escura');
+  return contraste(fundo, c) >= contraste(fundo, e) ? c : e;
+}
+// Valor abreviado para espaços pequenos (sem "R$").
+function abreviado(v) {
+  const a = Math.abs(v || 0), s = v < 0 ? '−' : '';
+  if (a >= 1e6) return s + NF1.format(a / 1e6) + ' mi';
+  if (a >= 1e4) return s + NF0.format(a / 1e3) + ' mil';
+  if (a >= 1e3) return s + NF1.format(a / 1e3) + ' mil';
+  return s + NF0.format(a);
 }
 function avisoParcial(m) {
   const jan = janelaMes(m);
@@ -946,6 +1083,166 @@ function eixoX() {
 function barra(rotulo, dados, cor, extra) {
   return Object.assign({ label: rotulo, data: dados, backgroundColor: cor, borderColor: tok('--surface'), borderWidth: { top: 0, left: 1, right: 1, bottom: 0 }, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 38 }, extra || {});
 }
+/* Plugin local: rótulo de valor na ponta de cada barra (dataset 0).
+   o.textos[i] = texto; o.horizontal = barras deitadas (rótulo à direita do positivo e à esquerda do negativo). */
+function pluginRotulos(o) {
+  return {
+    id: 'rotulosValor',
+    afterDatasetsDraw(chart) {
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || meta.hidden) return;
+      const ctx = chart.ctx;
+      const estreito = chart.width < 420;
+      const textos = estreito && o.textosCurtos ? o.textosCurtos : o.textos;
+      ctx.save();
+      ctx.font = '700 ' + (estreito ? 10 : 11) + 'px ' + window.Chart.defaults.font.family;
+      ctx.fillStyle = tok('--text');
+      meta.data.forEach((el, i) => {
+        const t = textos[i];
+        if (!t) return;
+        const p = el.getProps(['x', 'y', 'base'], true);
+        if (o.horizontal) {
+          const neg = p.x < p.base;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = neg ? 'right' : 'left';
+          ctx.fillText(t, p.x + (neg ? -6 : 6), p.y);
+        } else {
+          const abaixo = o.abaixo && o.abaixo[i];
+          ctx.textAlign = 'center';
+          ctx.textBaseline = abaixo ? 'top' : 'bottom';
+          ctx.fillText(t, p.x, abaixo ? Math.max(p.y, p.base) + 4 : Math.min(p.y, p.base) - 4);
+        }
+      });
+      ctx.restore();
+    }
+  };
+}
+/* Plugin local: linhas de referência horizontais (ex.: 80% e 95% na curva ABC). */
+function pluginReferencias(linhas) {
+  return {
+    id: 'referencias',
+    beforeDatasetsDraw(chart) {
+      const y = chart.scales.y, area = chart.chartArea;
+      if (!y || !area) return;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '700 10px ' + window.Chart.defaults.font.family;
+      for (const l of linhas) {
+        const py = y.getPixelForValue(l.v);
+        ctx.strokeStyle = tok('--muted');
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(area.left, py); ctx.lineTo(area.right, py); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = tok('--muted');
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(l.t, area.left + 4, py - 2);
+      }
+      ctx.restore();
+    }
+  };
+}
+
+/* Treemap (squarified simples). itens = [{nome, v, cor}] com v > 0. Devolve retângulos em px. */
+function squarify(itens, W, H) {
+  const lista = itens.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+  const total = lista.reduce((a, x) => a + x.v, 0);
+  if (!total || W <= 0 || H <= 0) return [];
+  const esc0 = (W * H) / total;
+  let resto = lista.map((x) => ({ item: x, a: x.v * esc0 }));
+  let x = 0, y = 0, w = W, h = H;
+  const out = [];
+  const pior = (linha, lado) => {
+    const s = linha.reduce((a, r) => a + r.a, 0);
+    let mx = 0, mn = Infinity;
+    for (const r of linha) { if (r.a > mx) mx = r.a; if (r.a < mn) mn = r.a; }
+    return Math.max((lado * lado * mx) / (s * s), (s * s) / (lado * lado * mn));
+  };
+  while (resto.length) {
+    const lado = Math.min(w, h);
+    let linha = [resto[0]];
+    let p = pior(linha, lado);
+    for (let i = 1; i < resto.length; i++) {
+      const nova = linha.concat([resto[i]]);
+      const pn = pior(nova, lado);
+      if (pn > p) break;
+      linha = nova; p = pn;
+    }
+    const s = linha.reduce((a, r) => a + r.a, 0);
+    if (w >= h) {
+      const lw = s / h;
+      let yy = y;
+      for (const r of linha) { const hh = r.a / lw; out.push({ item: r.item, x, y: yy, w: lw, h: hh }); yy += hh; }
+      x += lw; w -= lw;
+    } else {
+      const lh = s / w;
+      let xx = x;
+      for (const r of linha) { const ww = r.a / lh; out.push({ item: r.item, x: xx, y, w: ww, h: lh }); xx += ww; }
+      y += lh; h -= lh;
+    }
+    resto = resto.slice(linha.length);
+  }
+  return out;
+}
+// Desenha o treemap dentro de el (altura vem do CSS). Rótulo conforme o espaço; texto com contraste calculado.
+function desenharTreemap(el, itens, total) {
+  if (!el) return;
+  const W = el.clientWidth || 1000, H = el.clientHeight || 280;
+  const rets = squarify(itens, W, H);
+  el.innerHTML = rets.map((r) => {
+    const it = r.item;
+    const fr = total ? it.v / total : 0;
+    const tinta = tintaSobre(it.cor);
+    let rot = '';
+    if (r.w >= 92 && r.h >= 58) rot = '<b>' + esc(it.nome) + '</b><span>' + pct(fr) + '</span><span>' + moedaCurta(it.v) + '</span>';
+    else if (r.w >= 64 && r.h >= 38) rot = '<b>' + esc(it.nome) + '</b><span>' + pct(fr) + '</span>';
+    else if (r.w >= 40 && r.h >= 22) rot = '<span>' + pct(fr) + '</span>';
+    return '<div class="tm" style="left:' + (r.x / W * 100).toFixed(3) + '%;top:' + (r.y / H * 100).toFixed(3) + '%;width:' + (r.w / W * 100).toFixed(3) + '%;height:' + (r.h / H * 100).toFixed(3) + '%;background:' + it.cor + ';color:' + tinta + '" title="' + esc(it.nome + ': ' + moeda(it.v) + ' (' + pct(fr) + ')') + '">' + rot + '</div>';
+  }).join('');
+}
+
+/* Mapa de calor do mês: semanas em linhas, seg→dom em colunas. Datas só por componentes/UTC. */
+function mapaDeCalorHtml(m, porDia, ultimaData) {
+  const n = diasNoMes(m);
+  const a = +m.slice(0, 4), mm = +m.slice(5, 7);
+  const primeiro = isoDe(a, mm, 1);
+  const offset = (diaDaSemana(primeiro) + 6) % 7; // 0 = segunda
+  let max = 0, comVenda = 0, melhor = null;
+  for (let d = 1; d <= n; d++) {
+    const v = porDia.get(isoDe(a, mm, d)) || 0;
+    if (v > 0) comVenda++;
+    if (v > max) { max = v; melhor = isoDe(a, mm, d); }
+  }
+  const NIV = [0.14, 0.32, 0.52, 0.74, 1];
+  const fundo = tok('--surface'), cor = tok('--accent');
+  const tons = NIV.map((t) => misturar(fundo, cor, t));
+  const tintas = tons.map((c) => tintaSobre(c, tok('--on-accent'), tok('--text')));
+  const nivel = (v) => Math.min(4, Math.max(0, Math.ceil((v / max) * 5) - 1));
+  const NOMES = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  let h = NOMES.map((d) => '<div class="calor-cab" aria-hidden="true">' + d + '</div>').join('');
+  for (let k = 0; k < offset; k++) h += '<div class="calor-cel fora" aria-hidden="true"></div>';
+  for (let d = 1; d <= n; d++) {
+    const s = isoDe(a, mm, d);
+    const v = porDia.get(s) || 0;
+    const dd = String(d).padStart(2, '0');
+    if (ultimaData && s > ultimaData) {
+      h += '<div class="calor-cel futuro" title="' + fmtData(s) + ': ainda sem dados"><span class="cd">' + dd + '</span></div>';
+    } else if (v <= 0) {
+      h += '<div class="calor-cel zero" title="' + fmtData(s) + ': sem venda"><span class="cd">' + dd + '</span><span class="cv">—</span></div>';
+    } else {
+      const k = nivel(v);
+      h += '<div class="calor-cel" style="background:' + tons[k] + ';color:' + tintas[k] + '" title="' + fmtData(s) + ': ' + moeda(v) + '"><span class="cd">' + dd + '</span><span class="cv">' + abreviado(v) + '</span></div>';
+    }
+  }
+  const fim = (offset + n) % 7;
+  if (fim) for (let k = fim; k < 7; k++) h += '<div class="calor-cel fora" aria-hidden="true"></div>';
+  const desc = 'Receita por dia em ' + fmtMesLongo(m) + ': ' + comVenda + ' dias com venda' + (melhor ? '; maior dia ' + fmtData(melhor) + ' com ' + moeda(max) : '') + '.';
+  const leg = '<div class="legenda-viz"><span>Menor</span><span class="calor-esc" aria-hidden="true">' + tons.map((c) => '<i style="background:' + c + '"></i>').join('') + '</span><span>Maior (' + moeda(max) + ')</span>' +
+    '<span><span class="sw" style="background:var(--card-deep)"></span>Sem venda</span>' +
+    (ultimaData && ultimaData.slice(0, 7) === m && +ultimaData.slice(8, 10) < n ? '<span><span class="sw" style="border:1px dashed var(--border-ctrl)"></span>Ainda sem dados</span>' : '') + '</div>';
+  return '<div class="calor"><div class="calor-grade" role="img" aria-label="' + esc(desc) + '">' + h + '</div>' + leg + '</div>';
+}
 
 /* =========================================================================
    Aba Semana
@@ -957,6 +1254,13 @@ function custoPadrao() {
 }
 function lerCusto() {
   return E.custoSimulado != null ? E.custoSimulado : custoPadrao();
+}
+
+// Totais de uma semana (mesmas contas da seção Semana), para a tendência dos indicadores.
+function totaisSemana(s, custo) {
+  const vs = E.vendasPorSemana.get(s) || [], cs = E.comprasPorSemana.get(s) || [];
+  const c = soma(cs, (x) => x.tot), v = soma(vs, (x) => x.tot), vc = soma(cs, (x) => x.vol), vv = soma(vs, (x) => x.qt);
+  return { c, v, vc, vv, margem: v - c, resultado: v - c - custo * vc, sobra: vc - vv };
 }
 
 function renderSemana() {
@@ -991,15 +1295,28 @@ function renderSemana() {
     '</div></div>' +
     '<p class="ajuda-custo">Custo por volume: simulação. O valor padrão é definido em Configurações' + (E.custoSimulado != null ? ' — simulando ' + moeda(custo) + ' (padrão ' + moeda(custoPadrao()) + ')' : '') + '.</p>';
 
+  // Tendência: até 8 semanas com dados terminando na selecionada; comparação com a semana anterior com dados.
+  const semSerie = E.semanas.slice(i, i + 8).reverse();
+  const serie = semSerie.map((s) => ({ s, t: totaisSemana(s, custo) }));
+  const antS = E.semanas[i + 1] || null;
+  const TA = antS ? totaisSemana(antS, custo) : null;
+  const emAndamento = E.ultimaData && semanaDe(E.ultimaData) === sem && E.ultimaData < sab;
+  const refSem = antS ? 'vs. sem. de ' + fmtDiaMes(antS) : '';
+  const T2 = { c: T.c, v: T.v, vc: T.vc, vv: T.vv, margem, resultado, sobra };
+  const kSem = (campo, fmt, rot, bom) => ({
+    tend: TA ? tendencia(T2[campo], TA[campo], { bom, ref: refSem }) : '',
+    spark: sparkline(serie.map((x) => ({ r: 'semana de ' + fmtDiaMes(x.s), v: x.t[campo] })), { rot, fmt, parcial: emAndamento })
+  });
   h += '<div class="kpis k7">' +
-    kpi('Compra', moeda(T.c), inteiro(cs.length) + ' notas de compra', { id: 'compra' }) +
-    kpi('Venda', moeda(T.v), inteiro(contarPedidos(vs)) + ' pedidos', { id: 'venda' }) +
-    kpi('Margem bruta', moeda(margem), 'Venda − compra', { id: 'margem', cls: classeSinal(margem) }) +
-    kpi('Resultado', moeda(resultado), 'Margem − ' + moeda(custo) + ' × vol. comprado', { id: 'resultado', cls: classeSinal(resultado), destaque: true }) +
-    kpi('Vol. comprado', volume(T.vc), 'volumes', { id: 'vol-comprado' }) +
-    kpi('Vol. vendido', volume(T.vv), 'volumes', { id: 'vol-vendido' }) +
-    kpi('Sobra', volume(sobra), 'comprado − vendido', { id: 'sobra', cls: sobra < 0 ? 'neg' : '' }) +
+    kpi('Compra', moeda(T.c), inteiro(cs.length) + ' notas de compra', Object.assign({ id: 'compra' }, kSem('c', moeda, 'Compra por semana', 0))) +
+    kpi('Venda', moeda(T.v), inteiro(contarPedidos(vs)) + ' pedidos', Object.assign({ id: 'venda' }, kSem('v', moeda, 'Venda por semana', 1))) +
+    kpi('Margem bruta', moeda(margem), 'Venda − compra', Object.assign({ id: 'margem', cls: classeSinal(margem) }, kSem('margem', moeda, 'Margem bruta por semana', 1))) +
+    kpi('Resultado', moeda(resultado), 'Margem − ' + moeda(custo) + ' × vol. comprado', Object.assign({ id: 'resultado', cls: classeSinal(resultado), destaque: true }, kSem('resultado', moeda, 'Resultado por semana', 1))) +
+    kpi('Vol. comprado', volume(T.vc), 'volumes', Object.assign({ id: 'vol-comprado' }, kSem('vc', volume, 'Volume comprado por semana', 0))) +
+    kpi('Vol. vendido', volume(T.vv), 'volumes', Object.assign({ id: 'vol-vendido' }, kSem('vv', volume, 'Volume vendido por semana', 1))) +
+    kpi('Sobra', volume(sobra), 'comprado − vendido', Object.assign({ id: 'sobra', cls: sobra < 0 ? 'neg' : '' }, kSem('sobra', volume, 'Sobra por semana', 0))) +
     '</div>';
+  if (emAndamento) h += '<p class="ajuda-custo" style="margin-top:-6px">Semana em andamento (dados até ' + fmtData(E.ultimaData) + '): a comparação com a semana anterior ainda é parcial.</p>';
 
   // Tabela por dia + gráfico
   const linhasDia = dias.map((k, j) => {
@@ -1012,10 +1329,13 @@ function renderSemana() {
     td(volume(sobra), 'n') + td(moeda(margem), 'n ' + classeSinal(margem)) + td(moeda(resultado), 'n ' + classeSinal(resultado)) + '</tr>');
   const cabDia = [{ t: 'Dia' }, { t: 'Compra', n: 1 }, { t: 'Venda', n: 1 }, { t: 'Vol. comprado', n: 1 }, { t: 'Vol. vendido', n: 1 }, { t: 'Sobra', n: 1 }, { t: 'Margem bruta', n: 1 }, { t: 'Resultado', n: 1 }];
 
-  h += '<div class="grade">' +
-    '<div class="cartao"><div class="cab"><h3>Por dia</h3><small>Resultado = margem − custo × vol. comprado</small></div>' + tabelaSimples(cabDia, linhasDia, { id: 'tab-sem-dias' }) + '</div>' +
+  const custoVol = custo * T.vc;
+  const descCascata = 'Resultado da semana: venda ' + moeda(T.v) + ', menos compra ' + moeda(T.c) + ', menos custo por volume ' + moeda(custoVol) + ' (' + moeda(custo) + ' × ' + volume(T.vc) + ' volumes), resultado ' + moeda(resultado) + '.';
+  h += '<div class="grade g2">' +
+    '<div class="cartao"><div class="cab"><h3>Resultado da semana</h3><small>' + moeda(custo) + ' × ' + volume(T.vc) + ' vol. comprados' + (E.custoSimulado != null ? ' (simulação)' : '') + '</small></div><div class="grafico baixo"><canvas id="g-sem-cascata" role="img" aria-label="' + esc(descCascata) + '"></canvas></div></div>' +
     '<div class="cartao"><div class="cab"><h3>Compra × venda por dia</h3></div><div class="grafico baixo"><canvas id="g-sem-dias" role="img" aria-label="Gráfico de compra e venda por dia"></canvas></div></div>' +
-    '</div>';
+    '</div>' +
+    '<div class="cartao"><div class="cab"><h3>Por dia</h3><small>Resultado = margem − custo × vol. comprado</small></div>' + tabelaSimples(cabDia, linhasDia, { id: 'tab-sem-dias' }) + '</div>';
 
   // Por origem
   const porOrigem = new Map();
@@ -1027,16 +1347,17 @@ function renderSemana() {
   for (const x of cs) { const o = pegar(x.origem); o.c += x.tot; o.vc += x.vol; o.forn.set(x.forn, (o.forn.get(x.forn) || 0) + x.tot); }
   for (const x of vs) { const o = pegar(x.cid); o.v += x.tot; o.vv += x.qt; }
   const origens = Array.from(porOrigem.entries()).sort((a, b) => b[1].c - a[1].c || b[1].v - a[1].v);
+  const maxOrigem = Math.max(0, ...origens.map(([, o]) => Math.max(o.c, o.v))) || 1;
   const linhasOrigem = origens.map(([nome, o]) => {
     const fs = Array.from(o.forn.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3).map((f) => esc(f[0])).join(' · ');
     const rs = o.v - o.c - custo * o.vc;
-    return '<tr>' + td('<b>' + esc(nome) + '</b>') + td('<span class="fornecedores">' + (fs || '—') + '</span>', 'quebra') + td(moeda(o.c), 'n') + td(moeda(o.v), 'n') +
+    return '<tr>' + td('<b>' + esc(nome) + '</b>') + td('<span class="fornecedores">' + (fs || '—') + '</span>', 'quebra') + td(comBarra(moeda(o.c), o.c / maxOrigem, tok('--amber')), 'n') + td(comBarra(moeda(o.v), o.v / maxOrigem, tok('--accent')), 'n') +
       td(volume(o.vc), 'n') + td(volume(o.vv), 'n') + td(volume(o.vc - o.vv), 'n' + (o.vc - o.vv < 0 ? ' neg' : '')) + td(moeda(rs), 'n ' + classeSinal(rs)) + '</tr>';
   });
   if (origens.length) {
     linhasOrigem.push('<tr class="total">' + td('Total') + td('') + td(moeda(T.c), 'n') + td(moeda(T.v), 'n') + td(volume(T.vc), 'n') + td(volume(T.vv), 'n') + td(volume(sobra), 'n') + td(moeda(resultado), 'n ' + classeSinal(resultado)) + '</tr>');
   }
-  h += '<div class="cartao"><div class="cab"><h3>Por origem</h3><small>Compras pela origem do fornecedor × vendas pela cidade de origem do produto</small></div>' +
+  h += '<div class="cartao"><div class="cab"><h3>Por origem</h3><small>Compras pela origem do fornecedor × vendas pela cidade de origem do produto · barras na mesma escala: <span class="sw" style="background:' + tok('--amber') + '"></span>compra e <span class="sw" style="background:' + tok('--accent') + '"></span>venda</small></div>' +
     tabelaSimples([{ t: 'Origem' }, { t: 'Principais fornecedores' }, { t: 'Compra', n: 1 }, { t: 'Venda', n: 1 }, { t: 'Vol. comprado', n: 1 }, { t: 'Vol. vendido', n: 1 }, { t: 'Sobra', n: 1 }, { t: 'Resultado', n: 1 }], linhasOrigem, { id: 'tab-sem-origem' }) + '</div>';
 
   // Produtos da semana
@@ -1048,14 +1369,15 @@ function renderSemana() {
     if (!p) { p = novoAcum(); a.prods.set(x.prod, p); }
     acumular(p, x);
   });
-  const linhaProd = (nome, a, cls, extra) => '<tr class="' + cls + '"' + (extra || '') + '>' + td(nome) + td(volume(a.qt), 'n') + td(moeda(a.v), 'n') + td(pct(T.v ? a.v / T.v : NaN), 'n') +
+  const maxGrupoSem = Math.max(0, ...Array.from(grupos.values()).map((a) => a.v)) || 1;
+  const linhaProd = (nome, a, cls, extra, cor) => '<tr class="' + cls + '"' + (extra || '') + '>' + td(nome) + td(volume(a.qt), 'n') + td(cls === 'total' ? moeda(a.v) : comBarra(moeda(a.v), a.v / maxGrupoSem, cor), 'n') + td(pct(T.v ? a.v / T.v : NaN), 'n') +
     td(a.qt ? moeda(a.v / a.qt) : '—', 'n') + td(isFinite(a.min) ? moeda(a.min) : '—', 'n') + td(isFinite(a.max) ? moeda(a.max) : '—', 'n') + '</tr>';
   const linhasProd = [];
   for (const [g, a] of Array.from(grupos.entries()).sort((x, y) => y[1].v - x[1].v)) {
     const aberto = E.gruposAbertos.semana.has(g);
     linhasProd.push(linhaProd(icone('i-caret-right', 'chev') + '<span class="ponto" style="background:' + corGrupo(g) + '"></span><b>' + esc(g) + '</b> <span class="fornecedores">(' + a.prods.size + ')</span>',
-      a, 'clicavel' + (aberto ? ' aberto' : ''), ' data-grupo="' + esc(g) + '" data-tabela="semana"'));
-    if (aberto) for (const [p, pa] of Array.from(a.prods.entries()).sort((x, y) => y[1].v - x[1].v)) linhasProd.push(linhaProd(esc(p), pa, 'sub'));
+      a, 'clicavel' + (aberto ? ' aberto' : ''), ' data-grupo="' + esc(g) + '" data-tabela="semana"', corGrupo(g)));
+    if (aberto) for (const [p, pa] of Array.from(a.prods.entries()).sort((x, y) => y[1].v - x[1].v)) linhasProd.push(linhaProd(esc(p), pa, 'sub', '', corGrupo(g)));
   }
   if (grupos.size) {
     const tot = Array.from(grupos.values()).reduce((acc, a) => ({ qt: acc.qt + a.qt, v: acc.v + a.v, min: Math.min(acc.min, a.min), max: Math.max(acc.max, a.max) }), novoAcum());
@@ -1075,6 +1397,33 @@ function renderSemana() {
     options: { scales: { x: eixoX(), y: eixoMoeda() }, plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + moeda(c.parsed.y) } } } }
   });
 
+  // Cascata: Venda → (−) Compra → (−) Custo por volume → Resultado (barras flutuantes).
+  const passo1 = T.v - T.c, passo2 = passo1 - custoVol;
+  const faixas = [[0, T.v], [passo1, T.v], [passo2, passo1], [0, resultado]];
+  const valores = [T.v, -T.c, -custoVol, resultado];
+  const coresCascata = [tok('--accent'), tok('--amber'), tok('--muted2'), resultado >= 0 ? tok('--green') : tok('--red')];
+  grafico('g-sem-cascata', {
+    type: 'bar',
+    data: {
+      labels: ['Venda', ['(−)', 'Compra'], ['(−) Custo', '× vol.'], 'Resultado'],
+      datasets: [{ label: 'Valor', data: faixas, backgroundColor: coresCascata, borderColor: tok('--surface'), borderWidth: 0, borderRadius: 4, borderSkipped: false, maxBarThickness: 64 }]
+    },
+    options: {
+      interaction: { mode: 'nearest', intersect: true },
+      layout: { padding: { top: 18, bottom: 4 } },
+      scales: { x: Object.assign(eixoX(), { ticks: { maxRotation: 0, autoSkip: false } }), y: Object.assign(eixoMoeda(), { beginAtZero: true, grace: '8%' }) },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => moeda(valores[c.dataIndex]) + (c.dataIndex === 2 ? ' (' + moeda(custo) + ' × ' + volume(T.vc) + ' vol.)' : '') } }
+      }
+    },
+    plugins: [pluginRotulos({
+      textos: valores.map((v, j) => (j === 1 || j === 2 ? (v ? '−' : '') + moedaCurta(Math.abs(v)) : moedaCurta(v))),
+      textosCurtos: valores.map((v, j) => (j === 1 || j === 2 ? (v ? '−' : '') + abreviado(Math.abs(v)) : abreviado(v))),
+      abaixo: [false, false, false, resultado < 0]
+    })]
+  });
+
   document.getElementById('sem-sel').addEventListener('change', (ev) => { E.semanaSel = ev.target.value; renderSemana(); });
   document.getElementById('sem-ant').addEventListener('click', () => { E.semanaSel = E.semanas[i + 1]; renderSemana(); });
   document.getElementById('sem-prox').addEventListener('click', () => { E.semanaSel = E.semanas[i - 1]; renderSemana(); });
@@ -1090,6 +1439,24 @@ function renderSemana() {
 /* =========================================================================
    Aba Produtos
    ========================================================================= */
+// Meses com dados até m (inclusive), em ordem cronológica, no máximo n.
+function mesesAte(m, n) {
+  return E.meses.filter((x) => x <= m).slice(0, n || 12).reverse();
+}
+// Indicadores de produto de uma lista de vendas (mês inteiro ou janela).
+function metricasProdutos(l) {
+  const fat = soma(l, (x) => x.tot);
+  const fatOutros = soma(l.filter((x) => macroDoGrupo(x.g) === 'Outros produtos'), (x) => x.tot);
+  const skuCli = agrupar(l, (x) => x.cli, () => new Set(), (s, x) => s.add(x.prod));
+  return {
+    vol: soma(l, (x) => x.qt),
+    skus: new Set(l.map((x) => x.prod)).size,
+    forns: new Set(l.map((x) => x.forn)).size,
+    outros: fat ? fatOutros / fat : NaN,
+    skuCli: skuCli.size ? Array.from(skuCli.values()).reduce((a, s) => a + s.size, 0) / skuCli.size : NaN
+  };
+}
+
 function renderProdutos() {
   const box = document.getElementById('painel-produtos');
   destruirGraficos('g-prod');
@@ -1118,13 +1485,38 @@ function renderProdutos() {
   let h = '<div class="cab-painel"><div><h2>Produtos — ' + fmtMesLongo(m) + '</h2><p>Mix de produtos, volumes e faturamento do mês.</p></div>' +
     '<div class="controles"><label class="mini">Mês de análise</label>' + seletorMes('prod-mes', m) + '</div></div>';
   h += avisoParcial(m);
+  // Tendência: série mensal (até 12 meses) e comparação com o mês anterior na mesma janela.
+  const mesesSerie = mesesAte(m, 12);
+  const serieP = mesesSerie.map((mm) => ({ m: mm, x: metricasProdutos(E.vendasPorMes.get(mm) || []) }));
+  const MA = va.length ? metricasProdutos(va) : null;
+  const MN = metricasProdutos(vm);
+  const refMes = 'vs. ' + fmtMesCurto(ant) + (jan.parcial ? ' (mesma janela)' : '');
+  const kProd = (campo, fmt, rot, o) => ({
+    tend: MA ? tendencia(MN[campo], MA[campo], Object.assign({ ref: refMes }, o || {})) : '',
+    spark: sparkline(serieP.map((s) => ({ r: fmtMesCurto(s.m), v: s.x[campo] })), { rot, fmt, parcial: jan.parcial && mesesSerie[mesesSerie.length - 1] === m })
+  });
+  const anoSerie = serieP.filter((s) => s.m.slice(0, 4) === ano);
   h += '<div class="kpis k6">' +
-    kpi('Volume no ano', volume(volAno), 'jan a ' + MESES_CURTOS[+m.slice(5, 7) - 1] + '/' + ano, { id: 'vol-ano' }) +
-    kpi('SKUs distintos', inteiro(skus), 'produtos vendidos no mês', { id: 'skus' }) +
-    kpi('Fornecedores', inteiro(forns), 'fornecedores distintos nas vendas', { id: 'fornecedores' }) +
-    kpi('% Outros produtos', pct(shareOutros), (isFinite(shareOutrosAnt) ? pontos(shareOutros - shareOutrosAnt) + ' vs. mês anterior' : 'do faturamento do mês'), { id: 'pct-outros', destaque: true }) +
-    kpi('Volume do mês', volume(volBatata + volOutros), '<span class="ponto" style="background:#7A3E7E"></span>Batata-doce ' + volume(volBatata) + '<br><span class="ponto" style="background:#9AA39A"></span>Outros ' + volume(volOutros), { id: 'vol-mes' }) +
-    kpi('SKUs por cliente', NF1.format(mediaSkuCli), 'média no mês (' + inteiro(skuCli.size) + ' clientes)', { id: 'sku-cliente' }) +
+    kpi('Volume no ano', volume(volAno), 'jan a ' + MESES_CURTOS[+m.slice(5, 7) - 1] + '/' + ano + ' · linha: volume por mês', { id: 'vol-ano', spark: sparkline(anoSerie.map((s) => ({ r: fmtMesCurto(s.m), v: s.x.vol })), { rot: 'Volume por mês em ' + ano, fmt: volume, parcial: jan.parcial }) }) +
+    kpi('SKUs distintos', inteiro(skus), 'produtos vendidos no mês', Object.assign({ id: 'skus' }, kProd('skus', inteiro, 'SKUs distintos por mês', { bom: 1 }))) +
+    kpi('Fornecedores', inteiro(forns), 'fornecedores distintos nas vendas', Object.assign({ id: 'fornecedores' }, kProd('forns', inteiro, 'Fornecedores distintos por mês', { bom: 0 }))) +
+    kpi('% Outros produtos', pct(shareOutros), 'do faturamento do mês', Object.assign({ id: 'pct-outros', destaque: true }, kProd('outros', pct, '% Outros produtos por mês', { pp: true, bom: 1 }))) +
+    kpi('Volume do mês', volume(volBatata + volOutros), '<span class="ponto" style="background:' + ((E.regrasCompiladas.find((g) => g.macro === 'Batata-doce') || {}).cor || '#7A3E7E') + '"></span>Batata-doce ' + volume(volBatata) + '<br><span class="ponto" style="background:' + CORES_FIXAS['Outros produtos'] + '"></span>Outros ' + volume(volOutros), Object.assign({ id: 'vol-mes' }, kProd('vol', volume, 'Volume por mês', { bom: 1 }))) +
+    kpi('SKUs por cliente', NF1.format(mediaSkuCli), 'média no mês (' + inteiro(skuCli.size) + ' clientes)', Object.assign({ id: 'sku-cliente' }, kProd('skuCli', (v) => NF1.format(v), 'SKUs por cliente por mês', { bom: 1 }))) +
+    '</div>';
+
+  // Mix do mês em blocos proporcionais (treemap): grupos < 2% em "Demais".
+  const fatGrupo = agrupar(vm, (x) => x.g, () => ({ v: 0 }), (a, x) => { a.v += x.tot; });
+  const peq = agruparPequenos(new Map(Array.from(fatGrupo.entries()).map(([g, a]) => [g, a.v])));
+  const blocosMap = new Map();
+  for (const [g, a] of fatGrupo) { const k = peq.mapear(g); blocosMap.set(k, (blocosMap.get(k) || 0) + a.v); }
+  const blocos = peq.ordem.map((g) => ({ nome: g, v: blocosMap.get(g) || 0, cor: corGrupo(g) })).filter((b) => b.v > 0);
+  const descTm = 'Mix do faturamento em ' + fmtMesLongo(m) + ': ' + blocos.map((b) => b.nome + ' ' + pct(fat ? b.v / fat : NaN)).join(', ') + '.';
+  h += '<div class="cartao"><div class="cab"><h3>Mix do faturamento — ' + fmtMesLongo(m) + '</h3><small>Área proporcional ao faturamento · grupos com menos de 2% em "Demais"' + (jan.parcial ? ' · mês parcial' : '') + '</small></div>' +
+    (blocos.length && fat > 0
+      ? '<div class="treemap" id="tm-prod-mix" role="img" aria-label="' + esc(descTm) + '"></div>' +
+        '<div class="legenda-viz" aria-hidden="true">' + blocos.map((b) => '<span><span class="sw" style="background:' + b.cor + '"></span>' + esc(b.nome) + ' ' + pct(b.v / fat) + '</span>').join('') + '</div>'
+      : '<div class="grafico baixo"><div class="sem-grafico">Sem faturamento no mês.</div></div>') +
     '</div>';
 
   h += '<div class="grade g2">' +
@@ -1142,13 +1534,14 @@ function renderProdutos() {
   });
   const ga = agrupar(va, (x) => x.g, () => ({ v: 0 }), (a, x) => { a.v += x.tot; });
   const qtTot = soma(vm, (x) => x.qt);
+  const maxGrupo = Math.max(0, ...Array.from(gm.values()).map((a) => a.v)) || 1;
   const linhas = [];
   for (const [g, a] of Array.from(gm.entries()).sort((x, y) => y[1].v - x[1].v)) {
     const aberto = E.gruposAbertos.produtos.has(g);
     const vAnt = ga.has(g) ? ga.get(g).v : 0;
     linhas.push('<tr class="clicavel' + (aberto ? ' aberto' : '') + '" data-grupo="' + esc(g) + '" data-tabela="produtos">' +
       td(icone('i-caret-right', 'chev') + '<span class="ponto" style="background:' + corGrupo(g) + '"></span><b>' + esc(g) + '</b>') +
-      td(volume(a.qt), 'n') + td(pct(qtTot ? a.qt / qtTot : NaN), 'n') + td(moeda(a.v), 'n') + td(pct(fat ? a.v / fat : NaN), 'n') +
+      td(volume(a.qt), 'n') + td(pct(qtTot ? a.qt / qtTot : NaN), 'n') + td(comBarra(moeda(a.v), a.v / maxGrupo, corGrupo(g)), 'n') + td(pct(fat ? a.v / fat : NaN), 'n') +
       td(inteiro(a.skus.size), 'n') + td(inteiro(a.clis.size), 'n') + td(variacao(a.v, vAnt), 'n') + '</tr>');
     if (aberto) {
       for (const [p, pa] of Array.from(a.prods.entries()).sort((x, y) => y[1].v - x[1].v)) {
@@ -1166,16 +1559,17 @@ function renderProdutos() {
 
   // Tops
   const top = (chave) => Array.from(agrupar(vm, chave, () => ({ qt: 0, v: 0 }), (a, x) => { a.qt += x.qt; a.v += x.tot; }).entries()).sort((a, b) => b[1].qt - a[1].qt).slice(0, 10);
-  const cartaoTop = (titulo, lista) => {
-    const max = lista.length ? lista[0][1].qt : 1;
+  const cartaoTop = (titulo, lista, corDe) => {
+    const max = (lista.length ? lista[0][1].qt : 0) || 1;
     return '<div class="cartao"><div class="cab"><h3>' + titulo + '</h3><small>por volume</small></div>' +
       tabelaSimples([{ t: '#' }, { t: 'Nome' }, { t: 'Qtde', n: 1 }, { t: 'Faturamento', n: 1 }],
-        lista.map(([k, a], j) => '<tr>' + td(j + 1, 'rank') + td(esc(k), 'quebra') + td(volume(a.qt) + '<span class="barra-mini" style="width:44px"><i style="width:' + Math.max(4, Math.round(a.qt / max * 100)) + '%"></i></span>', 'n') + td(moeda(a.v), 'n') + '</tr>')) + '</div>';
+        lista.map(([k, a], j) => '<tr>' + td(j + 1, 'rank') + td(esc(k), 'quebra') + td(comBarra(volume(a.qt), a.qt / max, corDe ? corDe(k) : ''), 'n') + td(moeda(a.v), 'n') + '</tr>')) + '</div>';
   };
-  h += '<div class="grade g2">' + cartaoTop('Top 10 produtos', top((x) => x.prod)) + cartaoTop('Top 10 clientes', top((x) => x.cli)) + '</div>';
+  h += '<div class="grade g2">' + cartaoTop('Top 10 produtos', top((x) => x.prod), (k) => corGrupo(grupoDoProduto(k))) + cartaoTop('Top 10 clientes', top((x) => x.cli)) + '</div>';
   h += '<div class="grade g2">' + cartaoTop('Top 10 fornecedores', top((x) => x.forn)) + cartaoTop('Top origens', top((x) => x.cid)) + '</div>';
 
   box.innerHTML = h;
+  desenharTreemap(document.getElementById('tm-prod-mix'), blocos, fat);
 
   // Gráfico: volume por mês empilhado por grupo (todos os meses com dados)
   const mesesAsc = E.meses.slice().reverse();
@@ -1223,6 +1617,19 @@ function resumoClientes(lista) {
   return agrupar(lista, (x) => x.cli, () => ({ r: 0, peds: new Set() }), (a, x) => { a.r += x.tot; a.peds.add(x.ped); });
 }
 
+// Indicadores de clientes de um mês inteiro (para a minilinha dos KPIs).
+function metricasClientes(mm) {
+  const l = E.vendasPorMes.get(mm) || [];
+  const prev = E.vendasPorMes.get(mesAnterior(mm)) || [];
+  const at = new Set(l.map((x) => x.cli));
+  let novos = 0;
+  for (const c of at) { const p = E.primeiraCompra.get(c); if (p && p.slice(0, 7) === mm) novos++; }
+  let pararam = 0;
+  for (const c of new Set(prev.map((x) => x.cli))) if (!at.has(c)) pararam++;
+  const receita = soma(l, (x) => x.tot), pedidos = contarPedidos(l);
+  return { receita, ativos: at.size, novos, pararam, pedidos, ticket: pedidos ? receita / pedidos : NaN };
+}
+
 function renderClientes() {
   const box = document.getElementById('painel-clientes');
   destruirGraficos('g-cli');
@@ -1253,14 +1660,29 @@ function renderClientes() {
   let h = '<div class="cab-painel"><div><h2>Clientes — ' + fmtMesLongo(m) + '</h2><p>Receita, base de clientes ativa e quem cresceu ou caiu.</p></div>' +
     '<div class="controles"><label class="mini">Mês de análise</label>' + seletorMes('cli-mes', m) + '</div></div>';
   h += avisoParcial(m);
+  // Tendência: série mensal (até 12 meses) e comparação com o mês anterior (mesma janela no mês parcial).
+  const mesesSerieC = mesesAte(m, 12);
+  const serieC = mesesSerieC.map((mm) => ({ m: mm, x: metricasClientes(mm) }));
+  const ativosJan = new Set(va.map((x) => x.cli));
+  let novosAnt = 0;
+  for (const c of ativosJan) { const p = E.primeiraCompra.get(c); if (p && p.slice(0, 7) === ant) novosAnt++; }
+  const MCA = vaCheio.length ? { receita: receitaAnt, ativos: ativosJan.size, novos: novosAnt, pararam: metricasClientes(ant).pararam, pedidos: pedidosAnt, ticket: pedidosAnt ? ticketAnt : NaN } : null;
+  const MCN = { receita: receitaMes, ativos: ativos.size, novos, pararam: pararamSet.length, pedidos, ticket: pedidos ? ticket : NaN };
+  const refCli = 'vs. ' + fmtMesCurto(ant) + (jan.parcial ? ' (mesma janela)' : '');
+  const parcialSerie = jan.parcial && mesesSerieC[mesesSerieC.length - 1] === m;
+  const kCli = (campo, fmt, rot, bom, ref) => ({
+    tend: MCA ? tendencia(MCN[campo], MCA[campo], { bom, ref: ref || refCli }) : '',
+    spark: sparkline(serieC.map((s) => ({ r: fmtMesCurto(s.m), v: s.x[campo] })), { rot, fmt, parcial: parcialSerie })
+  });
+  const serieAno = serieC.filter((s) => s.m.slice(0, 4) === ano);
   h += '<div class="kpis k7">' +
-    kpi('Receita no ano', moeda(receitaAno), 'jan a ' + MESES_CURTOS[+m.slice(5, 7) - 1] + '/' + ano, { id: 'receita-ano', destaque: true }) +
-    kpi('Receita no mês', moeda(receitaMes), variacao(receitaMes, receitaAnt) + ' vs. ' + fmtMes(ant) + (jan.parcial ? ' (mesma janela)' : ''), { id: 'receita-mes' }) +
-    kpi('Clientes ativos', inteiro(ativos.size), 'compraram no mês', { id: 'ativos' }) +
-    kpi('Novos', inteiro(novos), 'primeira compra no mês', { id: 'novos' }) +
-    kpi('Pararam neste mês', inteiro(pararamSet.length), 'compraram em ' + fmtMes(ant) + ' e não neste', { id: 'pararam', cls: pararamSet.length ? 'neg' : '' }) +
-    kpi('Pedidos no mês', inteiro(pedidos), NF1.format(diasVenda ? pedidos / diasVenda : 0) + ' por dia com venda (' + diasVenda + ' dias)', { id: 'pedidos' }) +
-    kpi('Ticket médio', moeda(ticket), 'anterior ' + moeda(ticketAnt) + ' · ' + variacao(ticket, ticketAnt), { id: 'ticket' }) +
+    kpi('Receita no ano', moeda(receitaAno), 'jan a ' + MESES_CURTOS[+m.slice(5, 7) - 1] + '/' + ano + ' · linha: receita por mês', { id: 'receita-ano', destaque: true, spark: sparkline(serieAno.map((s) => ({ r: fmtMesCurto(s.m), v: s.x.receita })), { rot: 'Receita por mês em ' + ano, fmt: moeda, parcial: parcialSerie }) }) +
+    kpi('Receita no mês', moeda(receitaMes), 'anterior ' + moeda(receitaAnt), Object.assign({ id: 'receita-mes' }, kCli('receita', moeda, 'Receita por mês', 1))) +
+    kpi('Clientes ativos', inteiro(ativos.size), 'compraram no mês', Object.assign({ id: 'ativos' }, kCli('ativos', inteiro, 'Clientes ativos por mês', 1))) +
+    kpi('Novos', inteiro(novos), 'primeira compra no mês', Object.assign({ id: 'novos' }, kCli('novos', inteiro, 'Clientes novos por mês', 1))) +
+    kpi('Pararam neste mês', inteiro(pararamSet.length), 'compraram em ' + fmtMes(ant) + ' e não neste', Object.assign({ id: 'pararam', cls: pararamSet.length ? 'neg' : '' }, kCli('pararam', inteiro, 'Clientes que pararam por mês', -1, 'vs. ' + fmtMesCurto(ant)))) +
+    kpi('Pedidos no mês', inteiro(pedidos), NF1.format(diasVenda ? pedidos / diasVenda : 0) + ' por dia com venda (' + diasVenda + ' dias)', Object.assign({ id: 'pedidos' }, kCli('pedidos', inteiro, 'Pedidos por mês', 1))) +
+    kpi('Ticket médio', moeda(ticket), 'anterior ' + moeda(ticketAnt), Object.assign({ id: 'ticket' }, kCli('ticket', moeda, 'Ticket médio por mês', 1))) +
     '</div>';
 
   // Receita por mês e receita comparável
@@ -1275,18 +1697,52 @@ function renderClientes() {
   });
   const maxComp = Math.max(1, ...comp.map((c) => c.r));
   const mediaComp = comp.length ? comp.reduce((a, c) => a + c.r, 0) / comp.length : 0;
-  const linhasComp = comp.slice().reverse().map((c) => '<tr>' + td(fmtMes(c.m)) + td(moeda(c.r) + '<span class="barra-mini" style="width:60px"><i style="width:' + Math.max(3, Math.round(c.r / maxComp * 100)) + '%"></i></span>', 'n') +
+  const linhasComp = comp.slice().reverse().map((c) => '<tr>' + td(fmtMes(c.m)) + td(comBarra(moeda(c.r), c.r / maxComp), 'n') +
     td(inteiro(c.p), 'n') + td(variacao(c.r, mediaComp), 'n') + '</tr>');
+
+  const maxRecMes = Math.max(0, ...recMes) || 1;
+  const recAnoCli = Array.from(agrupar(vAno, (x) => x.cli, () => ({ r: 0 }), (a, x) => { a.r += x.tot; }).values()).map((a) => a.r).sort((a, b) => b - a);
+  const conc = (n) => (receitaAno ? recAnoCli.slice(0, n).reduce((a, b) => a + b, 0) / receitaAno : 0);
+  const porDia = agrupar(vm, (x) => x.d, () => ({ r: 0 }), (a, x) => { a.r += x.tot; });
+  const porDiaV = new Map(Array.from(porDia.entries()).map(([d, a]) => [d, a.r]));
+
+  // Curva ABC (Pareto) da receita no ano até o mês de análise.
+  const abc = Array.from(agrupar(vAno, (x) => x.cli, () => ({ r: 0 }), (a, x) => { a.r += x.tot; }).entries()).map(([cl, a]) => ({ c: cl, r: a.r })).sort((a, b) => b.r - a.r);
+  let acum = 0;
+  for (const x of abc) {
+    const antes = receitaAno > 0 ? acum / receitaAno : 1;
+    acum += x.r;
+    x.cum = receitaAno > 0 ? acum / receitaAno : 0;
+    x.classe = antes < 0.8 - 1e-9 ? 'A' : antes < 0.95 - 1e-9 ? 'B' : 'C';
+  }
+  const nA = abc.filter((x) => x.classe === 'A').length, nB = abc.filter((x) => x.classe === 'B').length, nC = abc.length - nA - nB;
+  const k95 = nA + nB;
+  const abcVis = abc.slice(0, 60);
+  const temAbc = receitaAno > 0 && abc.length > 0;
+  const descAbc = temAbc ? 'Curva ABC: ' + nA + ' de ' + abc.length + ' clientes fazem 80% da receita; ' + k95 + ' fazem 95%.' : '';
 
   h += '<div class="grade g2">' +
     '<div class="cartao"><div class="cab"><h3>Receita por mês</h3><small>Linha: média dos meses fechados (' + moeda(mediaFechados) + ')</small></div><div class="grafico"><canvas id="g-cli-receita"></canvas></div>' +
     '<div class="tabela-wrap" style="margin-top:12px"><table class="tabela" id="tab-cli-receita"><thead><tr><th>Mês</th><th class="n">Receita</th><th class="n">Pedidos</th><th class="n">Clientes</th></tr></thead><tbody>' +
     mesesAsc.slice().reverse().map((mm) => {
       const l = E.vendasPorMes.get(mm) || [];
-      return '<tr data-mes="' + mm + '">' + td(fmtMes(mm) + (janelaMes(mm).parcial ? ' <span class="fornecedores">(01 a ' + String(janelaMes(mm).N).padStart(2, '0') + ')</span>' : '')) + td(moeda(soma(l, (x) => x.tot)), 'n') + td(inteiro(contarPedidos(l)), 'n') + td(inteiro(new Set(l.map((x) => x.cli)).size), 'n') + '</tr>';
+      const rM = soma(l, (x) => x.tot);
+      return '<tr data-mes="' + mm + '">' + td(fmtMes(mm) + (janelaMes(mm).parcial ? ' <span class="fornecedores">(01 a ' + String(janelaMes(mm).N).padStart(2, '0') + ')</span>' : '')) + td(comBarra(moeda(rM), rM / maxRecMes), 'n') + td(inteiro(contarPedidos(l)), 'n') + td(inteiro(new Set(l.map((x) => x.cli)).size), 'n') + '</tr>';
     }).join('') + '</tbody></table></div></div>' +
+    '<div class="cartao"><div class="cab"><h3>Receita por dia</h3><small>' + fmtMesLongo(m) + ' · cor mais escura = mais receita</small></div>' + mapaDeCalorHtml(m, porDiaV, E.ultimaVenda) + '</div>' +
+    '</div>';
+  h += '<div class="grade g2">' +
     '<div class="cartao"><div class="cab"><h3>Receita comparável</h3><small>Receita de cada mês do dia 01 ao dia ' + String(N).padStart(2, '0') + '</small></div>' +
     tabelaSimples([{ t: 'Mês' }, { t: 'Receita até o dia ' + N, n: 1 }, { t: 'Pedidos', n: 1 }, { t: 'vs. média', n: 1 }], linhasComp, { id: 'tab-cli-comparavel' }) + '</div>' +
+    '<div class="cartao"><div class="cab"><h3>Concentração da receita</h3><small>' + ano + ' até ' + fmtMes(m) + ' · ' + inteiro(abc.length) + ' clientes</small></div>' +
+    (temAbc
+      ? '<p class="resumo-viz" id="abc-resumo"><b>' + inteiro(nA) + (nA === 1 ? ' cliente faz' : ' clientes fazem') + ' 80% da receita</b> · ' + inteiro(k95) + ' fazem 95%' + (abc.length > abcVis.length ? ' · gráfico com os ' + abcVis.length + ' maiores' : '') + '</p>' +
+        '<div class="grafico baixo"><canvas id="g-cli-abc" role="img" aria-label="' + esc(descAbc) + '"></canvas></div>' +
+        '<div class="legenda-viz"><span><span class="sw" style="background:' + tok('--accent') + '"></span>A: ' + inteiro(nA) + ' (até 80%)</span><span><span class="sw" style="background:' + misturar(tok('--surface'), tok('--accent'), 0.45) + '"></span>B: ' + inteiro(nB) + ' (80–95%)</span><span><span class="sw" style="background:' + tok('--muted2') + '"></span>C: ' + inteiro(nC) + ' (últimos 5%)</span><span><span class="sw" style="height:2px;background:' + tok('--amber') + '"></span>% acumulado</span></div>'
+      : '<div class="grafico baixo"><div class="sem-grafico">Sem receita no período.</div></div>') +
+    '<div class="lista-conc compacta">' +
+    [10, 20, 50].map((n) => '<div class="conc" data-conc="' + n + '"><div class="rot">Top ' + n + ' clientes</div><div class="val num">' + pct(conc(n)) + '</div><div class="trilho"><i style="width:' + (conc(n) * 100).toFixed(1) + '%"></i></div></div>').join('') +
+    '</div></div>' +
     '</div>';
 
   // Crescimento e queda
@@ -1308,33 +1764,38 @@ function renderClientes() {
     td(inteiro(x.pA) + ' → ' + inteiro(x.pN), 'n') + td(moeda(x.tA) + ' → ' + moeda(x.tN), 'n') + td(moeda(x.efFreq), 'n ' + classeSinal(x.efFreq)) + td(moeda(x.efTicket), 'n ' + classeSinal(x.efTicket)) + td(x.motivo) + '</tr>';
   const cabDif = [{ t: 'Cliente' }, { t: 'Antes', n: 1 }, { t: 'Agora', n: 1 }, { t: 'Variação', n: 1 }, { t: 'Pedidos', n: 1 }, { t: 'Ticket', n: 1 }, { t: 'Efeito frequência', n: 1 }, { t: 'Efeito ticket', n: 1 }, { t: 'Motivo principal' }];
   const sub = fmtMes(ant) + (jan.parcial ? ' (01 a ' + String(jan.N).padStart(2, '0') + ')' : '') + ' → ' + fmtMes(m);
-  h += '<div class="cartao"><div class="cab"><h3>Top 10 maior queda</h3><small>' + sub + ' · efeito frequência = (pedidos agora − antes) × ticket antes; efeito ticket = (ticket agora − antes) × pedidos agora</small></div>' +
-    tabelaSimples(cabDif, difs.filter((x) => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 10).map(linhaDif), { id: 'tab-cli-queda' }) + '</div>';
-  h += '<div class="cartao"><div class="cab"><h3>Top 10 maior crescimento</h3><small>' + sub + '</small></div>' +
-    tabelaSimples(cabDif, difs.filter((x) => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 10).map(linhaDif), { id: 'tab-cli-cresc' }) + '</div>';
+  const topQueda = difs.filter((x) => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 10);
+  const topCresc = difs.filter((x) => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 10);
+  // Barras divergentes: crescimento (desc.) em cima, queda embaixo (a maior queda por último).
+  const divergentes = topCresc.concat(topQueda.slice().reverse());
+  const altDiv = Math.max(140, divergentes.length * 26 + 46);
+  const descDiv = 'Variação de receita por cliente, ' + sub + ': ' + topCresc.length + ' com maior crescimento e ' + topQueda.length + ' com maior queda.' +
+    (topCresc.length ? ' Maior crescimento: ' + topCresc[0].c + ' ' + moeda(topCresc[0].d) + '.' : '') + (topQueda.length ? ' Maior queda: ' + topQueda[0].c + ' ' + moeda(topQueda[0].d) + '.' : '');
+  h += '<div class="cartao"><div class="cab"><h3>Top 10 maior queda e maior crescimento</h3><small>' + sub + '</small></div>' +
+    (divergentes.length
+      ? '<div class="grafico" style="height:' + altDiv + 'px"><canvas id="g-cli-div" role="img" aria-label="' + esc(descDiv) + '"></canvas></div>' +
+        '<div class="legenda-viz"><span><span class="sw" style="background:' + tok('--green') + '"></span>Crescimento (+, para a direita)</span><span><span class="sw" style="background:' + tok('--red') + '"></span>Queda (−, para a esquerda)</span></div>'
+      : '<div class="grafico baixo"><div class="sem-grafico">Sem variação de receita entre os dois períodos.</div></div>') +
+    '<h4 class="sub-viz">Top 10 maior queda</h4><p class="ajuda" style="margin-top:-4px">Efeito frequência = (pedidos agora − antes) × ticket antes; efeito ticket = (ticket agora − antes) × pedidos agora.</p>' +
+    tabelaSimples(cabDif, topQueda.map(linhaDif), { id: 'tab-cli-queda' }) +
+    '<h4 class="sub-viz">Top 10 maior crescimento</h4>' +
+    tabelaSimples(cabDif, topCresc.map(linhaDif), { id: 'tab-cli-cresc' }) + '</div>';
 
   // Concentração e pararam
-  const recAnoCli = Array.from(agrupar(vAno, (x) => x.cli, () => ({ r: 0 }), (a, x) => { a.r += x.tot; }).values()).map((a) => a.r).sort((a, b) => b - a);
-  const conc = (n) => (receitaAno ? recAnoCli.slice(0, n).reduce((a, b) => a + b, 0) / receitaAno : 0);
   const totalAnoCli = agrupar(vAno, (x) => x.cli, () => ({ r: 0, ult: '' }), (a, x) => { a.r += x.tot; });
   const ultima = new Map();
   for (const x of E.vendas) if (x.m <= m) { const u = ultima.get(x.cli); if (!u || x.d > u) ultima.set(x.cli, x.d); }
   const recAntCheio = agrupar(vaCheio, (x) => x.cli, () => ({ r: 0 }), (a, x) => { a.r += x.tot; });
   const pararam = pararamSet.map((c) => ({ c, ult: ultima.get(c), ant: recAntCheio.get(c).r, ano: totalAnoCli.has(c) ? totalAnoCli.get(c).r : 0 })).sort((a, b) => b.ano - a.ano);
 
-  h += '<div class="grade g2">' +
-    '<div class="cartao"><div class="cab"><h3>Concentração da receita</h3><small>' + ano + ' até ' + fmtMes(m) + ' · ' + inteiro(recAnoCli.length) + ' clientes</small></div><div class="lista-conc">' +
-    [10, 20, 50].map((n) => '<div class="conc" data-conc="' + n + '"><div class="rot">Top ' + n + ' clientes</div><div class="val num">' + pct(conc(n)) + '</div><div class="trilho"><i style="width:' + (conc(n) * 100).toFixed(1) + '%"></i></div></div>').join('') +
-    '</div></div>' +
-    '<div class="cartao"><div class="cab"><h3>Buscar cliente</h3><small>Digite parte do nome</small></div><div class="busca">' + icone('i-magnifying-glass') +
+  const maxParou = Math.max(0, ...pararam.map((x) => x.ant)) || 1;
+  h += '<div class="cartao"><div class="cab"><h3>Buscar cliente</h3><small>Digite parte do nome</small></div><div class="busca">' + icone('i-magnifying-glass') +
     '<input class="sel" id="cli-busca" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" value="' + esc(E.clienteBusca) + '"></div>' +
     '<datalist id="lista-clientes">' + Array.from(E.primeiraCompra.keys()).sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => '<option value="' + esc(c) + '">').join('') + '</datalist>' +
     '<div id="cli-detalhe" style="margin-top:14px"></div></div>' +
-    '</div>';
-
-  h += '<div class="cartao"><div class="cab"><h3>Pararam de comprar</h3><small>Compraram em ' + fmtMes(ant) + ' e não compraram em ' + fmtMes(m) + ' · ordenado pelo total no ano</small></div>' +
+    '<div class="cartao"><div class="cab"><h3>Pararam de comprar</h3><small>Compraram em ' + fmtMes(ant) + ' e não compraram em ' + fmtMes(m) + ' · ordenado pelo total no ano</small></div>' +
     tabelaSimples([{ t: 'Cliente' }, { t: 'Última compra' }, { t: 'Valor em ' + fmtMes(ant), n: 1 }, { t: 'Total no ano', n: 1 }],
-      pararam.map((x) => '<tr>' + td(esc(x.c), 'quebra') + td(fmtData(x.ult)) + td(moeda(x.ant), 'n') + td(moeda(x.ano), 'n') + '</tr>'), { id: 'tab-cli-pararam', rolagem: true }) + '</div>';
+      pararam.map((x) => '<tr>' + td(esc(x.c), 'quebra') + td(fmtData(x.ult)) + td(comBarra(moeda(x.ant), x.ant / maxParou, tok('--red')), 'n') + td(moeda(x.ano), 'n') + '</tr>'), { id: 'tab-cli-pararam', rolagem: true }) + '</div>';
 
   box.innerHTML = h;
 
@@ -1353,6 +1814,69 @@ function renderClientes() {
       plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + moeda(c.parsed.y), afterBody: (it) => (parcialUlt && it[0] && it[0].dataIndex === mesesAsc.length - 1 ? 'Mês parcial' : '') } } }
     }
   });
+
+  if (temAbc) {
+    const corB = misturar(tok('--surface'), tok('--accent'), 0.45);
+    const corClasse = { A: tok('--accent'), B: corB, C: tok('--muted2') };
+    grafico('g-cli-abc', {
+      type: 'bar',
+      data: {
+        labels: abcVis.map((x, j) => String(j + 1)),
+        datasets: [
+          { type: 'line', label: '% acumulado', data: abcVis.map((x) => x.cum * 100), borderColor: tok('--amber'), backgroundColor: tok('--amber'), borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0, order: 1 },
+          { type: 'bar', label: '% da receita', data: abcVis.map((x) => (x.r / receitaAno) * 100), backgroundColor: abcVis.map((x) => corClasse[x.classe]), borderRadius: 2, borderSkipped: 'start', categoryPercentage: 0.9, barPercentage: 0.9, order: 2 }
+        ]
+      },
+      options: {
+        scales: {
+          x: Object.assign(eixoX(), { title: { display: true, text: 'Clientes em ordem de receita', font: { size: 10.5, weight: 700 } }, ticks: { autoSkip: true, maxTicksLimit: 10, maxRotation: 0 } }),
+          y: { min: 0, max: 100, grid: { color: tok('--grade') }, border: { display: false }, ticks: { stepSize: 20, callback: (v) => v + '%' } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (it) => (it[0] ? '#' + (it[0].dataIndex + 1) + ' ' + abcVis[it[0].dataIndex].c : ''),
+              label: (c) => (c.dataset.type === 'line' ? 'Acumulado: ' + NF1.format(c.parsed.y) + '%' : 'Receita: ' + moeda(abcVis[c.dataIndex].r) + ' (' + NF1.format(c.parsed.y) + '%)'),
+              afterBody: (it) => (it[0] ? 'Classe ' + abcVis[it[0].dataIndex].classe : '')
+            }
+          }
+        }
+      },
+      plugins: [pluginReferencias([{ v: 80, t: '80%' }, { v: 95, t: '95%' }])]
+    });
+  }
+
+  if (divergentes.length) {
+    const maxAbs = Math.max(...divergentes.map((x) => Math.abs(x.d))) || 1;
+    const nomesDiv = divergentes.map((x) => x.c);
+    grafico('g-cli-div', {
+      type: 'bar',
+      data: {
+        labels: nomesDiv,
+        datasets: [{ label: 'Variação', data: divergentes.map((x) => x.d), backgroundColor: divergentes.map((x) => (x.d >= 0 ? tok('--green') : tok('--red'))), borderRadius: 4, borderSkipped: 'start', maxBarThickness: 18, categoryPercentage: 0.8, barPercentage: 0.9 }]
+      },
+      options: {
+        indexAxis: 'y',
+        interaction: { mode: 'nearest', axis: 'y', intersect: false },
+        scales: {
+          x: { min: topQueda.length ? -maxAbs * 1.6 : 0, max: topCresc.length ? maxAbs * 1.6 : 0, grid: { color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? tok('--muted') : tok('--grade')) }, border: { display: false }, ticks: { maxTicksLimit: 7, callback: (v) => moedaCurta(v) } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { autoSkip: false, callback: function (v, j) { const s = nomesDiv[j] || ''; const lim = this.chart.width < 480 ? 13 : 24; return s.length > lim ? s.slice(0, lim - 1) + '…' : s; } } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (it) => (it[0] ? nomesDiv[it[0].dataIndex] : ''),
+              label: (c) => 'Variação: ' + (c.parsed.x > 0 ? '+' : '') + moeda(c.parsed.x),
+              afterLabel: (c) => { const x = divergentes[c.dataIndex]; return ['Antes ' + moeda(x.rA) + ' · agora ' + moeda(x.rN), 'Motivo: ' + x.motivo]; }
+            }
+          }
+        }
+      },
+      plugins: [pluginRotulos({ horizontal: true, textos: divergentes.map((x) => (x.d > 0 ? '+' : '') + moedaCurta(x.d)), textosCurtos: divergentes.map((x) => (x.d > 0 ? '+' : '') + abreviado(x.d)) })]
+    });
+  }
 
   document.getElementById('cli-mes').addEventListener('change', (ev) => { E.mesClientes = ev.target.value; renderClientes(); });
   const busca = document.getElementById('cli-busca');
@@ -1387,7 +1911,7 @@ function renderDetalheCliente() {
       Array.from(porMes.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([mm, a]) => '<tr>' + td(fmtMes(mm)) + td(moeda(a.r), 'n') + td(inteiro(a.peds.size), 'n') + td(moeda(a.r / a.peds.size), 'n') + '</tr>')) +
     '<h4 style="margin:14px 0 6px">Top 5 produtos</h4>' +
     tabelaSimples([{ t: 'Produto' }, { t: 'Qtde', n: 1 }, { t: 'Faturamento', n: 1 }],
-      prods.map(([k, a]) => '<tr>' + td('<span class="ponto" style="background:' + corGrupo(grupoDoProduto(k)) + '"></span>' + esc(k), 'quebra') + td(volume(a.qt), 'n') + td(moeda(a.v), 'n') + '</tr>'));
+      prods.map(([k, a]) => '<tr>' + td('<span class="ponto" style="background:' + corGrupo(grupoDoProduto(k)) + '"></span>' + esc(k), 'quebra') + td(volume(a.qt), 'n') + td(comBarra(moeda(a.v), a.v / ((prods[0] && prods[0][1].v) || 1), corGrupo(grupoDoProduto(k))), 'n') + '</tr>'));
 }
 
 /* =========================================================================
