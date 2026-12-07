@@ -95,6 +95,18 @@ a{color:var(--accent)}
 .side-toggle{display:none}
 #side-backdrop{display:none}
 
+/* ══ MÓDULOS: cabeçalho e subnavegação (botões segmentados, padrão .mode-tab do Gestão CDV) ══ */
+.cab-modulo{margin-bottom:12px}
+.cab-modulo h1{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+.cab-modulo p{font-size:12px;color:var(--muted);font-weight:500;margin-top:3px}
+.subnav-faixa{position:sticky;top:var(--topo-h);z-index:80;background:var(--bg);margin:0 -28px 18px;padding:10px 28px;border-bottom:1px solid var(--border)}
+.subnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.subnav::-webkit-scrollbar{display:none}
+.subnav-btn{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:120px;padding:9px 14px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.subnav-btn .ic{width:15px;height:15px}
+.subnav-btn:not(.active):hover{color:var(--text);border-color:var(--border-ctrl)}
+.subnav-btn.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
 /* ══ CABEÇALHO DO PAINEL ══ */
 .cab-painel{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
 .cab-painel h2{font-size:20px;font-weight:800;letter-spacing:-.3px}
@@ -345,6 +357,9 @@ select.mini-sel{padding-right:28px}
   .main-tabs{position:fixed;top:0;left:0;width:264px;height:100vh;height:100dvh;padding-top:18px;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility .22s;z-index:200}
   .main-tabs.open{transform:none;visibility:visible;box-shadow:8px 0 24px rgba(0,0,0,.35)}
   .main-tab{padding:11px 12px;font-size:14px}
+  .side-toggle{height:46px}
+  .subnav-faixa{top:calc(var(--topo-h) + 46px);margin:0 -14px 14px;padding:8px 14px}
+  .subnav-btn{flex:0 0 auto;min-width:0}
   #side-backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199}
   .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
 }
@@ -357,6 +372,7 @@ select.mini-sel{padding-right:28px}
   .kpi{padding:12px}
   .kpi .val{font-size:17px;white-space:normal;overflow-wrap:anywhere}
   .cab-painel h2{font-size:18px}
+  .cab-modulo h1{font-size:19px}
   .cartao{padding:14px}
   .tabela-wrap{margin:0 -14px;padding:0 14px}
   .grafico{height:260px}
@@ -453,20 +469,11 @@ select.mini-sel{padding-right:28px}
       <button class="theme-btn" type="button" id="tema-btn" data-tema-btn title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
     </div>
   </header>
-  <button class="side-toggle" id="side-toggle" type="button" aria-controls="main-tabs" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Menu <span class="side-atual" id="side-atual">· Semana</span></button>
+  <button class="side-toggle" id="side-toggle" type="button" aria-controls="main-tabs" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Menu <span class="side-atual" id="side-atual">· Dashboard</span></button>
   <div id="side-backdrop"></div>
   <div id="shell">
     <nav class="main-tabs" id="main-tabs" aria-label="Seções do painel">
-      <div class="side-group">Painéis</div>
-      <button class="main-tab aba" type="button" data-aba="semana"><svg class="ic" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Semana</span></button>
-      <button class="main-tab aba" type="button" data-aba="produtos"><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg><span>Produtos</span></button>
-      <button class="main-tab aba" type="button" data-aba="clientes"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Clientes</span></button>
-      <div class="side-group">Financeiro</div>
-      <button class="main-tab aba" type="button" data-aba="boletos"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>Boletos</span></button>
-      <button class="main-tab aba" type="button" data-aba="custos"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg><span>Custos</span></button>
-      <div class="side-group">Sistema</div>
-      <button class="main-tab aba" type="button" data-aba="dados"><svg class="ic" aria-hidden="true"><use href="#i-database"/></svg><span>Dados</span></button>
-      <button class="main-tab aba" type="button" data-aba="config" hidden><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span></button>
+      <div id="menu-modulos"></div>
       <div class="side-foot">
         <div class="side-user"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="usuario-email" class="email"></span></div>
         <button id="btn-sair" class="btn sec btn-sm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sign-out"/></svg>Sair</button>
@@ -474,13 +481,22 @@ select.mini-sel{padding-right:28px}
     </nav>
     <main id="shell-main">
       <div class="wrap conteudo">
-        <section id="painel-semana" class="painel" data-painel="semana"></section>
-        <section id="painel-produtos" class="painel" data-painel="produtos" hidden></section>
-        <section id="painel-clientes" class="painel" data-painel="clientes" hidden></section>
-        <section id="painel-boletos" class="painel" data-painel="boletos" hidden></section>
-        <section id="painel-custos" class="painel" data-painel="custos" hidden></section>
-        <section id="painel-dados" class="painel" data-painel="dados" hidden></section>
-        <section id="painel-config" class="painel" data-painel="config" hidden></section>
+        <!-- Um <section class="modulo"> por entrada de MODULOS. Módulo com telas: cabeçalho + subnavegação + um painel por tela. -->
+        <section class="modulo" data-modulo="dashboard" aria-labelledby="titulo-modulo-dashboard">
+          <div class="cab-modulo"><h1 id="titulo-modulo-dashboard">Dashboard</h1><p>Compra × venda da semana, mix de produtos e clientes.</p></div>
+          <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas do Dashboard" data-subnav="dashboard"></div></div>
+          <section id="painel-semana" class="painel" data-painel="semana" role="tabpanel"></section>
+          <section id="painel-produtos" class="painel" data-painel="produtos" role="tabpanel" hidden></section>
+          <section id="painel-clientes" class="painel" data-painel="clientes" role="tabpanel" hidden></section>
+          <section id="painel-boletos" class="painel" data-painel="boletos" role="tabpanel" hidden></section>
+          <section id="painel-custos" class="painel" data-painel="custos" role="tabpanel" hidden></section>
+        </section>
+        <section class="modulo" data-modulo="importar" hidden>
+          <section id="painel-dados" class="painel" data-painel="dados"></section>
+        </section>
+        <section class="modulo" data-modulo="config" hidden>
+          <section id="painel-config" class="painel" data-painel="config"></section>
+        </section>
       </div>
     </main>
   </div>
@@ -568,7 +584,9 @@ const E = {
   vendasPorSemana: new Map(),
   comprasPorSemana: new Map(),
   primeiraCompra: new Map(),
-  aba: 'semana',
+  aba: 'semana',                   // painel em exibição (tela do módulo ou painel do módulo)
+  modulo: 'dashboard',
+  ultimaTela: {},                  // última tela usada por módulo (sessão)
   sujo: {},
   semanaSel: null,
   mesProdutos: null,
@@ -582,9 +600,9 @@ const E = {
   emailsServidor: [],              // e-mails de ALLOWED_EMAILS (admins definidos no servidor)
   sessao: { email: '', papel: 'usuario', validado: false },
   regrasCompiladas: [],
-  custoSimulado: null,             // simulação temporária da aba Semana (não é gravada)
+  custoSimulado: null,             // simulação temporária de Dashboard › Semana (não é gravada)
   modoLogin: { validacaoEmail: true, comCodigo: false }, // comCodigo: escolheu "Entrar com código" com a validação desligada
-  cfg: null                        // estado de edição da aba Configurações
+  cfg: null                        // estado de edição de Configurações
 };
 const graficos = {};
 const cacheGrupo = new Map();
@@ -874,7 +892,7 @@ function prepararDados() {
   if (!E.mesProdutos || !E.meses.includes(E.mesProdutos)) E.mesProdutos = E.meses[0] || null;
   if (!E.mesClientes || !E.meses.includes(E.mesClientes)) E.mesClientes = E.meses[0] || null;
 
-  // "Dados até" e os cartões de situação da seção Dados vêm da mesma fonte (situacaoDe).
+  // "Dados até" e os cartões de situação de Importar dados vêm da mesma fonte (situacaoDe).
   document.getElementById('dados-ate').textContent = fmtData(situacaoDe('vendas').ate);
   for (const k of ['semana', 'produtos', 'clientes', 'dados']) E.sujo[k] = true;
 }
@@ -1017,7 +1035,7 @@ function seletorMes(id, atual) {
     '</select>';
 }
 function semDados() {
-  return '<div class="vazio"><div class="icone">' + icone('i-database') + '</div><h3>Ainda não há dados</h3><p>Envie os arquivos de vendas e de compras na aba <b>Dados</b> para ver este painel.</p></div>';
+  return '<div class="vazio"><div class="icone">' + icone('i-database') + '</div><h3>Ainda não há dados</h3><p>Envie os arquivos de vendas e de compras em <b>Importar dados</b> para ver este painel.</p></div>';
 }
 function tabelaSimples(cabecalhos, linhas, opcoes) {
   const o = opcoes || {};
@@ -1247,7 +1265,7 @@ function mapaDeCalorHtml(m, porDia, ultimaData) {
 /* =========================================================================
    Aba Semana
    ========================================================================= */
-// Custo por volume: o padrão vem de Configurações; o campo da aba Semana é só simulação (não grava).
+// Custo por volume: o padrão vem de Configurações; o campo de Dashboard › Semana é só simulação (não grava).
 function custoPadrao() {
   const v = E.config && E.config.parametros ? Number(E.config.parametros.custoPorVolume) : NaN;
   return isFinite(v) && v >= 0 ? v : CUSTO_POR_VOLUME_PADRAO;
@@ -1256,7 +1274,7 @@ function lerCusto() {
   return E.custoSimulado != null ? E.custoSimulado : custoPadrao();
 }
 
-// Totais de uma semana (mesmas contas da seção Semana), para a tendência dos indicadores.
+// Totais de uma semana (mesmas contas de Dashboard › Semana), para a tendência dos indicadores.
 function totaisSemana(s, custo) {
   const vs = E.vendasPorSemana.get(s) || [], cs = E.comprasPorSemana.get(s) || [];
   const c = soma(cs, (x) => x.tot), v = soma(vs, (x) => x.tot), vc = soma(cs, (x) => x.vol), vv = soma(vs, (x) => x.qt);
@@ -2039,7 +2057,7 @@ function lerPlanilha(tipo, buffer, nomeArquivo) {
 }
 
 // Situação de um tipo: período e linhas calculados dos dados carregados; quando/quem do meta.
-// É a única fonte do "Dados até" do topo e dos cartões da seção Dados (nunca se contradizem).
+// É a única fonte do "Dados até" do topo e dos cartões de Importar dados (nunca se contradizem).
 function situacaoDe(tipo) {
   let de = null, ate = null, linhas = 0;
   for (const l of E.bruto[tipo].rows) {
@@ -2221,7 +2239,7 @@ function cartaoEnvio(tipo) {
 
 function renderDados() {
   const box = document.getElementById('painel-dados');
-  let h = '<div class="cab-painel"><div><h2>Dados</h2><p>Situação da base e envio dos arquivos exportados do sistema.</p></div></div>';
+  let h = '<div class="cab-painel"><div><h2>Importar dados</h2><p>Situação da base e envio dos arquivos exportados do sistema.</p></div></div>';
   if (E.preview) h += '<div class="aviso">' + icone('i-warning') + '<div><b>Preview com dados de exemplo.</b> Os envios aqui só atualizam a memória desta página; nada é gravado.</div></div>';
   if (E.enviando) {
     h += '<div class="aviso ok faixa-envio" data-enviando="' + E.enviando + '" role="status"><span class="giro mini"></span><div><b>Enviando ' + TITULOS[E.enviando].toLowerCase() + '…</b> não feche a página. Os outros envios ficam bloqueados até terminar.</div><span class="barra-envio"><i></i></span></div>';
@@ -2232,7 +2250,7 @@ function renderDados() {
   E.sujo.dados = false;
 }
 
-// Eventos da aba Dados (delegação, registrados uma vez)
+// Eventos de Importar dados (delegação, registrados uma vez)
 function ligarEventosDados() {
   const box = document.getElementById('painel-dados');
   box.addEventListener('change', (ev) => {
@@ -2370,7 +2388,7 @@ function cartaoParametros() {
   const dis = podeEditarConfig() ? '' : ' disabled';
   return '<div class="cartao" data-cartao="parametros"><div class="cab"><h3>Parâmetros</h3>' + pilulaSujo('parametros') + '</div>' +
     '<label class="campo"><span>Custo por volume (R$)</span><input class="sel" id="cfg-custo" type="number" min="0" step="0.5" inputmode="decimal" value="' + E.cfg.parametros.custoPorVolume + '"' + dis + ' style="width:160px;text-align:right"></label>' +
-    '<p class="ajuda">Valor padrão usado no Resultado da aba Semana (Resultado = margem bruta − custo × volumes comprados). Na aba Semana o campo continua existindo só para simular.</p>' +
+    '<p class="ajuda">Valor padrão usado no Resultado de Dashboard › Semana (Resultado = margem bruta − custo × volumes comprados). Em Dashboard › Semana o campo continua existindo só para simular.</p>' +
     rodapeCfg('parametros') + '</div>';
 }
 
@@ -2522,9 +2540,12 @@ function aplicarConfigResposta(r) {
 }
 
 function atualizarAbaConfig() {
-  const b = document.querySelector('.aba[data-aba="config"]');
-  if (b) b.hidden = !ehAdmin();
-  if (!ehAdmin() && E.aba === 'config' && !document.getElementById('app').hidden) irPara('semana');
+  for (const m of MODULOS) {
+    if (!m.soAdmin) continue;
+    const b = document.querySelector('.main-tab[data-modulo="' + m.id + '"]');
+    if (b) b.hidden = !ehAdmin();
+    if (!ehAdmin() && E.modulo === m.id && !document.getElementById('app').hidden) irPara('dashboard/semana');
+  }
 }
 
 async function enviarCodigoConfig() {
@@ -2630,22 +2651,89 @@ function ligarEventosConfig() {
 /* =========================================================================
    Navegação entre abas
    ========================================================================= */
-const ABAS = ['semana', 'produtos', 'clientes', 'boletos', 'custos', 'dados', 'config'];
+/* Registro de módulos: fonte única do menu lateral, da subnavegação, das rotas e dos títulos.
+   Para acrescentar um módulo: uma entrada aqui + o <section class="modulo" data-modulo="…"> com
+   seus painéis no HTML + o render da(s) tela(s) em renderAbaAtiva(). */
+const MODULOS = [
+  {
+    id: 'dashboard', nome: 'Dashboard', grupo: 'Módulos', icone: 'i-chart-bar',
+    telas: [
+      { id: 'semana', nome: 'Semana', icone: 'i-calendar-blank' },
+      { id: 'produtos', nome: 'Produtos', icone: 'i-package' },
+      { id: 'clientes', nome: 'Clientes', icone: 'i-users' },
+      { id: 'boletos', nome: 'Boletos', icone: 'i-receipt' },
+      { id: 'custos', nome: 'Custos', icone: 'i-coins' }
+    ]
+  },
+  { id: 'importar', nome: 'Importar dados', grupo: 'Sistema', icone: 'i-upload-simple', painel: 'dados' },
+  { id: 'config', nome: 'Configurações', grupo: 'Sistema', icone: 'i-gear', painel: 'config', soAdmin: true }
+];
+// Hashes da versão anterior (uma aba por hash) → rota nova.
+const ROTAS_ANTIGAS = { semana: 'dashboard/semana', produtos: 'dashboard/produtos', clientes: 'dashboard/clientes', boletos: 'dashboard/boletos', custos: 'dashboard/custos', dados: 'importar' };
 
-function irPara(aba) {
-  if (!ABAS.includes(aba) || (aba === 'config' && !ehAdmin())) aba = 'semana';
-  E.aba = aba;
-  for (const b of document.querySelectorAll('.aba')) {
-    const ativa = b.dataset.aba === aba;
+function moduloPorId(id) {
+  return MODULOS.find((m) => m.id === id) || null;
+}
+// Resolve uma rota ('dashboard/semana', 'importar', hash antigo…) em {modulo, tela, painel, hash}.
+function resolverRota(rota) {
+  let r = String(rota || '').replace(/^#/, '');
+  if (ROTAS_ANTIGAS[r]) r = ROTAS_ANTIGAS[r];
+  const [idMod, idTela] = r.split('/');
+  let mod = moduloPorId(idMod);
+  if (!mod || (mod.soAdmin && !ehAdmin())) {
+    // Rota desconhecida ou sem permissão (ex.: usuário comum em #config) → primeira tela do 1º módulo.
+    const m0 = MODULOS[0];
+    return { modulo: m0, tela: m0.telas[0].id, painel: m0.telas[0].id, hash: m0.id + '/' + m0.telas[0].id };
+  }
+  if (mod.telas) {
+    const valida = (t) => mod.telas.some((x) => x.id === t);
+    const tela = valida(idTela) ? idTela : (valida(E.ultimaTela[mod.id]) ? E.ultimaTela[mod.id] : mod.telas[0].id);
+    return { modulo: mod, tela, painel: tela, hash: mod.id + '/' + tela };
+  }
+  return { modulo: mod, tela: null, painel: mod.painel, hash: mod.id };
+}
+
+// Desenha o menu lateral (grupos e módulos) e a subnavegação de cada módulo com telas.
+function desenharMenu() {
+  let h = '';
+  let grupo = null;
+  for (const m of MODULOS) {
+    if (m.grupo !== grupo) { grupo = m.grupo; h += '<div class="side-group">' + esc(grupo) + '</div>'; }
+    const compat = m.painel ? ' aba" data-aba="' + m.painel : '';
+    h += '<button class="main-tab' + compat + '" type="button" data-modulo="' + m.id + '"' + (m.soAdmin ? ' hidden' : '') + '>' +
+      icone(m.icone) + '<span>' + esc(m.nome) + '</span></button>';
+  }
+  document.getElementById('menu-modulos').innerHTML = h;
+  for (const m of MODULOS) {
+    if (!m.telas) continue;
+    const sub = document.querySelector('[data-subnav="' + m.id + '"]');
+    sub.innerHTML = m.telas.map((t) => '<button class="subnav-btn aba" type="button" role="tab" id="tab-' + t.id + '" data-tela="' + t.id + '" data-aba="' + t.id +
+      '" aria-controls="painel-' + t.id + '" aria-selected="false" tabindex="-1">' + icone(t.icone) + '<span>' + esc(t.nome) + '</span></button>').join('');
+    for (const t of m.telas) document.getElementById('painel-' + t.id).setAttribute('aria-labelledby', 'tab-' + t.id);
+  }
+}
+
+function irPara(rota) {
+  const r = resolverRota(rota);
+  E.modulo = r.modulo.id;
+  E.aba = r.painel;
+  if (r.tela) E.ultimaTela[r.modulo.id] = r.tela;
+  for (const b of document.querySelectorAll('.main-tab[data-modulo]')) {
+    const ativo = b.dataset.modulo === r.modulo.id;
+    b.classList.toggle('active', ativo);
+    if (ativo) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  document.getElementById('side-atual').textContent = '· ' + r.modulo.nome;
+  for (const s of document.querySelectorAll('.modulo')) s.hidden = s.dataset.modulo !== r.modulo.id;
+  for (const b of document.querySelectorAll('.subnav-btn')) {
+    const ativa = b.dataset.tela === r.tela;
     b.classList.toggle('active', ativa);
-    if (ativa) {
-      b.setAttribute('aria-current', 'page');
-      document.getElementById('side-atual').textContent = '· ' + b.textContent.trim();
-    } else b.removeAttribute('aria-current');
+    b.setAttribute('aria-selected', ativa ? 'true' : 'false');
+    b.tabIndex = ativa ? 0 : -1;
   }
   alternarGaveta(false);
-  for (const p of document.querySelectorAll('.painel')) p.hidden = p.dataset.painel !== aba;
-  if (location.hash !== '#' + aba) history.replaceState(null, '', '#' + aba);
+  for (const p of document.querySelectorAll('.painel')) p.hidden = p.dataset.painel !== r.painel;
+  if (location.hash !== '#' + r.hash) history.replaceState(null, '', '#' + r.hash);
   renderAbaAtiva();
   window.scrollTo(0, 0);
 }
@@ -2699,7 +2787,33 @@ function alternarTema() {
 }
 
 function ligarEventosGerais() {
-  for (const b of document.querySelectorAll('.aba')) b.addEventListener('click', () => irPara(b.dataset.aba));
+  desenharMenu();
+  document.getElementById('main-tabs').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.main-tab[data-modulo]');
+    if (b) irPara(b.dataset.modulo);
+  });
+  for (const sub of document.querySelectorAll('.subnav')) {
+    sub.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.subnav-btn');
+      if (b) irPara(sub.dataset.subnav + '/' + b.dataset.tela);
+    });
+    // Setas esquerda/direita (e Home/End) trocam de tela, como num tablist.
+    sub.addEventListener('keydown', (ev) => {
+      const bts = Array.from(sub.querySelectorAll('.subnav-btn'));
+      const i = bts.indexOf(document.activeElement);
+      if (i < 0) return;
+      let j = null;
+      if (ev.key === 'ArrowRight') j = (i + 1) % bts.length;
+      else if (ev.key === 'ArrowLeft') j = (i - 1 + bts.length) % bts.length;
+      else if (ev.key === 'Home') j = 0;
+      else if (ev.key === 'End') j = bts.length - 1;
+      if (j === null) return;
+      ev.preventDefault();
+      irPara(sub.dataset.subnav + '/' + bts[j].dataset.tela);
+      bts[j].focus();
+      bts[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
   for (const b of document.querySelectorAll('[data-tema-btn]')) b.addEventListener('click', alternarTema);
   desenharBotoesTema();
   document.getElementById('side-toggle').addEventListener('click', () => alternarGaveta());
@@ -2808,7 +2922,7 @@ function mostrarApp() {
   document.getElementById('btn-sair').hidden = E.preview;
   document.getElementById('usuario-email').textContent = E.preview ? 'Modo preview (administrador)' : (E.sessao.email || localStorage.getItem(CHAVE_EMAIL) || '');
   atualizarAbaConfig();
-  irPara(location.hash.slice(1) || 'semana');
+  irPara(location.hash.slice(1) || 'dashboard');
 }
 
 function sair(msg) {
