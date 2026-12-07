@@ -3,12 +3,14 @@
  * Proxy do Dashboard Mellpe Alimentos.
  * Node 20+, sem dependências (http, crypto, zlib e fetch nativos).
  *
- * - Login por código enviado por e-mail (Resend) para os e-mails de ALLOWED_EMAILS.
- * - Leitura e gravação dos dados (vendas/compras) num repositório PRIVADO do GitHub
- *   (GITHUB_REPO_DADOS) via Contents API. Um arquivo por mês: <tipo>/AAAA-MM.json
- *   no formato {cols, rows}. meta.json guarda o período coberto e quem atualizou.
+ * - Login por e-mail: com código enviado pelo Resend (validação ligada) ou só com o e-mail
+ *   autorizado (validação desligada). Quem pode entrar e com que papel fica em config.json.
+ * - Leitura e gravação dos dados (vendas/compras) e da configuração (config.json) num
+ *   repositório PRIVADO do GitHub (GITHUB_REPO_DADOS) via Contents API.
+ *   Dados: um arquivo por mês, <tipo>/AAAA-MM.json no formato {cols, rows}; meta.json com o
+ *   período coberto e quem atualizou.
  *
- * Nunca registrar em log tokens, códigos ou dados.
+ * Nunca registrar em log tokens, códigos, e-mails tentados ou dados.
  */
 
 const http = require('http');
@@ -28,7 +30,8 @@ const GITHUB_API = 'https://api.github.com';
 const RESEND_API = 'https://api.resend.com/emails';
 
 const lista = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
-const ALLOWED_EMAILS = new Set(lista(process.env.ALLOWED_EMAILS).map((e) => e.toLowerCase()));
+// E-mails do servidor: SEMPRE administradores autorizados (admins de emergência).
+const EMAILS_SERVIDOR = Array.from(new Set(lista(process.env.ALLOWED_EMAILS).map((e) => e.toLowerCase())));
 const ALLOWED_ORIGINS = new Set(lista(process.env.ALLOWED_ORIGINS));
 
 if (!SESSION_SECRET) {
@@ -37,16 +40,60 @@ if (!SESSION_SECRET) {
 }
 
 const LIMITE_CORPO = 25 * 1024 * 1024; // 25 MB
+const LIMITE_CORPO_CONFIG = 512 * 1024; // 512 KB
 const VALIDADE_CODIGO_MS = 10 * 60 * 1000; // 10 min
 const INTERVALO_ENVIO_MS = 60 * 1000; // 1 envio por e-mail a cada 60 s
 const MAX_TENTATIVAS = 5;
 const VALIDADE_TOKEN_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
+const CACHE_CONFIG_MS = 60 * 1000; // config recarregada a cada 60 s
+const JANELA_ENTRAR_MS = 10 * 60 * 1000; // limites do login sem código
+const LIMITE_ENTRAR_IP = 10;
+const LIMITE_ENTRAR_EMAIL = 5;
 
 const COLUNAS = {
   vendas: ['d', 'ped', 'prod', 'un', 'qt', 'pu', 'sub', 'desc', 'tot', 'cli', 'forn', 'cid', 'ent'],
   compras: ['d', 'orc', 'nf', 'forn', 'origem', 'tot', 'vol'],
 };
 const RE_DATA = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const RE_EMAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
+const RE_COR = /^#[0-9A-Fa-f]{6}$/;
+const PAPEIS = ['admin', 'usuario'];
+const MACROS = ['Batata-doce', 'Outros produtos'];
+const TIPOS_REGRA = ['comeca', 'contem', 'palavra'];
+
+// SEMENTE DOS GRUPOS — cópia idêntica de GRUPOS_PADRAO no index.html.
+// Mudou aqui, mude lá (e vice-versa). Reproduz o agrupamento da versão 1.
+// Atenção: o texto "BETE " termina com espaço de propósito (começa com "BETE ").
+const GRUPOS_PADRAO = [
+  { nome: 'Batata-doce roxa', macro: 'Batata-doce', cor: '#7A3E7E', regras: [{ tipo: 'comeca', texto: 'ROXA' }, { tipo: 'contem', texto: 'BATATA DOCE ROXA' }] },
+  { nome: 'Batata-doce branca', macro: 'Batata-doce', cor: '#D9B77A', regras: [{ tipo: 'comeca', texto: 'BRANCA' }, { tipo: 'contem', texto: 'BATATA DOCE BRANCA' }] },
+  { nome: 'Batata-doce (outras)', macro: 'Batata-doce', cor: '#B58DB8', regras: [{ tipo: 'comeca', texto: 'CANADENSE' }, { tipo: 'comeca', texto: 'PERUANA' }, { tipo: 'contem', texto: 'BATATA DOCE' }] },
+  { nome: 'Beterraba', macro: 'Outros produtos', cor: '#9E2A4A', regras: [{ tipo: 'comeca', texto: 'BETERRABA' }, { tipo: 'comeca', texto: 'BETE ' }] },
+  { nome: 'Baroa', macro: 'Outros produtos', cor: '#E8C547', regras: [{ tipo: 'comeca', texto: 'CENOURA BAROA' }] },
+  { nome: 'Cenoura', macro: 'Outros produtos', cor: '#E07B2A', regras: [{ tipo: 'comeca', texto: 'CENOURA' }] },
+  { nome: 'Abóbora', macro: 'Outros produtos', cor: '#C9892B', regras: [{ tipo: 'contem', texto: 'ABOBORA' }] },
+  { nome: 'Repolho', macro: 'Outros produtos', cor: '#7DAA4B', regras: [{ tipo: 'contem', texto: 'REPOLHO' }] },
+  { nome: 'Cará', macro: 'Outros produtos', cor: '#8A6A4E', regras: [{ tipo: 'palavra', texto: 'CARA' }] },
+  { nome: 'Pepino', macro: 'Outros produtos', cor: '#3F8F5A', regras: [{ tipo: 'contem', texto: 'PEPINO' }] },
+  { nome: 'Mandioca', macro: 'Outros produtos', cor: '#B48A5C', regras: [{ tipo: 'contem', texto: 'MANDIOCA' }] },
+  { nome: 'Chuchu', macro: 'Outros produtos', cor: '#A9C46C', regras: [{ tipo: 'contem', texto: 'CHUCHU' }] },
+  { nome: 'Berinjela', macro: 'Outros produtos', cor: '#4B2E5C', regras: [{ tipo: 'contem', texto: 'BERINJELA' }] },
+  { nome: 'Alho-poró', macro: 'Outros produtos', cor: '#6FA58F', regras: [{ tipo: 'contem', texto: 'ALHO-PORO' }, { tipo: 'contem', texto: 'ALHO PORO' }] },
+  { nome: 'Quiabo', macro: 'Outros produtos', cor: '#5E7F3A', regras: [{ tipo: 'contem', texto: 'QUIABO' }] },
+  { nome: 'Vagem', macro: 'Outros produtos', cor: '#93B85A', regras: [{ tipo: 'contem', texto: 'VAGEM' }] },
+];
+const CUSTO_POR_VOLUME_PADRAO = 10;
+
+function configPadrao() {
+  return {
+    v: 1,
+    acesso: { validacaoEmail: true, usuarios: EMAILS_SERVIDOR.map((email) => ({ email, papel: 'admin' })) },
+    parametros: { custoPorVolume: CUSTO_POR_VOLUME_PADRAO },
+    grupos: JSON.parse(JSON.stringify(GRUPOS_PADRAO)),
+    atualizadoEm: null,
+    por: null,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Utilidades HTTP
@@ -84,7 +131,8 @@ function enviarBuffer(req, res, status, corpo, corpoGzip, extra) {
   res.end(corpo);
 }
 
-function lerCorpo(req) {
+function lerCorpo(req, limite) {
+  const max = limite || LIMITE_CORPO;
   return new Promise((resolve, reject) => {
     const partes = [];
     let total = 0;
@@ -92,11 +140,9 @@ function lerCorpo(req) {
     req.on('data', (c) => {
       if (estourou) return;
       total += c.length;
-      if (total > LIMITE_CORPO) {
+      if (total > max) {
         estourou = true;
-        const e = new Error('Corpo maior que 25 MB.');
-        e.status = 413;
-        reject(e);
+        reject(erro(413, 'Corpo maior que o permitido (' + Math.round(max / 1024 / 1024 * 10) / 10 + ' MB).'));
         return;
       }
       partes.push(c);
@@ -108,140 +154,25 @@ function lerCorpo(req) {
       try {
         resolve(JSON.parse(txt));
       } catch (_) {
-        const e = new Error('JSON inválido.');
-        e.status = 400;
-        reject(e);
+        reject(erro(400, 'JSON inválido.'));
       }
     });
     req.on('error', reject);
   });
 }
 
-function erro(status, mensagem) {
+function erro(status, mensagem, extra) {
   const e = new Error(mensagem);
   e.status = status;
+  if (extra) e.extra = extra;
   return e;
 }
 
-// ---------------------------------------------------------------------------
-// Autenticação: códigos por e-mail e token assinado
-// ---------------------------------------------------------------------------
-const codigos = new Map(); // email -> {codigo, expira, tentativas}
-const ultimoEnvio = new Map(); // email -> timestamp
-
-function normalizarEmail(v) {
-  return String(v || '').trim().toLowerCase();
-}
-
-// Limpeza periódica da memória.
-setInterval(() => {
-  const agora = Date.now();
-  for (const [e, c] of codigos) if (c.expira < agora) codigos.delete(e);
-  for (const [e, t] of ultimoEnvio) if (agora - t > INTERVALO_ENVIO_MS) ultimoEnvio.delete(e);
-}, 60 * 1000).unref();
-
-function b64url(buf) {
-  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function assinar(texto) {
-  return b64url(crypto.createHmac('sha256', SESSION_SECRET).update(texto).digest());
-}
-
-function criarToken(email) {
-  const exp = Date.now() + VALIDADE_TOKEN_MS;
-  const payload = b64url(JSON.stringify({ e: email, exp }));
-  return { token: payload + '.' + assinar(payload), exp };
-}
-
-function iguais(a, b) {
-  const ba = Buffer.from(String(a));
-  const bb = Buffer.from(String(b));
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
-
-function validarToken(req) {
-  const m = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ''));
-  if (!m) return null;
-  const partes = m[1].trim().split('.');
-  if (partes.length !== 2) return null;
-  const [payload, assinatura] = partes;
-  if (!iguais(assinatura, assinar(payload))) return null;
-  let dados;
-  try {
-    dados = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
-  } catch (_) {
-    return null;
-  }
-  if (!dados || typeof dados.e !== 'string' || typeof dados.exp !== 'number') return null;
-  if (dados.exp < Date.now()) return null;
-  if (!ALLOWED_EMAILS.has(dados.e)) return null; // e-mail removido da lista perde o acesso
-  return dados.e;
-}
-
-async function enviarEmailCodigo(email, codigo) {
-  const html =
-    '<div style="font-family:Arial,Helvetica,sans-serif;color:#1E2A1F;max-width:420px">' +
-    '<p style="font-size:15px">Seu código de acesso ao painel da <b>Mellpe Alimentos</b>:</p>' +
-    '<p style="font-size:32px;letter-spacing:6px;font-weight:bold;color:#2F6B3A;margin:16px 0">' + codigo + '</p>' +
-    '<p style="font-size:13px;color:#5F6B5C">Ele vale por 10 minutos. Se você não pediu, ignore este e-mail.</p></div>';
-  const r = await fetch(RESEND_API, {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: EMAIL_FROM,
-      to: [email],
-      subject: 'Código de acesso — Painel Mellpe: ' + codigo,
-      html,
-      text: 'Seu código de acesso ao painel da Mellpe Alimentos: ' + codigo + ' (vale por 10 minutos).',
-    }),
-  });
-  if (!r.ok) console.error('[mellpe] Falha ao enviar e-mail pelo Resend: HTTP ' + r.status);
-}
-
-async function rotaEnviarCodigo(req, res) {
-  const corpo = await lerCorpo(req);
-  const email = normalizarEmail(corpo.email);
-  // Resposta sempre igual: não revela se o e-mail é permitido.
-  if (email && ALLOWED_EMAILS.has(email)) {
-    const agora = Date.now();
-    const ultimo = ultimoEnvio.get(email) || 0;
-    if (agora - ultimo >= INTERVALO_ENVIO_MS) {
-      ultimoEnvio.set(email, agora);
-      const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-      codigos.set(email, { codigo, expira: agora + VALIDADE_CODIGO_MS, tentativas: 0 });
-      try {
-        await enviarEmailCodigo(email, codigo);
-      } catch (_) {
-        console.error('[mellpe] Erro de rede ao enviar e-mail.');
-      }
-    }
-  }
-  responder(req, res, 200, { ok: true });
-}
-
-async function rotaVerificarCodigo(req, res) {
-  const corpo = await lerCorpo(req);
-  const email = normalizarEmail(corpo.email);
-  const codigo = String(corpo.codigo || '').replace(/\D/g, '');
-  const reg = codigos.get(email);
-  if (!reg || reg.expira < Date.now()) {
-    codigos.delete(email);
-    return responder(req, res, 401, { erro: 'Código inválido ou expirado. Peça um novo código.' });
-  }
-  reg.tentativas += 1;
-  const ok = codigo.length === 6 && iguais(codigo, reg.codigo);
-  if (!ok) {
-    if (reg.tentativas >= MAX_TENTATIVAS) {
-      codigos.delete(email);
-      return responder(req, res, 401, { erro: 'Muitas tentativas. Peça um novo código.' });
-    }
-    return responder(req, res, 401, { erro: 'Código incorreto.', restam: MAX_TENTATIVAS - reg.tentativas });
-  }
-  codigos.delete(email);
-  const { token, exp } = criarToken(email);
-  responder(req, res, 200, { token, email, expiraEm: new Date(exp).toISOString() });
+// IP do cliente. Atrás do proxy do Railway, o último item de X-Forwarded-For é o que o
+// próprio proxy acrescentou (o cliente não consegue forjá-lo).
+function ipDe(req) {
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return xff.length ? xff[xff.length - 1] : String(req.socket.remoteAddress || '');
 }
 
 // ---------------------------------------------------------------------------
@@ -311,20 +242,323 @@ async function gravarArquivo(path, dados, sha, mensagem) {
   return r.status;
 }
 
-// Lê, aplica a transformação e grava; em conflito de SHA (409/422) relê e tenta mais 1 vez.
+// Lê (SHA fresco), aplica a transformação e grava; em conflito (409/422) relê e tenta mais 1 vez.
 async function atualizarArquivo(path, transformar, mensagem) {
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     const atual = await lerArquivo(path);
     const novo = transformar(atual ? atual.dados : null);
-    if (novo === null) return false; // nada a gravar
+    if (novo === null) return null; // nada a gravar
     const st = await gravarArquivo(path, novo, atual ? atual.sha : undefined, mensagem);
-    if (st === 200 || st === 201) return true;
+    if (st === 200 || st === 201) return novo;
     if ((st === 409 || st === 422) && tentativa === 0) continue;
     throw erro(502, 'Falha ao gravar ' + path + ' no repositório de dados (HTTP ' + st + ').');
   }
   throw erro(409, 'Conflito ao gravar ' + path + '. Tente novamente.');
 }
 
+function repoConfigurado() {
+  return !!(GITHUB_TOKEN && GITHUB_REPO_DADOS);
+}
+
+// ---------------------------------------------------------------------------
+// Configuração (config.json) — cache de 60 s, invalidado no PUT
+// ---------------------------------------------------------------------------
+let cacheConfig = null; // {dados, em}
+
+async function obterConfig() {
+  if (cacheConfig && Date.now() - cacheConfig.em < CACHE_CONFIG_MS) return cacheConfig.dados;
+  let dados = null;
+  if (repoConfigurado()) {
+    const arq = await lerArquivo('config.json');
+    if (arq && arq.dados && typeof arq.dados === 'object') dados = completarConfig(arq.dados);
+  }
+  if (!dados) dados = configPadrao(); // bootstrap: sem config.json vale o padrão
+  cacheConfig = { dados, em: Date.now() };
+  return dados;
+}
+
+// Garante as chaves mínimas numa config lida do repo (arquivo editado à mão, versão antiga…).
+function completarConfig(c) {
+  const p = configPadrao();
+  const acesso = c.acesso && typeof c.acesso === 'object' ? c.acesso : {};
+  return {
+    v: 1,
+    acesso: {
+      validacaoEmail: acesso.validacaoEmail !== false,
+      usuarios: Array.isArray(acesso.usuarios) ? acesso.usuarios.filter((u) => u && typeof u.email === 'string' && PAPEIS.includes(u.papel)).map((u) => ({ email: u.email.trim().toLowerCase(), papel: u.papel })) : p.acesso.usuarios,
+    },
+    parametros: Object.assign({}, p.parametros, c.parametros && typeof c.parametros === 'object' ? c.parametros : {}),
+    grupos: Array.isArray(c.grupos) ? c.grupos : p.grupos,
+    atualizadoEm: c.atualizadoEm || null,
+    por: c.por || null,
+  };
+}
+
+// Papel do e-mail (ou null se não autorizado). E-mails do servidor são sempre admin.
+function papelDe(config, email) {
+  if (!email) return null;
+  if (EMAILS_SERVIDOR.includes(email)) return 'admin';
+  const u = config.acesso.usuarios.find((x) => x.email === email);
+  return u ? u.papel : null;
+}
+
+function validarConfig(corpo) {
+  if (!corpo || typeof corpo !== 'object') throw erro(400, 'Configuração inválida.');
+  const acesso = corpo.acesso;
+  if (!acesso || typeof acesso !== 'object') throw erro(400, 'Falta o bloco "acesso".');
+  if (typeof acesso.validacaoEmail !== 'boolean') throw erro(400, '"validacaoEmail" deve ser verdadeiro ou falso.');
+  if (!Array.isArray(acesso.usuarios)) throw erro(400, '"usuarios" deve ser uma lista.');
+  if (acesso.usuarios.length > 200) throw erro(400, 'No máximo 200 usuários.');
+  const vistos = new Set();
+  const usuarios = acesso.usuarios.map((u, i) => {
+    if (!u || typeof u.email !== 'string') throw erro(400, 'Usuário ' + (i + 1) + ': e-mail ausente.');
+    const email = u.email.trim().toLowerCase();
+    if (email.length > 254 || !RE_EMAIL.test(email)) throw erro(400, 'Usuário ' + (i + 1) + ': e-mail inválido.');
+    if (vistos.has(email)) throw erro(400, 'E-mail repetido na lista: ' + email + '.');
+    vistos.add(email);
+    if (!PAPEIS.includes(u.papel)) throw erro(400, 'Usuário ' + email + ': papel inválido.');
+    return { email, papel: u.papel };
+  });
+  const admins = new Set(EMAILS_SERVIDOR);
+  for (const u of usuarios) if (u.papel === 'admin') admins.add(u.email);
+  if (!admins.size) throw erro(400, 'É preciso manter pelo menos 1 administrador.');
+
+  const par = corpo.parametros;
+  if (!par || typeof par !== 'object') throw erro(400, 'Falta o bloco "parametros".');
+  const custo = par.custoPorVolume;
+  if (typeof custo !== 'number' || !isFinite(custo) || custo < 0 || custo > 1e6) throw erro(400, '"custoPorVolume" deve ser um número maior ou igual a 0.');
+
+  if (!Array.isArray(corpo.grupos)) throw erro(400, '"grupos" deve ser uma lista.');
+  if (corpo.grupos.length > 100) throw erro(400, 'No máximo 100 grupos.');
+  const nomes = new Set();
+  const grupos = corpo.grupos.map((g, i) => {
+    const rot = 'Grupo ' + (i + 1);
+    if (!g || typeof g !== 'object') throw erro(400, rot + ': inválido.');
+    const nome = typeof g.nome === 'string' ? g.nome.trim() : '';
+    if (!nome || nome.length > 40) throw erro(400, rot + ': nome obrigatório (até 40 caracteres).');
+    if (nomes.has(nome.toLowerCase())) throw erro(400, 'Nome de grupo repetido: ' + nome + '.');
+    nomes.add(nome.toLowerCase());
+    if (nome === 'Demais' || nome === 'Outros produtos') throw erro(400, rot + ': "' + nome + '" é um nome reservado.');
+    if (!MACROS.includes(g.macro)) throw erro(400, rot + ' (' + nome + '): macrogrupo inválido.');
+    if (typeof g.cor !== 'string' || !RE_COR.test(g.cor)) throw erro(400, rot + ' (' + nome + '): cor deve ser #RRGGBB.');
+    if (!Array.isArray(g.regras) || !g.regras.length) throw erro(400, rot + ' (' + nome + '): precisa de pelo menos 1 regra.');
+    if (g.regras.length > 30) throw erro(400, rot + ' (' + nome + '): no máximo 30 regras.');
+    const regras = g.regras.map((r, j) => {
+      if (!r || !TIPOS_REGRA.includes(r.tipo)) throw erro(400, rot + ' (' + nome + '), regra ' + (j + 1) + ': tipo inválido.');
+      if (typeof r.texto !== 'string' || !r.texto.trim() || r.texto.length > 60) throw erro(400, rot + ' (' + nome + '), regra ' + (j + 1) + ': texto obrigatório (até 60 caracteres).');
+      return { tipo: r.tipo, texto: r.texto };
+    });
+    return { nome, macro: g.macro, cor: g.cor.toUpperCase(), regras };
+  });
+
+  return { v: 1, acesso: { validacaoEmail: acesso.validacaoEmail, usuarios }, parametros: { custoPorVolume: custo }, grupos };
+}
+
+// ---------------------------------------------------------------------------
+// Autenticação: códigos por e-mail e token assinado
+// ---------------------------------------------------------------------------
+const codigos = new Map(); // email -> {codigo, expira, tentativas}
+const ultimoEnvio = new Map(); // email -> timestamp
+const tentativasEntrar = { ip: new Map(), email: new Map() }; // chave -> [timestamps]
+
+function normalizarEmail(v) {
+  return String(v || '').trim().toLowerCase();
+}
+
+// Limpeza periódica da memória.
+setInterval(() => {
+  const agora = Date.now();
+  for (const [e, c] of codigos) if (c.expira < agora) codigos.delete(e);
+  for (const [e, t] of ultimoEnvio) if (agora - t > INTERVALO_ENVIO_MS) ultimoEnvio.delete(e);
+  for (const mapa of [tentativasEntrar.ip, tentativasEntrar.email]) {
+    for (const [k, l] of mapa) {
+      const vivas = l.filter((t) => agora - t < JANELA_ENTRAR_MS);
+      if (vivas.length) mapa.set(k, vivas); else mapa.delete(k);
+    }
+  }
+}, 60 * 1000).unref();
+
+// Registra uma tentativa; retorna false se o limite da janela já foi atingido.
+function registrarTentativa(mapa, chave, limite) {
+  const agora = Date.now();
+  const l = (mapa.get(chave) || []).filter((t) => agora - t < JANELA_ENTRAR_MS);
+  if (l.length >= limite) {
+    mapa.set(chave, l);
+    return false;
+  }
+  l.push(agora);
+  mapa.set(chave, l);
+  return true;
+}
+
+function b64url(buf) {
+  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function assinar(texto) {
+  return b64url(crypto.createHmac('sha256', SESSION_SECRET).update(texto).digest());
+}
+
+// v = true quando o login foi confirmado por código.
+function criarToken(email, validado) {
+  const exp = Date.now() + VALIDADE_TOKEN_MS;
+  const payload = b64url(JSON.stringify({ e: email, exp, v: !!validado }));
+  return { token: payload + '.' + assinar(payload), exp };
+}
+
+function iguais(a, b) {
+  const ba = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function lerToken(req) {
+  const m = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ''));
+  if (!m) return null;
+  const partes = m[1].trim().split('.');
+  if (partes.length !== 2) return null;
+  const [payload, assinatura] = partes;
+  if (!iguais(assinatura, assinar(payload))) return null;
+  let dados;
+  try {
+    dados = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+  } catch (_) {
+    return null;
+  }
+  if (!dados || typeof dados.e !== 'string' || typeof dados.exp !== 'number') return null;
+  if (dados.exp < Date.now()) return null;
+  return { email: dados.e, validado: dados.v === true };
+}
+
+// Sessão válida: token íntegro, e-mail ainda autorizado e, com a validação ligada, login por código.
+async function sessaoDe(req) {
+  const t = lerToken(req);
+  if (!t) return null;
+  const config = await obterConfig();
+  const papel = papelDe(config, t.email);
+  if (!papel) return null;
+  if (config.acesso.validacaoEmail && !t.validado) return null;
+  return { email: t.email, validado: t.validado, papel, config };
+}
+
+async function enviarEmailCodigo(email, codigo) {
+  const html =
+    '<div style="font-family:Arial,Helvetica,sans-serif;color:#1E2A1F;max-width:420px">' +
+    '<p style="font-size:15px">Seu código de acesso ao painel da <b>Mellpe Alimentos</b>:</p>' +
+    '<p style="font-size:32px;letter-spacing:6px;font-weight:bold;color:#2F6B3A;margin:16px 0">' + codigo + '</p>' +
+    '<p style="font-size:13px;color:#5F6B5C">Ele vale por 10 minutos. Se você não pediu, ignore este e-mail.</p></div>';
+  const r = await fetch(RESEND_API, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: EMAIL_FROM,
+      to: [email],
+      subject: 'Código de acesso — Painel Mellpe: ' + codigo,
+      html,
+      text: 'Seu código de acesso ao painel da Mellpe Alimentos: ' + codigo + ' (vale por 10 minutos).',
+    }),
+  });
+  if (!r.ok) console.error('[mellpe] Falha ao enviar e-mail pelo Resend: HTTP ' + r.status);
+}
+
+async function rotaModo(req, res) {
+  const config = await obterConfig();
+  responder(req, res, 200, { validacaoEmail: !!config.acesso.validacaoEmail });
+}
+
+async function rotaEnviarCodigo(req, res) {
+  const corpo = await lerCorpo(req, 64 * 1024);
+  const email = normalizarEmail(corpo.email);
+  const config = await obterConfig();
+  // Resposta sempre igual: não revela se o e-mail é permitido.
+  if (email && papelDe(config, email)) {
+    const agora = Date.now();
+    const ultimo = ultimoEnvio.get(email) || 0;
+    if (agora - ultimo >= INTERVALO_ENVIO_MS) {
+      ultimoEnvio.set(email, agora);
+      const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+      codigos.set(email, { codigo, expira: agora + VALIDADE_CODIGO_MS, tentativas: 0 });
+      try {
+        await enviarEmailCodigo(email, codigo);
+      } catch (_) {
+        console.error('[mellpe] Erro de rede ao enviar e-mail.');
+      }
+    }
+  }
+  responder(req, res, 200, { ok: true });
+}
+
+async function rotaVerificarCodigo(req, res) {
+  const corpo = await lerCorpo(req, 64 * 1024);
+  const email = normalizarEmail(corpo.email);
+  const codigo = String(corpo.codigo || '').replace(/\D/g, '');
+  const reg = codigos.get(email);
+  if (!reg || reg.expira < Date.now()) {
+    codigos.delete(email);
+    return responder(req, res, 401, { erro: 'Código inválido ou expirado. Peça um novo código.' });
+  }
+  reg.tentativas += 1;
+  const ok = codigo.length === 6 && iguais(codigo, reg.codigo);
+  if (!ok) {
+    if (reg.tentativas >= MAX_TENTATIVAS) {
+      codigos.delete(email);
+      return responder(req, res, 401, { erro: 'Muitas tentativas. Peça um novo código.' });
+    }
+    return responder(req, res, 401, { erro: 'Código incorreto.', restam: MAX_TENTATIVAS - reg.tentativas });
+  }
+  codigos.delete(email);
+  const papel = papelDe(await obterConfig(), email);
+  if (!papel) return responder(req, res, 401, { erro: 'E-mail não autorizado.' });
+  const { token, exp } = criarToken(email, true);
+  responder(req, res, 200, { token, email, papel, validado: true, expiraEm: new Date(exp).toISOString() });
+}
+
+// Login só com o e-mail (validação desligada).
+async function rotaEntrar(req, res) {
+  const corpo = await lerCorpo(req, 64 * 1024);
+  const config = await obterConfig();
+  if (config.acesso.validacaoEmail) return responder(req, res, 400, { erro: 'validacao_ligada' });
+  const email = normalizarEmail(corpo.email);
+  if (!registrarTentativa(tentativasEntrar.ip, ipDe(req), LIMITE_ENTRAR_IP)) {
+    return responder(req, res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
+  }
+  if (!registrarTentativa(tentativasEntrar.email, email || '(vazio)', LIMITE_ENTRAR_EMAIL)) {
+    return responder(req, res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
+  }
+  const papel = papelDe(config, email);
+  if (!papel) return responder(req, res, 401, { erro: 'E-mail não autorizado.' });
+  const { token, exp } = criarToken(email, false);
+  responder(req, res, 200, { token, email, papel, validado: false, expiraEm: new Date(exp).toISOString() });
+}
+
+// ---------------------------------------------------------------------------
+// Rotas de configuração
+// ---------------------------------------------------------------------------
+function configParaSessao(s) {
+  const c = s.config;
+  const sessao = { email: s.email, papel: s.papel, validado: s.validado };
+  if (s.papel === 'admin') return Object.assign({}, c, { emailsServidor: EMAILS_SERVIDOR, sessao });
+  return { parametros: c.parametros, grupos: c.grupos, sessao };
+}
+
+async function rotaGravarConfig(req, res, s) {
+  if (s.papel !== 'admin') return responder(req, res, 403, { erro: 'Apenas administradores alteram as configurações.' });
+  if (!s.validado) return responder(req, res, 403, { erro: 'precisa_codigo' });
+  if (!repoConfigurado()) throw erro(500, 'Repositório de dados não configurado.');
+  const corpo = await lerCorpo(req, LIMITE_CORPO_CONFIG);
+  const valida = validarConfig(corpo);
+  valida.atualizadoEm = new Date().toISOString();
+  valida.por = s.email;
+  const gravada = await atualizarArquivo('config.json', () => valida, 'config: atualizada');
+  cacheConfig = { dados: completarConfig(gravada || valida), em: Date.now() };
+  const papel = papelDe(cacheConfig.dados, s.email);
+  responder(req, res, 200, configParaSessao({ email: s.email, validado: s.validado, papel: papel || s.papel, config: cacheConfig.dados }));
+}
+
+// ---------------------------------------------------------------------------
+// Dados (vendas/compras)
+// ---------------------------------------------------------------------------
 async function listarMeses(tipo) {
   const r = await gh(caminhoApi(tipo));
   if (r.status === 404) return [];
@@ -450,14 +684,22 @@ async function tratar(req, res) {
   }
 
   if (req.method === 'GET' && caminho === '/saude') return responder(req, res, 200, { ok: true });
+  if (req.method === 'GET' && caminho === '/auth/modo') return rotaModo(req, res);
   if (req.method === 'POST' && caminho === '/auth/enviar-codigo') return rotaEnviarCodigo(req, res);
   if (req.method === 'POST' && caminho === '/auth/verificar-codigo') return rotaVerificarCodigo(req, res);
+  if (req.method === 'POST' && caminho === '/auth/entrar') return rotaEntrar(req, res);
 
-  if (caminho === '/dados/meta' || caminho.startsWith('/dados/')) {
-    const email = validarToken(req);
-    if (!email) return responder(req, res, 401, { erro: 'Sessão inválida ou expirada.' });
-    if (!GITHUB_TOKEN || !GITHUB_REPO_DADOS) throw erro(500, 'Repositório de dados não configurado.');
+  if (caminho === '/config' || caminho.startsWith('/dados/')) {
+    const s = await sessaoDe(req);
+    if (!s) return responder(req, res, 401, { erro: 'Sessão inválida ou expirada.' });
 
+    if (caminho === '/config') {
+      if (req.method === 'GET') return responder(req, res, 200, configParaSessao(s));
+      if (req.method === 'PUT') return rotaGravarConfig(req, res, s);
+      return responder(req, res, 405, { erro: 'Método não permitido.' });
+    }
+
+    if (!repoConfigurado()) throw erro(500, 'Repositório de dados não configurado.');
     if (req.method === 'GET' && caminho === '/dados/meta') {
       const arq = await lerArquivo('meta.json');
       return responder(req, res, 200, arq && arq.dados ? arq.dados : {});
@@ -470,7 +712,7 @@ async function tratar(req, res) {
         const item = await carregarTipo(tipo);
         return enviarBuffer(req, res, 200, item.json, item.gzip);
       }
-      if (req.method === 'PUT') return rotaGravarDados(req, res, tipo, email);
+      if (req.method === 'PUT') return rotaGravarDados(req, res, tipo, s.email);
     }
   }
 

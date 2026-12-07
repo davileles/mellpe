@@ -11,7 +11,7 @@ O `.gitignore` bloqueia `preview*.html`, `amostra/`, `*.xlsx`, `*.xlsm`, `node_m
 ## Arquivos
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Página única (HTML+CSS+JS): login por código, abas Semana · Produtos · Clientes · Boletos · Custos · Dados. Sem framework, sem build. Chart.js 4.4.1 (cdnjs) e SheetJS 0.18.5 (jsdelivr) por CDN. |
+| `index.html` | Página única (HTML+CSS+JS): login (com ou sem código), abas Semana · Produtos · Clientes · Boletos · Custos · Dados · Configurações (só admin). Sem framework, sem build. Chart.js 4.4.1 (cdnjs) e SheetJS 0.18.5 (jsdelivr) por CDN. |
 | `logo.jpg` | Logo (preta, fundo branco). Sempre sobre bloco branco, sem recolorir. |
 | `proxy/server.js` | Proxy Node 20 **sem dependências** (http, crypto, zlib, fetch nativos) → Railway. |
 | `proxy/package.json` | `npm start` = `node server.js`. |
@@ -20,17 +20,39 @@ O `.gitignore` bloqueia `preview*.html`, `amostra/`, `*.xlsx`, `*.xlsm`, `node_m
 ## Proxy — variáveis de ambiente (Railway)
 `RESEND_API_KEY`, `EMAIL_FROM`, `ALLOWED_EMAILS` (vírgula), `SESSION_SECRET` (obrigatória; trocar derruba todas as sessões),
 `GITHUB_TOKEN` (acesso de escrita ao repo de dados), `GITHUB_REPO_DADOS` (ex.: `davileles/mellpe-dados`), `ALLOWED_ORIGINS` (vírgula; ex.: a URL do GitHub Pages), `PORT`.
+**`ALLOWED_EMAILS` = administradores de emergência**: são SEMPRE admins autorizados, mesmo fora da lista de usuários da config (aparecem na tela como "definido no servidor", sem botão de remover). Quem pode entrar além deles fica em `config.json`.
+
+## Configuração persistida: `config.json` no repo de dados
+```
+{ "v":1,
+  "acesso": { "validacaoEmail": true, "usuarios": [ {"email":"x@y.com","papel":"admin"|"usuario"} ] },
+  "parametros": { "custoPorVolume": 10 },
+  "grupos": [ { "nome":"Batata-doce roxa", "macro":"Batata-doce"|"Outros produtos", "cor":"#7A3E7E",
+                "regras":[ {"tipo":"comeca"|"contem"|"palavra", "texto":"ROXA"} ] }, ... ],
+  "atualizadoEm": ISO, "por": email }
+```
+- Papéis: `admin` (vê tudo, envia dados, altera Configurações) e `usuario` (vê os painéis e envia dados; não vê Configurações).
+- **Bootstrap**: sem `config.json` vale o padrão (validação ligada; usuários = e-mails de `ALLOWED_EMAILS` como admin; custo 10; grupos padrão). Nada é gravado até o 1º "Salvar".
+- O proxy guarda a config em cache (recarrega a cada 60 s; o PUT atualiza o cache na hora).
+- **Semente duplicada**: `GRUPOS_PADRAO` (e o custo padrão 10) existe IGUAL em `index.html` e em `proxy/server.js`. Mudou um, mude o outro. As regras padrão reproduzem exatamente o agrupamento da v1 (o texto `"BETE "` termina com espaço de propósito).
+- Regras de grupo: produto e texto normalizados (maiúsculas, sem acento, espaços colapsados; o texto da regra não é aparado nas pontas). `comeca` = começa com; `contem` = contém; `palavra` = palavra inteira (não encostada em letra A–Z). Vale a 1ª regra que casar, na ordem dos grupos. Sem regra → 1ª palavra do produto como grupo, macro "Outros produtos", cor automática. Nomes reservados: "Demais", "Outros produtos".
 
 ## Proxy — rotas (JSON; CORS só para ALLOWED_ORIGINS; OPTIONS → 204)
 - `GET /saude` → `{ok:true}`
-- `POST /auth/enviar-codigo {email}` → sempre `{ok:true}`. Se o e-mail está em ALLOWED_EMAILS: código de 6 dígitos (`crypto.randomInt`), 10 min, em memória, enviado pelo Resend. 1 envio por e-mail a cada 60 s.
-- `POST /auth/verificar-codigo {email,codigo}` → máx. 5 tentativas por código, `timingSafeEqual`; sucesso → `{token,email,expiraEm}`. Token = `base64url({e,exp}).HMAC-SHA256(SESSION_SECRET)`, 30 dias. E-mail retirado de ALLOWED_EMAILS perde o acesso na hora.
-- Com `Authorization: Bearer <token>`:
+- `GET /auth/modo` (pública) → `{validacaoEmail}`.
+- `POST /auth/enviar-codigo {email}` → sempre `{ok:true}`. Se o e-mail é autorizado (config + servidor): código de 6 dígitos (`crypto.randomInt`), 10 min, em memória, enviado pelo Resend. 1 envio por e-mail a cada 60 s. Funciona SEMPRE, mesmo com a validação desligada.
+- `POST /auth/verificar-codigo {email,codigo}` → máx. 5 tentativas por código, `timingSafeEqual`; sucesso → `{token,email,papel,validado:true,expiraEm}`.
+- `POST /auth/entrar {email}` → só com validação DESLIGADA (ligada → 400 `validacao_ligada`). Autorizado → `{token,email,papel,validado:false,expiraEm}`; senão 401 genérico. Limites: 10 tentativas por IP e 5 por e-mail a cada 10 min (depois 429). IP = último item de `X-Forwarded-For` (o que o proxy do Railway acrescenta).
+- **Token** = `base64url({e,exp,v}).HMAC-SHA256(SESSION_SECRET)`, 30 dias. `v=true` quando o login foi por código.
+- Em toda rota autenticada (`Authorization: Bearer <token>`): o e-mail tem que continuar autorizado (remover da lista derruba a sessão na hora) e, **com a validação ligada, tokens `v=false` são recusados (401)** — religar a validação derruba quem entrou sem código.
+  - `GET /config` → admin: config inteira + `emailsServidor` + `sessao {email,papel,validado}`; usuário: só `parametros`, `grupos` e `sessao`.
+  - `PUT /config` → só admin com token `v=true` (senão 403; admin sem código → `{erro:'precisa_codigo'}`). Valida e-mails (formato, minúsculos, sem repetir), papel, pelo menos 1 admin contando os do servidor, `custoPorVolume` ≥ 0, grupos (nome único não vazio até 40, macro válido, cor `#RRGGBB`, 1 a 30 regras com tipo válido e texto não vazio até 60), até 200 usuários e 100 grupos, corpo ≤ 512 KB. Grava com SHA fresco (1 nova tentativa em conflito), com `atualizadoEm` e `por`.
   - `GET /dados/meta` → `meta.json` do repo de dados (ou `{}`).
   - `GET /dados/vendas|compras` → `{cols,rows}` juntando `tipo/AAAA-MM.json`. Cache em memória por tipo (invalidado no PUT). gzip quando aceito.
   - `PUT /dados/vendas|compras {de,ate,rows}` → **substituição por intervalo**: para cada mês de `de` a `ate`, relê o arquivo (SHA fresco), remove linhas com `de <= d <= ate`, acrescenta as novas do mês, ordena por data e grava. Depois atualiza `meta.json` (`{vendas:{de,ate,linhas,atualizadoEm,por}, compras:{...}}`). Valida tipo, datas, nº de colunas, linhas dentro do intervalo, corpo ≤ 25 MB, até 36 meses. Conflito de SHA (409/422) → relê e tenta mais 1 vez.
+  - `/dados/*` vale para qualquer usuário autorizado (admin ou usuário).
 - Arquivos > 1 MB: a Contents API vem sem conteúdo; o proxy busca pelo blob (`/git/blobs/{sha}`).
-- Nunca logar token, código ou dados.
+- Nunca logar token, código, e-mails tentados ou dados.
 
 ## Formato de dados (repo privado e preview)
 ```
@@ -45,8 +67,8 @@ Repo de dados: `vendas/AAAA-MM.json`, `compras/AAAA-MM.json` (cada um `{cols,row
 - Datas como string; nunca `new Date('AAAA-MM-DD')`. Contas por componentes/UTC.
 - Semana = segunda a sábado; domingo soma na segunda ("Dom/Seg"). Pedido = `ped` distinto; ticket = receita ÷ pedidos.
 - Mês parcial: se o mês é o último com dados e não acabou, compara com o anterior na mesma janela (dia 1 a N) e mostra "Mês parcial: 01 a N".
-- `grupoDoProduto(prod)` é a única fonte de grupo (regras na SPEC; cores fixas em `CORES_GRUPO`). Macrogrupo Batata-doce × Outros produtos. Em gráficos, grupos < 2% do período → "Demais".
-- Semana: Resultado = (Venda − Compra) − custo por volume × volumes comprados (custo padrão 10, salvo em localStorage `mellpe.custoVolume`).
+- `grupoDoProduto(prod)` é a única fonte de grupo e lê `config.grupos` (regras, macrogrupo e cor). Macrogrupo Batata-doce × Outros produtos. Em gráficos, grupos < 2% do período → "Demais". O gráfico de mix mostra os grupos do macro Batata-doce (na ordem da config) + "Outros produtos".
+- Semana: Resultado = (Venda − Compra) − custo por volume × volumes comprados. O custo padrão vem de `config.parametros.custoPorVolume`; o campo da aba Semana é só simulação (não grava).
 - Clientes: novos = primeira compra do histórico no mês; pararam = compraram no mês anterior (inteiro) e não no mês; queda decomposta em efeito frequência `(pN−pA)×tA` e efeito ticket `(tN−tA)×pN`.
 
 ## Upload (aba Dados)
@@ -59,15 +81,22 @@ Repo de dados: `vendas/AAAA-MM.json`, `compras/AAAA-MM.json` (cada um `{cols,row
 - Resumo para confirmar (linhas, período, total, quantidade) → `PUT /dados/:tipo` → recarrega.
 - "Escolher pasta"/"Atualizar da pasta" (File System Access API, handle no IndexedDB `mellpe`/`kv`) só aparece onde `showDirectoryPicker` existe (Chrome/Edge desktop).
 
+## Front — login e Configurações
+- Ao abrir, consulta `/auth/modo`. Ligada → e-mail e código. Desligada → só o e-mail e "Entrar" (`/auth/entrar`), com o link "Entrar com código".
+- localStorage: `mellpe.token`, `mellpe.email`, `mellpe.papel`, `mellpe.validado`.
+- Aba **Configurações** (só admin, última aba): cartões Acesso (interruptor com aviso inline ao desligar, lista de usuários), Parâmetros (custo por volume) e Grupos de produtos (editar, reordenar, regras, restaurar padrão, testar produto, lista "sem grupo definido"). Cada cartão tem seu Salvar, mas o PUT envia a config inteira (as outras seções vão como estão salvas).
+- Sessão `validado:false` → Configurações em modo leitura, com cartão para confirmar o e-mail por código ali mesmo (troca o token).
+
 ## Preview
 `python3 tools/gerar-preview.py <dados.json> <saida.html>` injeta `window.__MELLPE_PREVIEW__` (JSON gzip em base64) antes de `<script id="app-main">` e embute a logo.
-No preview não há login; uploads só alteram a memória (selo "Preview — dados de exemplo"). **Nunca commitar o preview.**
+No preview não há login; o usuário é tratado como admin validado (e-mail de servidor fictício `gerente@exemplo.com`); uploads e Configurações só alteram a memória (selo "Preview — dados de exemplo"). **Nunca commitar o preview.**
 
 ## Validação antes de commitar
 1. `node --check proxy/server.js`
 2. Extrair os `<script>` inline do `index.html`, concatenar e `node --check`; conferir à mão ordem de declarações (TDZ) e nomes.
 3. Testar o proxy com `fetch` substituído (sem rede) e o front com Chromium headless sobre o preview.
-4. `git status` + grep para garantir que nenhum dado real entrou.
+4. Conferir que `GRUPOS_PADRAO` do front e do proxy são idênticos.
+5. `git status` + grep para garantir que nenhum dado real entrou.
 
 ## Onde roda
 - Página: GitHub Pages do repo `mellpe` → `https://davileles.github.io/mellpe/`.
@@ -76,5 +105,7 @@ No preview não há login; uploads só alteram a memória (selo "Preview — dad
 
 ## Pendências
 - Variáveis secretas do proxy que o Davi preenche no Railway: `RESEND_API_KEY`, `EMAIL_FROM`, `GITHUB_TOKEN` (escrita em `mellpe-dados`).
+- `config.json` ainda não existe no repo de dados: até o 1º "Salvar" em Configurações vale o padrão (validação ligada, só os e-mails de `ALLOWED_EMAILS`).
 - Abas Boletos e Custos aguardam definição de como os dados saem do sistema.
 - Compras: definir de onde sai o relatório (o robô só exporta vendas por item).
+- ~50 produtos da base de amostra caem em "sem grupo definido" (lista na aba Configurações): o gerente decide se cria grupos para eles.

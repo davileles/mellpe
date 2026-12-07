@@ -169,12 +169,52 @@ tr.aberto .chev{transform:rotate(90deg)}
 .resumo dd{margin:0;font-weight:700}
 .resumo .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .colunas-esperadas{font-size:12px;color:var(--tinta2);margin:10px 0 0}
+.ajuda-custo{margin:-8px 0 16px;font-size:12px;color:var(--tinta2)}
 .carregando{position:fixed;inset:0;background:rgba(246,242,232,.85);display:flex;align-items:center;justify-content:center;z-index:50;flex-direction:column;gap:14px;color:var(--tinta2);font-weight:600}
 .giro{width:36px;height:36px;border-radius:50%;border:3px solid var(--verde-cl);border-top-color:var(--prim);animation:giro .8s linear infinite}
 @keyframes giro{to{transform:rotate(360deg)}}
 .busca{position:relative;max-width:460px}
 .busca svg{position:absolute;left:12px;top:11px;width:16px;height:16px;color:var(--tinta2)}
 .busca input{padding-left:36px;width:100%}
+
+/* ---------- Configurações ---------- */
+.link-btn.discreto{display:block;margin:10px auto 0;color:var(--tinta2);font-size:12.5px}
+.interruptor{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;margin:4px 0 6px}
+.interruptor input{position:absolute;opacity:0;width:1px;height:1px}
+.interruptor .trilha{width:44px;height:26px;border-radius:13px;background:#CFC8B6;position:relative;flex:none;transition:background .15s}
+.interruptor .trilha::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.interruptor input:checked+.trilha{background:var(--prim)}
+.interruptor input:checked+.trilha::after{transform:translateX(18px)}
+.interruptor input:focus-visible+.trilha{box-shadow:0 0 0 3px rgba(47,107,58,.25)}
+.interruptor input:disabled+.trilha{opacity:.6}
+.rot-int{font-weight:600}
+.ajuda{font-size:12.5px;color:var(--tinta2);margin:6px 0 12px}
+.sub-cfg{font-size:13px;margin:18px 0 8px}
+.pill-sujo{background:#FBF3E2;border:1px solid #EEDDB8;color:#7A5A10;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px}
+.etiqueta{background:var(--verde-cl);color:var(--verde-esc);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cfg-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)}
+.botoes-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.aviso.confirmar{background:#FBEAE6;border-color:#EFC9C0;border-left-color:var(--neg);color:#5A1F16}
+.aviso.confirmar svg{color:var(--neg)}
+.btn.perigo{background:var(--neg);border-color:var(--neg)}
+.btn.perigo:hover{background:#97351F}
+.add-usuario{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.add-usuario input{flex:1;min-width:180px}
+.mini-sel{height:34px;font-size:13px}
+.btn-icone.mini{width:28px;height:28px;border-radius:7px}
+.btn-icone.mini svg{width:14px;height:14px}
+.tabela-grupos td{vertical-align:top}
+.tabela-grupos td.ordem{white-space:nowrap}
+.tabela-grupos td.ordem .btn-icone{margin-right:4px}
+.tabela-grupos input[data-campo="nome"]{width:170px}
+.tabela-grupos input.cor{width:40px;height:34px;border:1px solid var(--borda);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.regra{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.regra input{width:180px}
+.link-btn.x{font-size:18px;line-height:1;text-decoration:none;color:var(--tinta2);padding:4px 6px}
+.teste-res{margin-top:10px;min-height:22px}
+.linha-codigo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.entrada-codigo-mini{width:130px;text-align:center;letter-spacing:6px;font-weight:700;font-size:16px}
+.cartao-codigo{border-color:#EEDDB8;background:#FFFCF5}
 
 /* ---------- Responsivo ---------- */
 @media (max-width:1100px){
@@ -202,6 +242,14 @@ tr.aberto .chev{transform:rotate(90deg)}
   .lista-conc{grid-template-columns:1fr}
   .controles{width:100%}
   .controles select.sel{flex:1;min-width:0}
+  .tabela-grupos thead{display:none}
+  .tabela-grupos,.tabela-grupos tbody,.tabela-grupos tr,.tabela-grupos td{display:block;width:100%}
+  .tabela-grupos tr{border-bottom:1px solid var(--borda);padding:10px 0}
+  .tabela-grupos td{border:0;padding:4px 0;white-space:normal}
+  .tabela-grupos td[data-rot]::before{content:attr(data-rot);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta2);margin-bottom:4px}
+  .tabela-grupos input[data-campo="nome"],.tabela-grupos select[data-campo="macro"]{width:100%}
+  .regra input{flex:1;width:auto;min-width:0}
+  .tabela-grupos tbody tr:hover td{background:none}
 }
 </style>
 </head>
@@ -220,6 +268,8 @@ tr.aberto .chev{transform:rotate(90deg)}
     <symbol id="i-ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></g></symbol>
     <symbol id="i-relogio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
     <symbol id="i-busca" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol>
+    <symbol id="i-cima" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-dados" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g></symbol>
   </defs>
@@ -230,13 +280,14 @@ tr.aberto .chev{transform:rotate(90deg)}
   <div class="login-cartao">
     <img src="logo.jpg" alt="Mellpe Alimentos">
     <h1>Painel de gestão</h1>
-    <p class="sub">Entre com o seu e-mail cadastrado. Vamos enviar um código de acesso.</p>
+    <p class="sub" id="login-sub">Entre com o seu e-mail cadastrado. Vamos enviar um código de acesso.</p>
     <form id="form-email" autocomplete="on">
       <label class="campo"><span>E-mail</span>
         <input id="login-email" class="entrada" type="email" inputmode="email" autocomplete="email" placeholder="voce@empresa.com.br" required>
       </label>
       <div id="login-msg-email" class="login-msg" role="status"></div>
       <button class="btn bloco" type="submit" id="btn-enviar-codigo">Enviar código</button>
+      <button class="link-btn discreto" type="button" id="btn-alternar-codigo" hidden>Entrar com código</button>
     </form>
     <form id="form-codigo" hidden>
       <label class="campo"><span>Código de 6 dígitos enviado para <b id="login-email-mostrado"></b></span>
@@ -261,6 +312,7 @@ tr.aberto .chev{transform:rotate(90deg)}
         <button class="aba" data-aba="boletos" role="tab">Boletos</button>
         <button class="aba" data-aba="custos" role="tab">Custos</button>
         <button class="aba" data-aba="dados" role="tab">Dados</button>
+        <button class="aba" data-aba="config" role="tab" hidden>Configurações</button>
       </nav>
       <div class="topo-info">
         <span id="selo-preview" class="selo-preview" hidden>Preview — dados de exemplo</span>
@@ -277,6 +329,7 @@ tr.aberto .chev{transform:rotate(90deg)}
     <section id="painel-boletos" class="painel" data-painel="boletos" hidden></section>
     <section id="painel-custos" class="painel" data-painel="custos" hidden></section>
     <section id="painel-dados" class="painel" data-painel="dados" hidden></section>
+    <section id="painel-config" class="painel" data-painel="config" hidden></section>
   </main>
 </div>
 
@@ -290,12 +343,13 @@ tr.aberto .chev{transform:rotate(90deg)}
 /* =========================================================================
    Configuração
    ========================================================================= */
-// URL do proxy no Railway. É um valor provisório: trocar pela URL real quando o serviço for criado.
+// URL do proxy no Railway (serviço mellpe-proxy).
 const API_BASE = 'https://mellpe-proxy-production.up.railway.app';
 
 const CHAVE_TOKEN = 'mellpe.token';
 const CHAVE_EMAIL = 'mellpe.email';
-const CHAVE_CUSTO = 'mellpe.custoVolume';
+const CHAVE_PAPEL = 'mellpe.papel';
+const CHAVE_VALIDADO = 'mellpe.validado';
 const DIA = 86400000;
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const COLUNAS = {
@@ -306,27 +360,42 @@ const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 's
 const MESES_LONGOS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const NOMES_DIAS = ['Dom/Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-// Cores fixas por grupo de produto (iguais em todos os gráficos).
-const CORES_GRUPO = {
-  'Batata-doce roxa': '#7A3E7E',
-  'Batata-doce branca': '#D9B77A',
-  'Batata-doce (outras)': '#B58DB8',
-  'Cenoura': '#E07B2A',
-  'Beterraba': '#9E2A4A',
-  'Repolho': '#7DAA4B',
-  'Abóbora': '#C9892B',
-  'Baroa': '#E8C547',
-  'Cará': '#8A6A4E',
-  'Pepino': '#3F8F5A',
-  'Mandioca': '#B48A5C',
-  'Chuchu': '#A9C46C',
-  'Berinjela': '#4B2E5C',
-  'Alho-poró': '#6FA58F',
-  'Quiabo': '#5E7F3A',
-  'Vagem': '#93B85A',
-  'Demais': '#9AA39A',
-  'Outros produtos': '#9AA39A'
-};
+// SEMENTE DOS GRUPOS — cópia idêntica de GRUPOS_PADRAO em proxy/server.js.
+// Mudou aqui, mude lá (e vice-versa). Só é usada quando não há config.json e no "Restaurar padrão".
+// Reproduz o agrupamento da versão 1. Atenção: o texto "BETE " termina com espaço de propósito.
+const GRUPOS_PADRAO = [
+  { nome: 'Batata-doce roxa', macro: 'Batata-doce', cor: '#7A3E7E', regras: [{ tipo: 'comeca', texto: 'ROXA' }, { tipo: 'contem', texto: 'BATATA DOCE ROXA' }] },
+  { nome: 'Batata-doce branca', macro: 'Batata-doce', cor: '#D9B77A', regras: [{ tipo: 'comeca', texto: 'BRANCA' }, { tipo: 'contem', texto: 'BATATA DOCE BRANCA' }] },
+  { nome: 'Batata-doce (outras)', macro: 'Batata-doce', cor: '#B58DB8', regras: [{ tipo: 'comeca', texto: 'CANADENSE' }, { tipo: 'comeca', texto: 'PERUANA' }, { tipo: 'contem', texto: 'BATATA DOCE' }] },
+  { nome: 'Beterraba', macro: 'Outros produtos', cor: '#9E2A4A', regras: [{ tipo: 'comeca', texto: 'BETERRABA' }, { tipo: 'comeca', texto: 'BETE ' }] },
+  { nome: 'Baroa', macro: 'Outros produtos', cor: '#E8C547', regras: [{ tipo: 'comeca', texto: 'CENOURA BAROA' }] },
+  { nome: 'Cenoura', macro: 'Outros produtos', cor: '#E07B2A', regras: [{ tipo: 'comeca', texto: 'CENOURA' }] },
+  { nome: 'Abóbora', macro: 'Outros produtos', cor: '#C9892B', regras: [{ tipo: 'contem', texto: 'ABOBORA' }] },
+  { nome: 'Repolho', macro: 'Outros produtos', cor: '#7DAA4B', regras: [{ tipo: 'contem', texto: 'REPOLHO' }] },
+  { nome: 'Cará', macro: 'Outros produtos', cor: '#8A6A4E', regras: [{ tipo: 'palavra', texto: 'CARA' }] },
+  { nome: 'Pepino', macro: 'Outros produtos', cor: '#3F8F5A', regras: [{ tipo: 'contem', texto: 'PEPINO' }] },
+  { nome: 'Mandioca', macro: 'Outros produtos', cor: '#B48A5C', regras: [{ tipo: 'contem', texto: 'MANDIOCA' }] },
+  { nome: 'Chuchu', macro: 'Outros produtos', cor: '#A9C46C', regras: [{ tipo: 'contem', texto: 'CHUCHU' }] },
+  { nome: 'Berinjela', macro: 'Outros produtos', cor: '#4B2E5C', regras: [{ tipo: 'contem', texto: 'BERINJELA' }] },
+  { nome: 'Alho-poró', macro: 'Outros produtos', cor: '#6FA58F', regras: [{ tipo: 'contem', texto: 'ALHO-PORO' }, { tipo: 'contem', texto: 'ALHO PORO' }] },
+  { nome: 'Quiabo', macro: 'Outros produtos', cor: '#5E7F3A', regras: [{ tipo: 'contem', texto: 'QUIABO' }] },
+  { nome: 'Vagem', macro: 'Outros produtos', cor: '#93B85A', regras: [{ tipo: 'contem', texto: 'VAGEM' }] }
+];
+const CUSTO_POR_VOLUME_PADRAO = 10;
+function configPadrao() {
+  return {
+    v: 1,
+    acesso: { validacaoEmail: true, usuarios: [] },
+    parametros: { custoPorVolume: CUSTO_POR_VOLUME_PADRAO },
+    grupos: JSON.parse(JSON.stringify(GRUPOS_PADRAO)),
+    atualizadoEm: null,
+    por: null
+  };
+}
+// Cores fixas fora da configuração.
+const CORES_FIXAS = { 'Demais': '#9AA39A', 'Outros produtos': '#9AA39A' };
+const MACROS = ['Batata-doce', 'Outros produtos'];
+const TIPOS_REGRA = [{ v: 'comeca', t: 'Começa com' }, { v: 'contem', t: 'Contém' }, { v: 'palavra', t: 'Palavra inteira' }];
 const PALETA_EXTRA = ['#3D7C8C', '#A0522D', '#6B8E23', '#8B6F47', '#5C6BC0', '#B5651D', '#4E7D5B', '#C06C84'];
 
 /* =========================================================================
@@ -354,7 +423,14 @@ const E = {
   clienteBusca: '',
   gruposAbertos: { semana: new Set(), produtos: new Set() },
   upload: { vendas: null, compras: null },
-  pastas: { vendas: null, compras: null }
+  pastas: { vendas: null, compras: null },
+  config: configPadrao(),          // config em uso (admin: completa; usuário: só parametros e grupos)
+  emailsServidor: [],              // e-mails de ALLOWED_EMAILS (admins definidos no servidor)
+  sessao: { email: '', papel: 'usuario', validado: false },
+  regrasCompiladas: [],
+  custoSimulado: null,             // simulação temporária da aba Semana (não é gravada)
+  modoLogin: { validacaoEmail: true, comCodigo: false }, // comCodigo: escolheu "Entrar com código" com a validação desligada
+  cfg: null                        // estado de edição da aba Configurações
 };
 const graficos = {};
 const cacheGrupo = new Map();
@@ -491,42 +567,71 @@ function naJanela(x, jan) {
 function normalizarTexto(s) {
   return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 }
+function normalizarRegra(s) {
+  // Igual ao produto, mas sem cortar espaços nas pontas (ex.: "BETE ").
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ');
+}
+function escaparRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+function compilarRegras(grupos) {
+  const out = [];
+  for (const g of (Array.isArray(grupos) ? grupos : [])) {
+    if (!g || !g.nome) continue;
+    const testes = [];
+    for (const rg of (g.regras || [])) {
+      const t = normalizarRegra(rg && rg.texto);
+      if (!t.trim()) continue;
+      let f = null;
+      if (rg.tipo === 'comeca') f = (p) => p.startsWith(t);
+      else if (rg.tipo === 'contem') f = (p) => p.includes(t);
+      else if (rg.tipo === 'palavra') { const re = new RegExp('(^|[^A-Z])' + escaparRegex(t.trim()) + '([^A-Z]|$)'); f = (p) => re.test(p); }
+      if (f) testes.push({ f, regra: rg });
+    }
+    out.push({ nome: String(g.nome), macro: g.macro === 'Batata-doce' ? 'Batata-doce' : 'Outros produtos', cor: g.cor, testes });
+  }
+  return out;
+}
+// Classifica um produto. definido=false quando nenhuma regra casou (usa a 1ª palavra).
+function classificarProduto(prod, compiladas) {
+  const chave = String(prod || '');
+  const p = normalizarTexto(chave);
+  for (const g of compiladas) {
+    for (const t of g.testes) if (t.f(p)) return { g: g.nome, definido: true, regra: t.regra };
+  }
+  const w = chave.trim().split(/\s+/)[0] || '';
+  return { g: w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : 'Sem nome', definido: false, regra: null };
+}
 function grupoDoProduto(prod) {
   const chave = String(prod || '');
   if (cacheGrupo.has(chave)) return cacheGrupo.get(chave);
-  const p = normalizarTexto(chave);
-  let g;
-  if (p.startsWith('ROXA') || p.includes('BATATA DOCE ROXA')) g = 'Batata-doce roxa';
-  else if (p.startsWith('BRANCA') || p.includes('BATATA DOCE BRANCA')) g = 'Batata-doce branca';
-  else if (p.startsWith('CANADENSE') || p.startsWith('PERUANA') || p.includes('BATATA DOCE')) g = 'Batata-doce (outras)';
-  else if (p.startsWith('BETERRABA') || p.startsWith('BETE ')) g = 'Beterraba';
-  else if (p.startsWith('CENOURA BAROA')) g = 'Baroa';
-  else if (p.startsWith('CENOURA')) g = 'Cenoura';
-  else if (p.includes('ABOBORA')) g = 'Abóbora';
-  else if (p.includes('REPOLHO')) g = 'Repolho';
-  else if (/(^|[^A-Z])CARA([^A-Z]|$)/.test(p)) g = 'Cará';
-  else if (p.includes('PEPINO')) g = 'Pepino';
-  else if (p.includes('MANDIOCA')) g = 'Mandioca';
-  else if (p.includes('CHUCHU')) g = 'Chuchu';
-  else if (p.includes('BERINJELA')) g = 'Berinjela';
-  else if (p.includes('ALHO-PORO') || p.includes('ALHO PORO')) g = 'Alho-poró';
-  else if (p.includes('QUIABO')) g = 'Quiabo';
-  else if (p.includes('VAGEM')) g = 'Vagem';
-  else {
-    const w = chave.trim().split(/\s+/)[0] || '';
-    g = w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : 'Sem nome';
-  }
+  const g = classificarProduto(chave, E.regrasCompiladas).g;
   cacheGrupo.set(chave, g);
   return g;
 }
+function infoGrupo(g) {
+  return E.regrasCompiladas.find((x) => x.nome === g) || null;
+}
 function macroDoGrupo(g) {
-  return g.startsWith('Batata-doce') ? 'Batata-doce' : 'Outros produtos';
+  const i = infoGrupo(g);
+  return i ? i.macro : 'Outros produtos';
 }
 function corGrupo(g) {
-  if (CORES_GRUPO[g]) return CORES_GRUPO[g];
+  if (CORES_FIXAS[g]) return CORES_FIXAS[g];
+  const i = infoGrupo(g);
+  if (i && /^#[0-9A-Fa-f]{6}$/.test(i.cor || '')) return i.cor;
   let h = 0;
-  for (let i = 0; i < g.length; i++) h = (h * 31 + g.charCodeAt(i)) >>> 0;
+  for (let k = 0; k < g.length; k++) h = (h * 31 + g.charCodeAt(k)) >>> 0;
   return PALETA_EXTRA[h % PALETA_EXTRA.length];
+}
+// Aplica uma configuração (vinda do proxy, do preview ou da tela de Configurações).
+function aplicarConfig(cfg) {
+  const base = configPadrao();
+  E.config = Object.assign({}, base, cfg || {});
+  if (!E.config.parametros || typeof E.config.parametros.custoPorVolume !== 'number') E.config.parametros = base.parametros;
+  if (!Array.isArray(E.config.grupos)) E.config.grupos = base.grupos;
+  E.regrasCompiladas = compilarRegras(E.config.grupos);
+  cacheGrupo.clear();
 }
 // Grupos com menos de 2% do total viram "Demais". Retorna função de mapeamento e a ordem.
 function agruparPequenos(totais) {
@@ -730,9 +835,13 @@ function barra(rotulo, dados, cor, extra) {
 /* =========================================================================
    Aba Semana
    ========================================================================= */
+// Custo por volume: o padrão vem de Configurações; o campo da aba Semana é só simulação (não grava).
+function custoPadrao() {
+  const v = E.config && E.config.parametros ? Number(E.config.parametros.custoPorVolume) : NaN;
+  return isFinite(v) && v >= 0 ? v : CUSTO_POR_VOLUME_PADRAO;
+}
 function lerCusto() {
-  const v = parseFloat(String(localStorage.getItem(CHAVE_CUSTO) || '').replace(',', '.'));
-  return isFinite(v) && v >= 0 ? v : 10;
+  return E.custoSimulado != null ? E.custoSimulado : custoPadrao();
 }
 
 function renderSemana() {
@@ -762,8 +871,10 @@ function renderSemana() {
     '<button class="btn-icone" id="sem-ant" title="Semana anterior" aria-label="Semana anterior"' + (i >= E.semanas.length - 1 ? ' disabled' : '') + '>' + icone('i-esq') + '</button>' +
     '<select class="sel" id="sem-sel" aria-label="Semana">' + opcoes + '</select>' +
     '<button class="btn-icone" id="sem-prox" title="Próxima semana" aria-label="Próxima semana"' + (i <= 0 ? ' disabled' : '') + '>' + icone('i-dir') + '</button>' +
-    '<label class="mini">Custo por volume (R$)<input class="sel custo" id="sem-custo" type="number" min="0" step="0.5" inputmode="decimal" value="' + custo + '"></label>' +
-    '</div></div>';
+    '<label class="mini" title="Simulação. O valor padrão é definido em Configurações.">Custo por volume (R$)<input class="sel custo" id="sem-custo" type="number" min="0" step="0.5" inputmode="decimal" value="' + custo + '"></label>' +
+    (E.custoSimulado != null ? '<button class="link-btn" id="sem-custo-padrao" type="button">Voltar ao padrão (' + moeda(custoPadrao()) + ')</button>' : '') +
+    '</div></div>' +
+    '<p class="ajuda-custo">Custo por volume: simulação. O valor padrão é definido em Configurações' + (E.custoSimulado != null ? ' — simulando ' + moeda(custo) + ' (padrão ' + moeda(custoPadrao()) + ')' : '') + '.</p>';
 
   h += '<div class="kpis k7">' +
     kpi('Compra', moeda(T.c), inteiro(cs.length) + ' notas de compra', { id: 'compra' }) +
@@ -854,9 +965,11 @@ function renderSemana() {
   document.getElementById('sem-prox').addEventListener('click', () => { E.semanaSel = E.semanas[i - 1]; renderSemana(); });
   document.getElementById('sem-custo').addEventListener('change', (ev) => {
     const v = parseFloat(String(ev.target.value).replace(',', '.'));
-    localStorage.setItem(CHAVE_CUSTO, String(isFinite(v) && v >= 0 ? v : 10));
+    E.custoSimulado = isFinite(v) && v >= 0 && v !== custoPadrao() ? v : null;
     renderSemana();
   });
+  const volta = document.getElementById('sem-custo-padrao');
+  if (volta) volta.addEventListener('click', () => { E.custoSimulado = null; renderSemana(); });
 }
 
 /* =========================================================================
@@ -966,11 +1079,11 @@ function renderProdutos() {
   });
 
   // Gráfico: mix % do faturamento
-  const series = ['Batata-doce roxa', 'Batata-doce branca', 'Batata-doce (outras)', 'Outros produtos'];
+  const series = E.regrasCompiladas.filter((g) => g.macro === 'Batata-doce').map((g) => g.nome).concat(['Outros produtos']);
   const mix = new Map(series.map((s) => [s, mesesAsc.map(() => 0)]));
   const totMes = mesesAsc.map(() => 0);
   for (const x of E.vendas) {
-    const s = macroDoGrupo(x.g) === 'Batata-doce' ? x.g : 'Outros produtos';
+    const s = macroDoGrupo(x.g) === 'Batata-doce' && mix.has(x.g) ? x.g : 'Outros produtos';
     const j = idxMes.get(x.m);
     mix.get(s)[j] += x.tot;
     totMes[j] += x.tot;
@@ -1480,12 +1593,372 @@ function ligarEventosDados() {
 }
 
 /* =========================================================================
+   Aba Configurações (só administradores)
+   ========================================================================= */
+const RE_EMAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
+const ROTULO_PAPEL = { admin: 'Administrador', usuario: 'Usuário' };
+
+function ehAdmin() {
+  return E.preview || E.sessao.papel === 'admin';
+}
+function podeEditarConfig() {
+  return E.preview || (E.sessao.papel === 'admin' && E.sessao.validado);
+}
+function clonar(o) {
+  return JSON.parse(JSON.stringify(o));
+}
+
+// Rascunho de uma seção a partir da config salva.
+function rascunhoDe(secao) {
+  const c = E.config;
+  if (secao === 'acesso') {
+    const a = c.acesso || { validacaoEmail: true, usuarios: [] };
+    return { validacaoEmail: a.validacaoEmail !== false, usuarios: (a.usuarios || []).filter((u) => !E.emailsServidor.includes(u.email)).map((u) => ({ email: u.email, papel: u.papel })) };
+  }
+  if (secao === 'parametros') return { custoPorVolume: custoPadrao() };
+  return clonar(c.grupos || []);
+}
+function iniciarCfg(secoes) {
+  if (!E.cfg) E.cfg = { sujo: {}, msg: {}, salvando: {}, confirmarDesligar: false, teste: '', codigo: { etapa: 'inicio', msg: '', erro: false } };
+  for (const s of secoes || ['acesso', 'parametros', 'grupos']) {
+    E.cfg[s] = rascunhoDe(s);
+    E.cfg.sujo[s] = false;
+  }
+}
+
+function pilulaSujo(secao) {
+  return '<span class="pill-sujo" data-sujo="' + secao + '"' + (E.cfg.sujo[secao] ? '' : ' hidden') + '>Alterações não salvas</span>';
+}
+function rodapeCfg(secao, extra) {
+  const m = E.cfg.msg[secao];
+  const leitura = !podeEditarConfig();
+  return '<div class="cfg-msg" data-msg="' + secao + '">' + (m ? '<div class="aviso ' + (m.tipo === 'ok' ? 'ok' : 'erro') + '" style="margin:12px 0 0">' + icone(m.tipo === 'ok' ? 'i-ok' : 'i-aviso') + '<div>' + esc(m.texto) + '</div></div>' : '') + '</div>' +
+    '<div class="cfg-rodape">' + (extra || '<span></span>') +
+    (leitura ? '' : '<button class="btn" type="button" data-salvar="' + secao + '"' + (E.cfg.sujo[secao] && !E.cfg.salvando[secao] ? '' : ' disabled') + '>' + (E.cfg.salvando[secao] ? 'Salvando…' : 'Salvar') + '</button>') + '</div>';
+}
+function marcarSujo(secao) {
+  E.cfg.sujo[secao] = true;
+  E.cfg.msg[secao] = null;
+  const p = document.querySelector('[data-sujo="' + secao + '"]');
+  if (p) p.hidden = false;
+  const b = document.querySelector('[data-salvar="' + secao + '"]');
+  if (b) b.disabled = false;
+  const m = document.querySelector('[data-msg="' + secao + '"]');
+  if (m) m.innerHTML = '';
+}
+
+function cartaoCodigoConfig() {
+  const c = E.cfg.codigo;
+  let h = '<div class="cartao cartao-codigo" data-cartao="codigo"><div class="cab"><h3>Confirme seu e-mail para alterar</h3></div>' +
+    '<p style="margin:0 0 12px;color:var(--tinta2)">Você entrou sem código. Para alterar as configurações, confirme seu e-mail com um código. Enquanto isso, esta tela fica só para leitura.</p>';
+  if (c.etapa === 'enviado') {
+    h += '<div class="linha-codigo"><input class="sel entrada-codigo-mini" id="cfg-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
+      '<button class="btn" type="button" data-cfg-verificar>Confirmar código</button><button class="link-btn" type="button" data-cfg-enviar>Reenviar</button></div>';
+  } else {
+    h += '<button class="btn" type="button" data-cfg-enviar>Enviar código para ' + esc(E.sessao.email) + '</button>';
+  }
+  h += '<div class="login-msg' + (c.erro ? ' erro' : '') + '" style="margin-top:10px" data-cfg-codigo-msg>' + esc(c.msg) + '</div></div>';
+  return h;
+}
+
+function cartaoAcesso() {
+  const a = E.cfg.acesso;
+  const dis = podeEditarConfig() ? '' : ' disabled';
+  let h = '<div class="cartao" data-cartao="acesso"><div class="cab"><h3>Acesso</h3>' + pilulaSujo('acesso') + '</div>' +
+    '<label class="interruptor"><input type="checkbox" id="cfg-validacao"' + (a.validacaoEmail ? ' checked' : '') + dis + '><span class="trilha"></span><span class="rot-int">Exigir código por e-mail para entrar</span></label>' +
+    '<p class="ajuda">' + (a.validacaoEmail ? 'Ligado: para entrar, a pessoa digita o e-mail e o código que chega na caixa de entrada.' : '<b class="aten">Desligado:</b> basta digitar um e-mail autorizado para entrar. Quem for alterar as configurações ainda precisa confirmar por código.') + '</p>';
+  if (E.cfg.confirmarDesligar) {
+    h += '<div class="aviso confirmar" data-confirmar-desligar>' + icone('i-aviso') + '<div><b>Desligar o código?</b> Sem o código, qualquer pessoa que digitar um e-mail autorizado entra e vê os dados da empresa. Use só enquanto fizer sentido.' +
+      '<div class="botoes-inline"><button class="btn sec" type="button" data-manter-ligado>Manter ligado</button><button class="btn perigo" type="button" data-desligar>Desligar mesmo assim</button></div></div></div>';
+  }
+  h += '<h4 class="sub-cfg">Usuários autorizados</h4><div class="tabela-wrap"><table class="tabela" id="cfg-usuarios"><thead><tr><th>E-mail</th><th>Papel</th><th></th></tr></thead><tbody>';
+  for (const e of E.emailsServidor) {
+    h += '<tr class="fixo">' + td(esc(e), 'quebra') + td('Administrador') + td('<span class="etiqueta">definido no servidor</span>') + '</tr>';
+  }
+  a.usuarios.forEach((u, i) => {
+    h += '<tr data-usuario="' + esc(u.email) + '">' + td(esc(u.email), 'quebra') +
+      td('<select class="sel mini-sel" data-papel="' + i + '"' + dis + '>' + ['admin', 'usuario'].map((p) => '<option value="' + p + '"' + (u.papel === p ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select>') +
+      td(podeEditarConfig() ? '<button class="link-btn" type="button" data-remover-usuario="' + i + '">Remover</button>' : '') + '</tr>';
+  });
+  if (!E.emailsServidor.length && !a.usuarios.length) h += '<tr><td colspan="3" style="color:var(--tinta2)">Nenhum usuário.</td></tr>';
+  h += '</tbody></table></div>';
+  if (podeEditarConfig()) {
+    h += '<div class="add-usuario"><input class="sel" id="cfg-novo-email" type="email" placeholder="novo@empresa.com.br" autocomplete="off">' +
+      '<select class="sel" id="cfg-novo-papel"><option value="admin">Administrador</option><option value="usuario" selected>Usuário</option></select>' +
+      '<button class="btn sec" type="button" data-add-usuario>Adicionar</button></div>' +
+      '<p class="ajuda">Administrador vê tudo, envia dados e altera Configurações. Usuário vê os painéis e envia dados.</p>';
+  }
+  return h + rodapeCfg('acesso') + '</div>';
+}
+
+function cartaoParametros() {
+  const dis = podeEditarConfig() ? '' : ' disabled';
+  return '<div class="cartao" data-cartao="parametros"><div class="cab"><h3>Parâmetros</h3>' + pilulaSujo('parametros') + '</div>' +
+    '<label class="campo"><span>Custo por volume (R$)</span><input class="sel" id="cfg-custo" type="number" min="0" step="0.5" inputmode="decimal" value="' + E.cfg.parametros.custoPorVolume + '"' + dis + ' style="width:160px;text-align:right"></label>' +
+    '<p class="ajuda">Valor padrão usado no Resultado da aba Semana (Resultado = margem bruta − custo × volumes comprados). Na aba Semana o campo continua existindo só para simular.</p>' +
+    rodapeCfg('parametros') + '</div>';
+}
+
+function cartaoGrupos() {
+  const ed = podeEditarConfig();
+  const dis = ed ? '' : ' disabled';
+  const gs = E.cfg.grupos;
+  let h = '<div class="cartao" data-cartao="grupos"><div class="cab"><h3>Grupos de produtos</h3>' + pilulaSujo('grupos') +
+    '<small>A ordem importa: vale a primeira regra que casar, de cima para baixo.</small></div>' +
+    '<div class="tabela-wrap"><table class="tabela tabela-grupos" id="cfg-grupos"><thead><tr><th>Ordem</th><th>Nome</th><th>Macrogrupo</th><th>Cor</th><th>Regras</th><th></th></tr></thead><tbody>';
+  gs.forEach((g, i) => {
+    h += '<tr data-gi="' + i + '"><td class="ordem">' +
+      (ed ? '<button class="btn-icone mini" type="button" data-mover="' + i + '" data-dir="-1" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + icone('i-cima') + '</button>' +
+        '<button class="btn-icone mini" type="button" data-mover="' + i + '" data-dir="1" aria-label="Descer"' + (i === gs.length - 1 ? ' disabled' : '') + '>' + icone('i-baixo') + '</button>' : (i + 1)) + '</td>' +
+      '<td data-rot="Nome"><input class="sel mini-sel" data-g="' + i + '" data-campo="nome" value="' + esc(g.nome) + '" maxlength="40"' + dis + '></td>' +
+      '<td data-rot="Macrogrupo"><select class="sel mini-sel" data-g="' + i + '" data-campo="macro"' + dis + '>' + MACROS.map((m) => '<option' + (g.macro === m ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></td>' +
+      '<td data-rot="Cor"><input type="color" class="cor" data-g="' + i + '" data-campo="cor" value="' + esc(/^#[0-9A-Fa-f]{6}$/.test(g.cor || '') ? g.cor : '#9AA39A') + '"' + dis + '></td><td class="regras" data-rot="Regras">';
+    (g.regras || []).forEach((rg, j) => {
+      h += '<div class="regra"><select class="sel mini-sel" data-g="' + i + '" data-r="' + j + '" data-campo="tipo"' + dis + '>' +
+        TIPOS_REGRA.map((t) => '<option value="' + t.v + '"' + (rg.tipo === t.v ? ' selected' : '') + '>' + t.t + '</option>').join('') + '</select>' +
+        '<input class="sel mini-sel" data-g="' + i + '" data-r="' + j + '" data-campo="texto" value="' + esc(rg.texto) + '" maxlength="60" placeholder="texto"' + dis + '>' +
+        (ed ? '<button class="link-btn x" type="button" data-remover-regra="' + i + '" data-r="' + j + '" aria-label="Remover regra">×</button>' : '') + '</div>';
+    });
+    if (ed) h += '<button class="link-btn" type="button" data-add-regra="' + i + '">+ regra</button>';
+    h += '</td><td>' + (ed ? '<button class="link-btn" type="button" data-remover-grupo="' + i + '">Remover</button>' : '') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  const extra = ed ? '<div class="botoes-inline" style="margin:0"><button class="btn sec" type="button" data-add-grupo>Adicionar grupo</button><button class="btn sec" type="button" data-restaurar-grupos>Restaurar padrão</button></div>' : '<span></span>';
+  h += rodapeCfg('grupos', extra);
+  h += '<div class="grade g2" style="margin:18px 0 0"><div class="teste-grupo"><h4 class="sub-cfg" style="margin-top:0">Testar um produto</h4>' +
+    '<input class="sel" id="cfg-teste" placeholder="Ex.: ROXA PAPELAO" value="' + esc(E.cfg.teste) + '" style="width:100%"><div id="cfg-teste-res" class="teste-res"></div></div>' +
+    '<div><h4 class="sub-cfg" style="margin-top:0">Sem grupo definido</h4><div id="cfg-semgrupo"></div></div></div>';
+  return h + '</div>';
+}
+
+function atualizarTesteGrupos() {
+  const comp = compilarRegras(E.cfg.grupos);
+  const res = document.getElementById('cfg-teste-res');
+  if (res) {
+    const t = String(E.cfg.teste || '').trim();
+    if (!t) res.innerHTML = '<span class="fornecedores">Digite o nome de um produto para ver em qual grupo ele cai.</span>';
+    else {
+      const c = classificarProduto(t, comp);
+      const info = comp.find((g) => g.nome === c.g);
+      const cor = info && /^#[0-9A-Fa-f]{6}$/.test(info.cor || '') ? info.cor : '#9AA39A';
+      const tipo = c.regra ? (TIPOS_REGRA.find((x) => x.v === c.regra.tipo) || { t: c.regra.tipo }).t.toLowerCase() : '';
+      res.innerHTML = '<span class="ponto" style="background:' + cor + '"></span><b data-teste-grupo>' + esc(c.g) + '</b> ' +
+        (c.definido ? '<span class="fornecedores">(' + esc(info ? info.macro : '') + ' · regra: ' + tipo + ' "' + esc(c.regra.texto) + '")</span>' : '<span class="aten">sem grupo definido — usa a 1ª palavra</span>');
+    }
+  }
+  const box = document.getElementById('cfg-semgrupo');
+  if (box) {
+    const fat = new Map();
+    for (const x of E.vendas) fat.set(x.prod, (fat.get(x.prod) || 0) + x.tot);
+    const sem = Array.from(fat.entries()).filter(([p]) => !classificarProduto(p, comp).definido).sort((a, b) => b[1] - a[1]);
+    if (!E.vendas.length) box.innerHTML = '<span class="fornecedores">Sem dados de vendas carregados.</span>';
+    else if (!sem.length) box.innerHTML = '<span class="pos">Todos os ' + inteiro(fat.size) + ' produtos da base caem em algum grupo.</span>';
+    else {
+      box.innerHTML = '<p style="margin:0 0 8px"><b data-semgrupo-qtd>' + inteiro(sem.length) + '</b> de ' + inteiro(fat.size) + ' produtos da base não casam com nenhuma regra (usam a 1ª palavra como grupo e cor automática).' +
+        (sem.length > 20 ? ' Os 20 de maior faturamento:' : '') + '</p><div class="pilulas">' +
+        sem.slice(0, 20).map(([p, v]) => '<span class="pilula" title="' + esc(moeda(v)) + '">' + esc(p) + '</span>').join('') + '</div>';
+    }
+  }
+}
+
+function renderConfig() {
+  const box = document.getElementById('painel-config');
+  if (!ehAdmin()) { box.innerHTML = ''; return; }
+  if (!E.cfg) iniciarCfg();
+  const c = E.config;
+  let h = '<div class="cab-painel"><div><h2>Configurações</h2><p>' + (c.atualizadoEm ? 'Última alteração em ' + fmtDataHora(c.atualizadoEm) + (c.por ? ' por ' + esc(c.por) : '') + '.' : 'Usando a configuração padrão (ainda não salva).') + '</p></div></div>';
+  if (E.preview) h += '<div class="aviso">' + icone('i-aviso') + '<div><b>Preview.</b> Salvar aqui altera só a memória desta página.</div></div>';
+  if (!podeEditarConfig()) h += cartaoCodigoConfig();
+  h += '<div class="grade g2">' + cartaoAcesso() + cartaoParametros() + '</div>' + cartaoGrupos();
+  box.innerHTML = h;
+  atualizarTesteGrupos();
+}
+
+function validarRascunho(cfg) {
+  const vistos = new Set();
+  for (const u of cfg.acesso.usuarios) {
+    if (!RE_EMAIL.test(u.email)) return 'E-mail inválido: ' + u.email;
+    if (vistos.has(u.email)) return 'E-mail repetido: ' + u.email;
+    vistos.add(u.email);
+  }
+  const admins = E.emailsServidor.length + cfg.acesso.usuarios.filter((u) => u.papel === 'admin').length;
+  if (!admins) return 'É preciso manter pelo menos 1 administrador.';
+  if (typeof cfg.parametros.custoPorVolume !== 'number' || !isFinite(cfg.parametros.custoPorVolume) || cfg.parametros.custoPorVolume < 0) return 'Custo por volume deve ser um número maior ou igual a zero.';
+  const nomes = new Set();
+  for (const [i, g] of cfg.grupos.entries()) {
+    const n = String(g.nome || '').trim();
+    if (!n) return 'Grupo ' + (i + 1) + ': o nome é obrigatório.';
+    if (n === 'Demais' || n === 'Outros produtos') return 'Grupo ' + (i + 1) + ': "' + n + '" é um nome reservado.';
+    if (nomes.has(n.toLowerCase())) return 'Nome de grupo repetido: ' + n + '.';
+    nomes.add(n.toLowerCase());
+    if (!g.regras || !g.regras.length) return 'Grupo "' + n + '": precisa de pelo menos 1 regra.';
+    for (const rg of g.regras) if (!String(rg.texto || '').trim()) return 'Grupo "' + n + '": há regra sem texto.';
+  }
+  return null;
+}
+
+async function salvarConfig(secao) {
+  const base = E.config;
+  const novo = {
+    v: 1,
+    acesso: secao === 'acesso' ? clonar(E.cfg.acesso) : { validacaoEmail: base.acesso.validacaoEmail !== false, usuarios: (base.acesso.usuarios || []).filter((u) => !E.emailsServidor.includes(u.email)) },
+    parametros: secao === 'parametros' ? clonar(E.cfg.parametros) : clonar(base.parametros),
+    grupos: secao === 'grupos' ? clonar(E.cfg.grupos).map((g) => Object.assign(g, { nome: String(g.nome).trim() })) : clonar(base.grupos)
+  };
+  const erroLocal = validarRascunho(novo);
+  if (erroLocal) { E.cfg.msg[secao] = { tipo: 'erro', texto: erroLocal }; renderConfig(); return; }
+  E.cfg.salvando[secao] = true;
+  renderConfig();
+  try {
+    if (E.preview) {
+      aplicarConfigResposta(Object.assign(novo, { atualizadoEm: new Date().toISOString(), por: 'preview', emailsServidor: E.emailsServidor }));
+    } else {
+      const r = await api('/config', { method: 'PUT', body: novo });
+      aplicarConfigResposta(r);
+    }
+    if (secao === 'parametros') E.custoSimulado = null;
+    iniciarCfg([secao]);
+    E.cfg.msg[secao] = { tipo: 'ok', texto: 'Salvo.' + (E.preview ? ' (só nesta página)' : '') };
+  } catch (e) {
+    E.cfg.msg[secao] = { tipo: 'erro', texto: e.message === 'precisa_codigo' ? 'Para salvar, confirme seu e-mail com um código (cartão no topo).' : e.message };
+    if (e.message === 'precisa_codigo') { E.sessao.validado = false; localStorage.setItem(CHAVE_VALIDADO, '0'); }
+  } finally {
+    E.cfg.salvando[secao] = false;
+  }
+  if (E.aba === 'config') renderConfig();
+}
+
+// Aplica a resposta de GET/PUT /config (sessão, e-mails do servidor e a config em si).
+function aplicarConfigResposta(r) {
+  const cfg = Object.assign({}, r || {});
+  if (cfg.sessao) {
+    E.sessao = { email: cfg.sessao.email, papel: cfg.sessao.papel, validado: !!cfg.sessao.validado };
+    if (!E.preview) {
+      localStorage.setItem(CHAVE_PAPEL, E.sessao.papel);
+      localStorage.setItem(CHAVE_VALIDADO, E.sessao.validado ? '1' : '0');
+    }
+  }
+  if (Array.isArray(cfg.emailsServidor)) E.emailsServidor = cfg.emailsServidor;
+  delete cfg.sessao;
+  delete cfg.emailsServidor;
+  aplicarConfig(cfg);
+  if (E.bruto.vendas.rows.length || E.bruto.compras.rows.length) prepararDados();
+  atualizarAbaConfig();
+}
+
+function atualizarAbaConfig() {
+  const b = document.querySelector('.aba[data-aba="config"]');
+  if (b) b.hidden = !ehAdmin();
+  if (!ehAdmin() && E.aba === 'config' && !document.getElementById('app').hidden) irPara('semana');
+}
+
+async function enviarCodigoConfig() {
+  const c = E.cfg.codigo;
+  try {
+    await api('/auth/enviar-codigo', { method: 'POST', body: { email: E.sessao.email }, auth: false });
+    c.etapa = 'enviado';
+    c.msg = 'Código enviado para ' + E.sessao.email + '. Confira também o spam.';
+    c.erro = false;
+  } catch (e) {
+    c.msg = e.message; c.erro = true;
+  }
+  renderConfig();
+  const inp = document.getElementById('cfg-codigo');
+  if (inp) inp.focus();
+}
+async function verificarCodigoConfig() {
+  const c = E.cfg.codigo;
+  const inp = document.getElementById('cfg-codigo');
+  const codigo = String(inp ? inp.value : '').replace(/\D/g, '');
+  if (codigo.length !== 6) { c.msg = 'O código tem 6 dígitos.'; c.erro = true; renderConfig(); return; }
+  try {
+    const r = await api('/auth/verificar-codigo', { method: 'POST', body: { email: E.sessao.email, codigo }, auth: false });
+    guardarSessao(r);
+    aplicarConfigResposta(await api('/config'));
+    c.etapa = 'inicio'; c.msg = ''; c.erro = false;
+    iniciarCfg();
+  } catch (e) {
+    c.msg = e.message; c.erro = true;
+  }
+  renderConfig();
+}
+
+function ligarEventosConfig() {
+  const box = document.getElementById('painel-config');
+  box.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || !E.cfg) return;
+    const d = b.dataset;
+    if (d.salvar) return salvarConfig(d.salvar);
+    if (d.cfgEnviar !== undefined) return enviarCodigoConfig();
+    if (d.cfgVerificar !== undefined) return verificarCodigoConfig();
+    if (!podeEditarConfig()) return;
+    if (d.manterLigado !== undefined) { E.cfg.confirmarDesligar = false; return renderConfig(); }
+    if (d.desligar !== undefined) { E.cfg.confirmarDesligar = false; E.cfg.acesso.validacaoEmail = false; marcarSujo('acesso'); return renderConfig(); }
+    if (d.removerUsuario !== undefined) { E.cfg.acesso.usuarios.splice(+d.removerUsuario, 1); marcarSujo('acesso'); return renderConfig(); }
+    if (d.addUsuario !== undefined) {
+      const email = document.getElementById('cfg-novo-email').value.trim().toLowerCase();
+      const papel = document.getElementById('cfg-novo-papel').value;
+      let erroMsg = null;
+      if (!RE_EMAIL.test(email)) erroMsg = 'Digite um e-mail válido.';
+      else if (E.emailsServidor.includes(email)) erroMsg = 'Esse e-mail já é administrador definido no servidor.';
+      else if (E.cfg.acesso.usuarios.some((u) => u.email === email)) erroMsg = 'Esse e-mail já está na lista.';
+      if (erroMsg) { E.cfg.msg.acesso = { tipo: 'erro', texto: erroMsg }; return renderConfig(); }
+      E.cfg.acesso.usuarios.push({ email, papel });
+      E.cfg.acesso.usuarios.sort((a, b2) => a.email.localeCompare(b2.email));
+      marcarSujo('acesso');
+      return renderConfig();
+    }
+    if (d.mover !== undefined) {
+      const i = +d.mover, j = i + Number(d.dir);
+      const gs = E.cfg.grupos;
+      if (j < 0 || j >= gs.length) return;
+      const t = gs[i]; gs[i] = gs[j]; gs[j] = t;
+      marcarSujo('grupos');
+      return renderConfig();
+    }
+    if (d.addRegra !== undefined) { E.cfg.grupos[+d.addRegra].regras.push({ tipo: 'contem', texto: '' }); marcarSujo('grupos'); return renderConfig(); }
+    if (d.removerRegra !== undefined) { E.cfg.grupos[+d.removerRegra].regras.splice(+d.r, 1); marcarSujo('grupos'); return renderConfig(); }
+    if (d.removerGrupo !== undefined) { E.cfg.grupos.splice(+d.removerGrupo, 1); marcarSujo('grupos'); return renderConfig(); }
+    if (d.addGrupo !== undefined) { E.cfg.grupos.push({ nome: 'Novo grupo', macro: 'Outros produtos', cor: '#3D7C8C', regras: [{ tipo: 'contem', texto: '' }] }); marcarSujo('grupos'); return renderConfig(); }
+    if (d.restaurarGrupos !== undefined) { E.cfg.grupos = clonar(GRUPOS_PADRAO); marcarSujo('grupos'); E.cfg.msg.grupos = { tipo: 'ok', texto: 'Grupos padrão restaurados. Clique em Salvar para gravar.' }; return renderConfig(); }
+  });
+  box.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (!E.cfg) return;
+    if (t.id === 'cfg-validacao') {
+      if (!t.checked) { t.checked = true; E.cfg.confirmarDesligar = true; return renderConfig(); }
+      E.cfg.confirmarDesligar = false;
+      if (!E.cfg.acesso.validacaoEmail) { E.cfg.acesso.validacaoEmail = true; marcarSujo('acesso'); }
+      return renderConfig();
+    }
+    if (t.dataset.papel !== undefined) { E.cfg.acesso.usuarios[+t.dataset.papel].papel = t.value; marcarSujo('acesso'); }
+  });
+  box.addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (!E.cfg) return;
+    if (t.id === 'cfg-custo') {
+      E.cfg.parametros.custoPorVolume = parseFloat(String(t.value).replace(',', '.'));
+      return marcarSujo('parametros');
+    }
+    if (t.id === 'cfg-teste') { E.cfg.teste = t.value; return atualizarTesteGrupos(); }
+    if (t.dataset.g !== undefined && t.dataset.campo) {
+      const g = E.cfg.grupos[+t.dataset.g];
+      if (t.dataset.r !== undefined) g.regras[+t.dataset.r][t.dataset.campo] = t.value;
+      else g[t.dataset.campo] = t.value;
+      marcarSujo('grupos');
+      atualizarTesteGrupos();
+    }
+  });
+}
+
+/* =========================================================================
    Navegação entre abas
    ========================================================================= */
-const ABAS = ['semana', 'produtos', 'clientes', 'boletos', 'custos', 'dados'];
+const ABAS = ['semana', 'produtos', 'clientes', 'boletos', 'custos', 'dados', 'config'];
 
 function irPara(aba) {
-  if (!ABAS.includes(aba)) aba = 'semana';
+  if (!ABAS.includes(aba) || (aba === 'config' && !ehAdmin())) aba = 'semana';
   E.aba = aba;
   for (const b of document.querySelectorAll('.aba')) {
     const ativa = b.dataset.aba === aba;
@@ -1506,6 +1979,7 @@ function renderAbaAtiva() {
   else if (a === 'dados') renderDados();
   else if (a === 'boletos') renderAguardando('painel-boletos', 'Boletos');
   else if (a === 'custos') renderAguardando('painel-custos', 'Custos');
+  else if (a === 'config') renderConfig();
   E.sujo[a] = false;
 }
 
@@ -1547,7 +2021,11 @@ async function api(caminho, opcoes) {
     sair('Sua sessão expirou. Entre novamente.');
     throw new Error('Sessão expirada.');
   }
-  if (!r.ok) throw new Error((j && j.erro) || 'Erro ' + r.status + ' no servidor.');
+  if (!r.ok) {
+    const e = new Error((j && j.erro) || 'Erro ' + r.status + ' no servidor.');
+    e.status = r.status;
+    throw e;
+  }
   return j;
 }
 
@@ -1562,6 +2040,34 @@ function msgLogin(id, txt, erro) {
   el.classList.toggle('erro', !!erro);
 }
 
+function guardarSessao(r) {
+  localStorage.setItem(CHAVE_TOKEN, r.token);
+  localStorage.setItem(CHAVE_EMAIL, r.email);
+  localStorage.setItem(CHAVE_PAPEL, r.papel || 'usuario');
+  localStorage.setItem(CHAVE_VALIDADO, r.validado ? '1' : '0');
+  E.sessao = { email: r.email, papel: r.papel || 'usuario', validado: !!r.validado };
+}
+
+// Ajusta a tela de login ao modo do servidor (com ou sem código).
+function desenharModoLogin() {
+  const semCodigo = !E.modoLogin.validacaoEmail && !E.modoLogin.comCodigo;
+  document.getElementById('btn-enviar-codigo').textContent = semCodigo ? 'Entrar' : 'Enviar código';
+  document.getElementById('login-sub').textContent = semCodigo ? 'Digite o seu e-mail autorizado para entrar.' : 'Entre com o seu e-mail cadastrado. Vamos enviar um código de acesso.';
+  const link = document.getElementById('btn-alternar-codigo');
+  link.hidden = E.modoLogin.validacaoEmail;
+  link.textContent = semCodigo ? 'Entrar com código' : 'Entrar sem código';
+}
+
+async function atualizarModoLogin() {
+  try {
+    const r = await api('/auth/modo', { auth: false });
+    E.modoLogin.validacaoEmail = r.validacaoEmail !== false;
+  } catch (_) {
+    E.modoLogin.validacaoEmail = true; // na dúvida, fluxo com código
+  }
+  desenharModoLogin();
+}
+
 function mostrarLogin(msg) {
   document.getElementById('app').hidden = true;
   document.getElementById('tela-login').hidden = false;
@@ -1570,6 +2076,8 @@ function mostrarLogin(msg) {
   const em = localStorage.getItem(CHAVE_EMAIL);
   if (em) document.getElementById('login-email').value = em;
   msgLogin('login-msg-email', msg || '', !!msg);
+  desenharModoLogin();
+  atualizarModoLogin();
 }
 
 function mostrarApp() {
@@ -1577,26 +2085,54 @@ function mostrarApp() {
   document.getElementById('app').hidden = false;
   document.getElementById('selo-preview').hidden = !E.preview;
   document.getElementById('btn-sair').hidden = E.preview;
-  document.getElementById('usuario-email').textContent = E.preview ? '' : (localStorage.getItem(CHAVE_EMAIL) || '');
+  document.getElementById('usuario-email').textContent = E.preview ? '' : (E.sessao.email || localStorage.getItem(CHAVE_EMAIL) || '');
+  atualizarAbaConfig();
   irPara(location.hash.slice(1) || 'semana');
 }
 
 function sair(msg) {
   localStorage.removeItem(CHAVE_TOKEN);
+  localStorage.removeItem(CHAVE_PAPEL);
+  localStorage.removeItem(CHAVE_VALIDADO);
+  E.sessao = { email: '', papel: 'usuario', validado: false };
+  E.cfg = null;
   destruirGraficos('');
   mostrarLogin(msg);
 }
 
 function ligarLogin() {
   let emailAtual = '';
+  document.getElementById('btn-alternar-codigo').addEventListener('click', () => {
+    E.modoLogin.comCodigo = !E.modoLogin.comCodigo;
+    msgLogin('login-msg-email', '');
+    desenharModoLogin();
+  });
   document.getElementById('form-email').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const email = document.getElementById('login-email').value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msgLogin('login-msg-email', 'Digite um e-mail válido.', true);
+    if (!RE_EMAIL.test(email)) return msgLogin('login-msg-email', 'Digite um e-mail válido.', true);
     const b = document.getElementById('btn-enviar-codigo');
     b.disabled = true;
-    msgLogin('login-msg-email', 'Enviando…');
+    const semCodigo = !E.modoLogin.validacaoEmail && !E.modoLogin.comCodigo;
+    msgLogin('login-msg-email', semCodigo ? 'Entrando…' : 'Enviando…');
     try {
+      if (semCodigo) {
+        try {
+          const r = await api('/auth/entrar', { method: 'POST', body: { email }, auth: false });
+          guardarSessao(r);
+          msgLogin('login-msg-email', '');
+          await entrar();
+        } catch (e) {
+          if (e.status === 400) {
+            E.modoLogin.validacaoEmail = true;
+            desenharModoLogin();
+            msgLogin('login-msg-email', 'O acesso agora exige código. Clique em "Enviar código".', true);
+          } else {
+            msgLogin('login-msg-email', e.message, true);
+          }
+        }
+        return;
+      }
       await api('/auth/enviar-codigo', { method: 'POST', body: { email }, auth: false });
       emailAtual = email;
       localStorage.setItem(CHAVE_EMAIL, email);
@@ -1621,8 +2157,7 @@ function ligarLogin() {
     msgLogin('login-msg-codigo', 'Conferindo…');
     try {
       const r = await api('/auth/verificar-codigo', { method: 'POST', body: { email: emailAtual, codigo }, auth: false });
-      localStorage.setItem(CHAVE_TOKEN, r.token);
-      localStorage.setItem(CHAVE_EMAIL, r.email);
+      guardarSessao(r);
       await entrar();
     } catch (e) {
       msgLogin('login-msg-codigo', e.message, true);
@@ -1634,10 +2169,11 @@ function ligarLogin() {
 }
 
 async function carregarDadosRemotos() {
-  const [meta, vendas, compras] = await Promise.all([api('/dados/meta'), api('/dados/vendas'), api('/dados/compras')]);
+  const [meta, vendas, compras, config] = await Promise.all([api('/dados/meta'), api('/dados/vendas'), api('/dados/compras'), api('/config')]);
   E.meta = meta || {};
   definirBruto('vendas', vendas);
   definirBruto('compras', compras);
+  aplicarConfigResposta(config);
   prepararDados();
 }
 
@@ -1645,6 +2181,7 @@ async function entrar() {
   carregando(true, 'Carregando dados…');
   try {
     await carregarDadosRemotos();
+    E.cfg = null;
     mostrarApp();
   } catch (e) {
     if (localStorage.getItem(CHAVE_TOKEN)) mostrarLogin('Não foi possível carregar os dados: ' + e.message);
@@ -1658,6 +2195,10 @@ async function carregarPreview() {
   const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const fluxo = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
   const d = JSON.parse(await new Response(fluxo).text());
+  // Preview: config só em memória; usuário tratado como administrador validado.
+  E.sessao = { email: 'preview', papel: 'admin', validado: true };
+  E.emailsServidor = ['gerente@exemplo.com'];
+  aplicarConfig(configPadrao());
   definirBruto('vendas', d.vendas);
   definirBruto('compras', d.compras);
   for (const tipo of ['vendas', 'compras']) {
@@ -1668,9 +2209,12 @@ async function carregarPreview() {
 }
 
 async function iniciar() {
+  aplicarConfig(configPadrao());
+  E.sessao = { email: localStorage.getItem(CHAVE_EMAIL) || '', papel: localStorage.getItem(CHAVE_PAPEL) || 'usuario', validado: localStorage.getItem(CHAVE_VALIDADO) === '1' };
   configurarGraficos();
   ligarEventosGerais();
   ligarEventosDados();
+  ligarEventosConfig();
   ligarLogin();
   await carregarPastas();
   if (typeof window.__MELLPE_PREVIEW__ === 'string') {
