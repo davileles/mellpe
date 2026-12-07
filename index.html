@@ -1,242 +1,312 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1F3D26">
+<meta name="theme-color" content="#2F6B3A">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel Mellpe Alimentos</title>
+<title>Painel de Gestão — Mellpe Alimentos</title>
 <link rel="icon" href="logo.jpg">
+<script>
+/* Tema antes do primeiro paint (mesmo comportamento do Tica Promos e do Gestão CDV).
+   Sem escolha salva, segue o claro. */
+try {
+  var _t = localStorage.getItem('mellpe.tema');
+  if (_t === 'dark' || _t === 'light') document.documentElement.setAttribute('data-theme', _t);
+} catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --fundo:#F6F2E8; --sup:#FFFFFF; --borda:#E3DDCD; --tinta:#1E2A1F; --tinta2:#5F6B5C;
-  --prim:#2F6B3A; --verde-esc:#1F3D26; --verde-cl:#DDEAD6;
-  --roxo:#7A3E7E; --palha:#D9B77A; --cenoura:#E07B2A; --beterraba:#9E2A4A; --repolho:#7DAA4B; --abobora:#C9892B; --outros:#9AA39A;
-  --pos:#2F6B3A; --neg:#B3402E; --atencao:#C98A1B;
-  --raio:12px; --sombra:0 1px 2px rgba(30,42,31,.05),0 4px 14px rgba(30,42,31,.05);
-  --linha:#EFEADF; --cabecalho:#FAF8F2;
+/* ══════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — mesma linguagem do Tica Promos (tudo-sobre-promos) e do
+   Gestão CDV (gestor-cdv): Montserrat, topo fixo, menu lateral com grupos,
+   gaveta no celular, cartões de raio 14px, ícones Phosphor em sprite.
+   Só as cores são da Mellpe (paleta hortifruti / Ceasa).
+══════════════════════════════════════════════════════════════════════ */
+:root,[data-theme="light"]{
+  --bg:#F6F2E8;--surface:#FFFFFF;--card:#FBF9F3;--card-deep:#EFEAE0;
+  --border:#E3DDCD;--border-ctrl:#CFC8B4;
+  --text:#1E2A1F;--muted:#5F6B5C;--muted2:#8C968A;
+  --accent:#2F6B3A;--accent2:#1F3D26;--on-accent:#FFFFFF;
+  --accent-dim:rgba(47,107,58,.12);--accent-borda:rgba(47,107,58,.45);
+  --green:#2F6B3A;--red:#B3402E;--amber:#C98A1B;--amber-txt:#8F620F;--blue:#2F6E9E;
+  --green-dim:rgba(47,107,58,.10);--red-dim:rgba(179,64,46,.08);--amber-dim:rgba(201,138,27,.12);
+  --grade:#EFEADF;--sombra:0 1px 3px rgba(30,42,31,.06);--hover:rgba(30,42,31,.04);
+  --topo-h:66px;--side-w:226px;
+  color-scheme:light;
 }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--fundo);color:var(--tinta);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
+[data-theme="dark"]{
+  --bg:#111712;--surface:#18201A;--card:#1F2A22;--card-deep:#141B16;
+  --border:#2B3A2F;--border-ctrl:#3A4C3F;
+  --text:#F2F5EF;--muted:#93A08F;--muted2:#6E7A6B;
+  --accent:#6FBF73;--accent2:#4E9A55;--on-accent:#0E1A10;
+  --accent-dim:rgba(111,191,115,.14);--accent-borda:rgba(111,191,115,.45);
+  --green:#6FBF73;--red:#F0876F;--amber:#E2B23A;--amber-txt:#E2B23A;--blue:#7FB3E0;
+  --green-dim:rgba(111,191,115,.10);--red-dim:rgba(240,135,111,.10);--amber-dim:rgba(226,178,58,.12);
+  --grade:#263229;--sombra:none;--hover:rgba(255,255,255,.05);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-gutter:stable}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit}
 [hidden]{display:none!important}
-.num,.n,td,th{font-variant-numeric:tabular-nums}
-a{color:var(--prim)}
+td,th,.num,.n{font-variant-numeric:tabular-nums}
+b,strong{font-weight:700}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic,svg.ic{width:1.1em;height:1.1em;vertical-align:-0.17em;fill:currentColor;display:inline-block;flex-shrink:0;overflow:visible}
 
-/* ---------- Login ---------- */
-.tela-login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1200px 600px at 50% -10%,#EAF1E4 0%,var(--fundo) 60%)}
-.login-cartao{width:100%;max-width:380px;background:var(--sup);border:1px solid var(--borda);border-radius:16px;box-shadow:var(--sombra);padding:32px 28px 28px;text-align:center}
-.login-cartao img{width:150px;height:150px;object-fit:contain;display:block;margin:-12px auto 4px}
-.login-cartao h1{font-size:18px;margin:0 0 4px}
-.login-cartao p.sub{margin:0 0 22px;color:var(--tinta2);font-size:13px}
-.campo{display:block;text-align:left;margin-bottom:14px}
-.campo span{display:block;font-size:12px;font-weight:600;color:var(--tinta2);margin-bottom:6px}
-.entrada{width:100%;height:44px;border:1px solid var(--borda);border-radius:10px;padding:0 14px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
-.entrada:focus{border-color:var(--prim);box-shadow:0 0 0 3px rgba(47,107,58,.15)}
-.entrada-codigo{text-align:center;letter-spacing:10px;font-size:22px;font-weight:700}
-.login-msg{min-height:20px;font-size:13px;margin:4px 0 10px;color:var(--tinta2)}
-.login-msg.erro{color:var(--neg)}
-.link-btn{background:none;border:0;color:var(--prim);cursor:pointer;font-size:13px;padding:6px;text-decoration:underline;text-underline-offset:2px}
+/* ══ TOPO ══ */
+.topo{position:sticky;top:0;z-index:150;height:var(--topo-h);display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--surface);border-bottom:2px solid var(--accent);box-shadow:var(--sombra)}
+.logo-bloco{width:58px;height:44px;flex-shrink:0;border-radius:10px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #E3DDCD}
+.logo-bloco img{width:66px;height:66px;object-fit:cover;display:block}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.1;white-space:nowrap}
+.brand-sub{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.topo-dir{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.ws-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:20px;background:var(--card-deep);border:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ws-bar b{color:var(--text);font-weight:800}
+.ws-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.selo-preview{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amber-txt);background:var(--amber-dim);border:1px solid var(--amber);border-radius:20px;padding:5px 11px;white-space:nowrap}
+.theme-btn{background:transparent;border:1px solid var(--border-ctrl);color:var(--muted);width:34px;height:34px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+.theme-btn .ic{width:17px;height:17px}
 
-/* ---------- Botões ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--prim);background:var(--prim);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,opacity .15s}
-.btn:hover{background:#285c32}
-.btn:disabled{opacity:.55;cursor:default}
-.btn.bloco{width:100%;height:44px}
-.btn.sec{background:#fff;color:var(--tinta);border-color:var(--borda)}
-.btn.sec:hover{background:var(--cabecalho)}
-.btn svg{width:16px;height:16px;flex:none}
-.btn-icone{width:38px;height:38px;border-radius:10px;border:1px solid var(--borda);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tinta)}
-.btn-icone:hover{background:var(--cabecalho)}
-.btn-icone:disabled{opacity:.4;cursor:default}
-.btn-icone svg{width:18px;height:18px}
+/* ══ ESTRUTURA E MENU LATERAL ══ */
+#shell{display:flex;align-items:flex-start}
+#shell-main{flex:1;min-width:0;padding:24px 28px 64px}
+.wrap{max-width:1180px;margin:0 auto}
+.main-tabs{display:flex;flex-direction:column;gap:2px;width:var(--side-w);flex-shrink:0;padding:12px 10px 16px;background:var(--surface);border-right:1px solid var(--border);position:sticky;top:var(--topo-h);height:calc(100vh - var(--topo-h));overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;z-index:90}
+.main-tabs::-webkit-scrollbar{width:6px}
+.main-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.side-group{font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:16px 12px 5px}
+.side-group:first-child{padding-top:4px}
+.main-tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:12.5px;font-weight:700;padding:9px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s,border-color .15s,background .15s}
+.main-tab .ic{width:18px;height:18px;vertical-align:0}
+.main-tab span{overflow:hidden;text-overflow:ellipsis}
+.main-tab:hover:not(.active){color:var(--text);background:var(--hover)}
+.main-tab.active{color:var(--accent);background:var(--accent-dim);border-color:var(--accent-borda);border-left:3px solid var(--accent);padding-left:10px}
+.side-foot{margin-top:auto;padding:14px 4px 0;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.side-user{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--muted);padding:0 8px;min-width:0}
+.side-user .email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-toggle{display:none}
+#side-backdrop{display:none}
 
-/* ---------- Barra superior ---------- */
-.topo{background:var(--verde-esc);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.topo-linha{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"marca abas info";align-items:center;gap:20px;padding:10px 24px}
-.marca{grid-area:marca;background:#fff;border-radius:10px;width:84px;height:54px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none}
-.marca img{width:84px;height:84px;object-fit:cover;display:block}
-.abas{grid-area:abas;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.abas::-webkit-scrollbar{display:none}
-.aba{background:none;border:0;color:rgba(255,255,255,.78);padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap;position:relative}
-.aba:hover{color:#fff;background:rgba(255,255,255,.07)}
-.aba.ativa{color:#fff;background:rgba(255,255,255,.12)}
-.aba.ativa::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--palha)}
-.topo-info{grid-area:info;display:flex;align-items:center;gap:14px;font-size:12.5px;color:rgba(255,255,255,.82);white-space:nowrap}
-.topo-info b{color:#fff;font-weight:600}
-.topo-info .email{max-width:200px;overflow:hidden;text-overflow:ellipsis}
-.btn-sair{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;height:32px;padding:0 12px;cursor:pointer;font-weight:600}
-.btn-sair:hover{background:rgba(255,255,255,.18)}
-.btn-sair svg{width:15px;height:15px}
-.selo-preview{background:var(--palha);color:#3B2C10;font-weight:700;font-size:11.5px;padding:4px 10px;border-radius:999px}
-
-/* ---------- Conteúdo ---------- */
-.conteudo{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
-.cab-painel{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
-.cab-painel h2{margin:0;font-size:22px;letter-spacing:-.01em}
-.cab-painel p{margin:2px 0 0;color:var(--tinta2);font-size:13px}
+/* ══ CABEÇALHO DO PAINEL ══ */
+.cab-painel{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.cab-painel h2{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.cab-painel p{font-size:12px;color:var(--muted);font-weight:500;margin-top:3px}
+.sec-label,.cab-painel .sec-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
 .controles{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.controles label.mini{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tinta2);font-weight:600}
-select.sel,input.sel{height:38px;border:1px solid var(--borda);border-radius:10px;background:#fff;padding:0 12px;outline:none}
-select.sel{padding-right:30px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235F6B5C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-select.sel:focus,input.sel:focus{border-color:var(--prim);box-shadow:0 0 0 3px rgba(47,107,58,.15)}
+.controles label.mini{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ajuda-custo{margin:-8px 0 16px;font-size:11.5px;color:var(--muted);font-weight:500}
+
+/* ══ CAMPOS ══ */
+input[type=text],input[type=number],input[type=email],input[type=search],input:not([type]),select,textarea,.sel,.entrada{
+  background:var(--card);border:1px solid var(--border-ctrl);color:var(--text);padding:10px 12px;border-radius:10px;font-size:13px;font-weight:500;outline:none;transition:border-color .2s;min-height:38px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input::placeholder{color:var(--muted2)}
+select,select.sel{cursor:pointer;padding-right:32px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolyline points='208 96 128 176 48 96' fill='none' stroke='%238C968A' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:12px}
+input:disabled,select:disabled{opacity:.6;cursor:not-allowed}
 input.custo{width:92px;text-align:right}
+label.campo{display:block;margin-bottom:14px}
+label.campo>span,.rot-campo{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:18px}
-@media (min-width:1101px){.kpis.k7{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.kpi{background:var(--sup);border:1px solid var(--borda);border-radius:var(--raio);padding:14px 16px 14px;box-shadow:var(--sombra);min-width:0}
-.kpi .rot{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta2);margin-bottom:6px}
-.kpi .val{font-size:23px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .det{font-size:12px;color:var(--tinta2);margin-top:4px}
-.kpi.destaque{background:linear-gradient(180deg,#FFFFFF 0%,#F7FAF4 100%);border-color:#CFDFC6}
-.pos{color:var(--pos)} .neg{color:var(--neg)} .aten{color:var(--atencao)}
-.seta{font-weight:700}
+/* ══ BOTÕES ══ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:.3px;cursor:pointer;white-space:nowrap;transition:filter .15s,background .15s,transform .1s;min-height:38px}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none;transform:none}
+.btn.bloco{width:100%;padding:12px;font-size:14px}
+.btn.sec{background:transparent;border-color:var(--border-ctrl);color:var(--text);font-weight:700}
+.btn.sec:hover{border-color:var(--accent);color:var(--accent);filter:none}
+.btn.perigo{background:var(--red);border-color:var(--red);color:#fff}
+.btn .ic{width:16px;height:16px}
+.btn-sm{width:auto;padding:7px 14px;font-size:11px;font-weight:700;border-radius:20px;min-height:0}
+.btn-icone{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-ctrl);background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,color .15s}
+.btn-icone:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-icone:disabled{opacity:.35;cursor:default}
+.btn-icone .ic{width:16px;height:16px}
+.btn-icone.mini{width:28px;height:28px;border-radius:7px}
+.btn-icone.mini .ic{width:13px;height:13px}
+.link-btn{background:none;border:none;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:6px}
+.link-btn:hover{color:var(--accent)}
 
-.grade{display:grid;gap:16px;margin-bottom:16px}
+/* ══ KPIs ══ */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+@media (min-width:1201px){.kpis.k7{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:var(--sombra)}
+.kpi .rot{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-size:24px;font-weight:800;margin:5px 0 2px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .det{font-size:11px;color:var(--muted);font-weight:500}
+.kpi.destaque{border-left:4px solid var(--accent)}
+.pos{color:var(--green)}.neg{color:var(--red)}.aten{color:var(--amber-txt)}
+
+/* ══ CARTÕES E GRADES ══ */
+.grade{display:grid;gap:14px;margin-bottom:14px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.cartao{background:var(--sup);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px 18px 16px;min-width:0;margin-bottom:16px}
+.cartao{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;min-width:0;margin-bottom:14px;box-shadow:var(--sombra)}
 .grade>.cartao{margin-bottom:0}
-.cartao h3{margin:0;font-size:15px}
-.cartao .cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.cartao .cab small{color:var(--tinta2);font-size:12px}
+.cartao h3{font-size:13px;font-weight:700;line-height:1.3}
+.cartao h4{font-size:12.5px;font-weight:700}
+.cartao .cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cartao .cab small{color:var(--muted);font-size:11px;font-weight:500}
 .grafico{position:relative;height:300px}
 .grafico.baixo{height:240px}
-.sem-grafico{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--tinta2);background:var(--cabecalho);border:1px dashed var(--borda);border-radius:10px;padding:16px;font-size:13px}
+.sem-grafico{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);background:var(--card-deep);border:1px dashed var(--border);border-radius:10px;padding:16px;font-size:12.5px}
 
+/* ══ TABELAS ══ */
 .tabela-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px}
-table.tabela{width:100%;border-collapse:collapse;font-size:13px}
-.tabela th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta2);text-align:left;padding:9px 10px;background:var(--cabecalho);border-bottom:1px solid var(--borda);white-space:nowrap}
 .tabela-wrap.rolagem{max-height:520px;overflow-y:auto}
 .rolagem .tabela th{position:sticky;top:0;z-index:1}
+table.tabela{width:100%;border-collapse:collapse;font-size:12.5px}
+.tabela th{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:10px 12px;background:var(--card-deep);border-bottom:1px solid var(--border);white-space:nowrap}
 .tabela th:first-child{border-top-left-radius:8px}.tabela th:last-child{border-top-right-radius:8px}
-.tabela td{padding:9px 10px;border-bottom:1px solid var(--linha);white-space:nowrap}
+.tabela td{padding:9px 12px;border-top:1px solid var(--border);white-space:nowrap}
+.tabela tbody tr:first-child td{border-top:none}
 .tabela td.quebra{white-space:normal;min-width:160px}
 .tabela .n{text-align:right}
-.tabela tbody tr:hover td{background:#FBFAF6}
-.tabela tr.total td{font-weight:700;border-top:2px solid var(--borda);border-bottom:0;background:var(--cabecalho)}
+.tabela tbody tr:hover td{background:var(--hover)}
+.tabela tr.total td{font-weight:800;border-top:2px solid var(--border);background:var(--card-deep)}
 .tabela tr.clicavel{cursor:pointer}
-.tabela tr.sub td{background:#FCFBF7;font-size:12.5px;color:#36433A}
-.tabela tr.sub td:first-child{padding-left:38px}
-.tabela .rank{color:var(--tinta2);width:28px}
+.tabela tr.sub td{background:var(--card);font-size:12px;color:var(--muted)}
+.tabela tr.sub td:first-child{padding-left:40px}
+.tabela .rank{color:var(--muted2);width:28px;font-weight:700}
 .ponto{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
-.chev{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;transition:transform .15s;color:var(--tinta2)}
+.chev{width:13px!important;height:13px!important;margin-right:6px;vertical-align:-2px;transition:transform .15s;color:var(--muted)}
 tr.aberto .chev{transform:rotate(90deg)}
-.fornecedores{color:var(--tinta2);font-size:12px}
-.barra-mini{display:inline-block;height:8px;border-radius:4px;background:var(--verde-cl);vertical-align:middle;margin-left:8px}
-.barra-mini i{display:block;height:100%;border-radius:4px;background:var(--prim)}
+.fornecedores{color:var(--muted);font-size:11.5px;font-weight:500}
+.barra-mini{display:inline-block;height:6px;border-radius:3px;background:var(--card-deep);vertical-align:middle;margin-left:8px}
+.barra-mini i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 
-.aviso{display:flex;gap:10px;align-items:flex-start;background:#FBF3E2;border:1px solid #EEDDB8;border-left:4px solid var(--atencao);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#5B4612}
-.aviso svg{width:18px;height:18px;flex:none;color:var(--atencao);margin-top:1px}
-.aviso.erro{background:#FBEAE6;border-color:#EFC9C0;border-left-color:var(--neg);color:#6A2318}
-.aviso.erro svg{color:var(--neg)}
-.aviso.ok{background:#EEF5EA;border-color:#CFE0C6;border-left-color:var(--prim);color:#1F3D26}
-.aviso.ok svg{color:var(--prim)}
-
-.vazio{background:var(--sup);border:1px solid var(--borda);border-radius:16px;box-shadow:var(--sombra);padding:56px 24px;text-align:center;max-width:560px;margin:40px auto}
-.vazio .icone{width:64px;height:64px;border-radius:18px;background:var(--verde-cl);color:var(--prim);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
-.vazio .icone svg{width:30px;height:30px}
-.vazio h3{margin:0 0 6px;font-size:18px}
-.vazio p{margin:0;color:var(--tinta2)}
-
-.pilulas{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.pilula{display:inline-flex;align-items:center;gap:6px;background:var(--cabecalho);border:1px solid var(--borda);border-radius:999px;padding:3px 10px;font-size:12px}
-.lista-conc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.conc{background:var(--cabecalho);border:1px solid var(--linha);border-radius:10px;padding:12px}
-.conc .rot{font-size:12px;color:var(--tinta2);font-weight:600}
-.conc .val{font-size:22px;font-weight:700}
-.trilho{height:6px;border-radius:3px;background:var(--verde-cl);margin-top:8px;overflow:hidden}
-.trilho i{display:block;height:100%;background:var(--prim);border-radius:3px}
-
-/* ---------- Aba Dados ---------- */
-.situacao{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;font-size:13px}
-.situacao dt{color:var(--tinta2)}
-.situacao dd{margin:0;font-weight:600}
-.soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--borda);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--cabecalho);transition:border-color .15s,background .15s}
-.soltar:hover,.soltar.sobre{border-color:var(--prim);background:#F3F8F0}
-.soltar svg{width:28px;height:28px;color:var(--prim)}
-.soltar b{font-size:14px}
-.soltar small{color:var(--tinta2)}
-.soltar input{display:none}
-.acoes-pasta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.acoes-pasta small{color:var(--tinta2)}
-.resumo{margin-top:14px;border:1px solid #CFDFC6;background:#F5F9F2;border-radius:12px;padding:14px 16px}
-.resumo h4{margin:0 0 8px;font-size:14px}
-.resumo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 10px;font-size:13px}
-.resumo dt{color:var(--tinta2)}
-.resumo dd{margin:0;font-weight:700}
-.resumo .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.colunas-esperadas{font-size:12px;color:var(--tinta2);margin:10px 0 0}
-.ajuda-custo{margin:-8px 0 16px;font-size:12px;color:var(--tinta2)}
-.carregando{position:fixed;inset:0;background:rgba(246,242,232,.85);display:flex;align-items:center;justify-content:center;z-index:50;flex-direction:column;gap:14px;color:var(--tinta2);font-weight:600}
-.giro{width:36px;height:36px;border-radius:50%;border:3px solid var(--verde-cl);border-top-color:var(--prim);animation:giro .8s linear infinite}
-@keyframes giro{to{transform:rotate(360deg)}}
+/* ══ AVISOS, TAGS, VAZIOS ══ */
+.aviso{display:flex;gap:10px;align-items:flex-start;background:var(--amber-dim);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:1.5;color:var(--text)}
+.aviso .ic{width:17px;height:17px;flex:none;color:var(--amber-txt);margin-top:1px}
+.aviso.erro,.aviso.confirmar{background:var(--red-dim);border-color:var(--red)}
+.aviso.erro .ic,.aviso.confirmar .ic{color:var(--red)}
+.aviso.ok{background:var(--green-dim);border-color:var(--accent-borda)}
+.aviso.ok .ic{color:var(--accent)}
+.tag,.etiqueta,.pill-sujo{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;border-radius:6px;padding:2px 7px;background:var(--card-deep);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+.etiqueta{background:var(--accent-dim);color:var(--accent);border-color:var(--accent-borda)}
+.pill-sujo{background:var(--amber-dim);color:var(--amber-txt);border-color:var(--amber)}
+.vazio{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:48px 24px;text-align:center;max-width:560px;margin:40px auto}
+.vazio .icone{width:56px;height:56px;border-radius:14px;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.vazio .icone .ic{width:26px;height:26px}
+.vazio h3{font-size:16px;font-weight:800;margin-bottom:6px}
+.vazio p{color:var(--muted);font-size:12.5px}
+.pilulas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pilula{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:transparent}
+.lista-conc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.conc{background:var(--card-deep);border-radius:10px;padding:12px}
+.conc .rot{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.conc .val{font-size:22px;font-weight:800;margin-top:4px}
+.trilho{height:6px;border-radius:3px;background:var(--border);margin-top:8px;overflow:hidden}
+.trilho i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .busca{position:relative;max-width:460px}
-.busca svg{position:absolute;left:12px;top:11px;width:16px;height:16px;color:var(--tinta2)}
+.busca .ic{position:absolute;left:12px;top:12px;width:15px;height:15px;color:var(--muted)}
 .busca input{padding-left:36px;width:100%}
 
-/* ---------- Configurações ---------- */
-.link-btn.discreto{display:block;margin:10px auto 0;color:var(--tinta2);font-size:12.5px}
+/* ══ ABA DADOS ══ */
+.situacao{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;font-size:12.5px}
+.situacao dt{color:var(--muted);font-weight:600}
+.situacao dd{font-weight:700}
+.soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--border-ctrl);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--card-deep);transition:border-color .15s,background .15s}
+.soltar:hover,.soltar.sobre{border-color:var(--accent);background:var(--accent-dim)}
+.soltar .ic{width:28px;height:28px;color:var(--accent)}
+.soltar b{font-size:13px;font-weight:800}
+.soltar small{color:var(--muted);font-size:11.5px}
+.soltar input{display:none}
+.acoes-pasta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.acoes-pasta small{color:var(--muted);font-size:11.5px}
+.resumo{margin-top:14px;border:1px solid var(--accent-borda);background:var(--accent-dim);border-radius:12px;padding:14px 16px}
+.resumo h4{margin:0 0 8px;font-size:13px;font-weight:800}
+.resumo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 10px;font-size:12.5px}
+.resumo dt{color:var(--muted);font-weight:600}
+.resumo dd{font-weight:800}
+.resumo .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.colunas-esperadas{font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+
+/* ══ CONFIGURAÇÕES ══ */
 .interruptor{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;margin:4px 0 6px}
 .interruptor input{position:absolute;opacity:0;width:1px;height:1px}
-.interruptor .trilha{width:44px;height:26px;border-radius:13px;background:#CFC8B6;position:relative;flex:none;transition:background .15s}
-.interruptor .trilha::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
-.interruptor input:checked+.trilha{background:var(--prim)}
+.interruptor .trilha{width:42px;height:24px;border-radius:12px;background:var(--border-ctrl);position:relative;flex:none;transition:background .15s}
+.interruptor .trilha::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.interruptor input:checked+.trilha{background:var(--accent)}
 .interruptor input:checked+.trilha::after{transform:translateX(18px)}
-.interruptor input:focus-visible+.trilha{box-shadow:0 0 0 3px rgba(47,107,58,.25)}
-.interruptor input:disabled+.trilha{opacity:.6}
-.rot-int{font-weight:600}
-.ajuda{font-size:12.5px;color:var(--tinta2);margin:6px 0 12px}
-.sub-cfg{font-size:13px;margin:18px 0 8px}
-.pill-sujo{background:#FBF3E2;border:1px solid #EEDDB8;color:#7A5A10;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px}
-.etiqueta{background:var(--verde-cl);color:var(--verde-esc);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.cfg-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)}
+.interruptor input:focus-visible+.trilha{outline:2px solid var(--accent);outline-offset:2px}
+.interruptor input:disabled+.trilha{opacity:.55}
+.rot-int{font-size:13px;font-weight:700}
+.ajuda{font-size:11.5px;color:var(--muted);margin:6px 0 12px;line-height:1.5}
+.sub-cfg{font-size:11px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 8px}
+.cfg-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .botoes-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.aviso.confirmar{background:#FBEAE6;border-color:#EFC9C0;border-left-color:var(--neg);color:#5A1F16}
-.aviso.confirmar svg{color:var(--neg)}
-.btn.perigo{background:var(--neg);border-color:var(--neg)}
-.btn.perigo:hover{background:#97351F}
 .add-usuario{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .add-usuario input{flex:1;min-width:180px}
-.mini-sel{height:34px;font-size:13px}
-.btn-icone.mini{width:28px;height:28px;border-radius:7px}
-.btn-icone.mini svg{width:14px;height:14px}
+.mini-sel{min-height:34px;padding:7px 10px;font-size:12.5px}
+select.mini-sel{padding-right:28px}
 .tabela-grupos td{vertical-align:top}
 .tabela-grupos td.ordem{white-space:nowrap}
 .tabela-grupos td.ordem .btn-icone{margin-right:4px}
 .tabela-grupos input[data-campo="nome"]{width:170px}
-.tabela-grupos input.cor{width:40px;height:34px;border:1px solid var(--borda);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.tabela-grupos input.cor{width:40px;height:34px;border:1px solid var(--border-ctrl);border-radius:8px;padding:2px;background:var(--card);cursor:pointer}
 .regra{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .regra input{width:180px}
-.link-btn.x{font-size:18px;line-height:1;text-decoration:none;color:var(--tinta2);padding:4px 6px}
-.teste-res{margin-top:10px;min-height:22px}
+.link-btn.x{font-size:18px;line-height:1;text-decoration:none;padding:4px 6px}
+.teste-res{margin-top:10px;min-height:22px;font-size:12.5px}
 .linha-codigo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.entrada-codigo-mini{width:130px;text-align:center;letter-spacing:6px;font-weight:700;font-size:16px}
-.cartao-codigo{border-color:#EEDDB8;background:#FFFCF5}
+.entrada-codigo-mini{width:130px;text-align:center;letter-spacing:6px;font-weight:800;font-size:16px}
+.cartao-codigo{border-color:var(--amber);background:var(--amber-dim)}
 
-/* ---------- Responsivo ---------- */
-@media (max-width:1100px){
-  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+/* ══ LOGIN ══ */
+.tela-login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);position:relative}
+.tela-login .theme-btn{position:absolute;top:16px;right:16px}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px 32px;width:100%;max-width:380px;display:flex;flex-direction:column;box-shadow:var(--sombra)}
+.login-logo{width:96px;height:72px;border-radius:12px;background:#fff;border:1px solid #E3DDCD;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.login-logo img{width:110px;height:110px;object-fit:cover}
+.login-title{font-size:20px;font-weight:800;text-align:center;margin-bottom:4px;letter-spacing:-.3px}
+.login-title span{color:var(--accent)}
+.login-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:24px;font-weight:500}
+.login-box label.campo>span{font-size:11px}
+.login-box .entrada{width:100%;font-size:14px;padding:11px 14px}
+.entrada-codigo{text-align:center;letter-spacing:10px;font-size:20px!important;font-weight:800!important}
+.login-msg{font-size:12px;font-weight:700;text-align:center;min-height:18px;margin:2px 0 8px;color:var(--muted)}
+.login-msg.erro{color:var(--red)}
+.login-box .link-btn{display:block;margin:8px auto 0;font-size:11px}
+.carregando{position:fixed;inset:0;background:var(--bg);opacity:.94;display:flex;align-items:center;justify-content:center;z-index:300;flex-direction:column;gap:14px;color:var(--muted);font-weight:700;font-size:12.5px}
+.giro{width:34px;height:34px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+
+/* ══ RESPONSIVO — menu vira gaveta (mesmo corte do Gestão CDV) ══ */
+@media (max-width:1200px){.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
-  .topo-linha{grid-template-columns:auto 1fr;grid-template-areas:"marca info" "abas abas";gap:8px 12px;padding:8px 14px 6px}
-  .topo-info{justify-content:flex-end;gap:10px}
-  .abas{margin:0 -14px;padding:0 14px 4px}
+  #shell{display:block}
+  #shell-main{padding:16px 14px 56px}
+  .topo{padding:0 14px;gap:10px}
+  .topo .brand-sub{display:none}
+  .side-toggle{display:flex;align-items:center;gap:8px;position:sticky;top:var(--topo-h);z-index:95;width:100%;background:var(--surface);border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:13px;font-weight:700;padding:12px 16px;cursor:pointer;text-align:left}
+  .side-toggle .ic{width:18px;height:18px}
+  .side-toggle .side-atual{color:var(--accent);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .main-tabs{position:fixed;top:0;left:0;width:264px;height:100vh;height:100dvh;padding-top:18px;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility .22s;z-index:200}
+  .main-tabs.open{transform:none;visibility:visible;box-shadow:8px 0 24px rgba(0,0,0,.35)}
+  .main-tab{padding:11px 12px;font-size:14px}
+  #side-backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199}
   .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
-  .conteudo{padding:16px 12px 48px}
-  .marca{width:66px;height:44px}
-  .marca img{width:66px;height:66px}
-  .topo-info .email,.topo-info .dados-ate-rot{display:none}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ws-rot,.topo .brand,.selo-resto{display:none}
+  .ws-bar{padding:6px 10px}
+  .topo-dir{gap:8px}
+  .selo-preview{font-size:9px;padding:4px 8px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kpi{padding:12px}
   .kpi .val{font-size:17px;white-space:normal;overflow-wrap:anywhere}
-  .cab-painel h2{font-size:19px}
-  .cartao{padding:14px 14px 12px}
+  .cab-painel h2{font-size:18px}
+  .cartao{padding:14px}
   .tabela-wrap{margin:0 -14px;padding:0 14px}
   .grafico{height:260px}
   .lista-conc{grid-template-columns:1fr}
@@ -244,43 +314,58 @@ tr.aberto .chev{transform:rotate(90deg)}
   .controles select.sel{flex:1;min-width:0}
   .tabela-grupos thead{display:none}
   .tabela-grupos,.tabela-grupos tbody,.tabela-grupos tr,.tabela-grupos td{display:block;width:100%}
-  .tabela-grupos tr{border-bottom:1px solid var(--borda);padding:10px 0}
+  .tabela-grupos tr{border-bottom:1px solid var(--border);padding:10px 0}
   .tabela-grupos td{border:0;padding:4px 0;white-space:normal}
-  .tabela-grupos td[data-rot]::before{content:attr(data-rot);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta2);margin-bottom:4px}
+  .tabela-grupos td[data-rot]::before{content:attr(data-rot);display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
   .tabela-grupos input[data-campo="nome"],.tabela-grupos select[data-campo="macro"]{width:100%}
   .regra input{flex:1;width:auto;min-width:0}
   .tabela-grupos tbody tr:hover td{background:none}
+  .login-box{padding:28px 22px}
 }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- Ícones SVG (sprite) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-sair" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g></symbol>
-    <symbol id="i-envio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></g></symbol>
-    <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-atualizar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></g></symbol>
-    <symbol id="i-aviso" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></g></symbol>
-    <symbol id="i-ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></g></symbol>
-    <symbol id="i-relogio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
-    <symbol id="i-busca" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol>
-    <symbol id="i-cima" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-dados" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g></symbol>
-  </defs>
-</svg>
+<!-- Ícones Phosphor (sprite, mesmo padrão do Gestão CDV) -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-calendar-blank" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol>
+<symbol id="i-package" viewBox="0 0 256 256"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></symbol>
+<symbol id="i-users" viewBox="0 0 256 256"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 256 256"><path d="M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0H40V195.06l20.42-10.22a8,8,0,0,1,7.16,0L96,199.06l28.42-14.22a8,8,0,0,1,7.16,0L160,199.06l28.42-14.22a8,8,0,0,1,7.16,0L216,195.06Z"/></symbol>
+<symbol id="i-coins" viewBox="0 0 256 256"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM232,132c0,13.22-30.79,28-72,28-3.73,0-7.43-.13-11.08-.37C170.49,151.77,184,139,184,124V105.74C213.87,110.19,232,122.27,232,132ZM72,150.25V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54v23.79A163,163,0,0,1,96,152,163,163,0,0,1,72,150.25Zm96-40.32V124c0,8.39-12.41,17.4-32,22.87V123.5C148.91,120.37,159.84,115.71,168,109.93ZM96,56c41.21,0,72,14.78,72,28s-30.79,28-72,28S24,97.22,24,84,54.79,56,96,56ZM24,124V109.93c8.16,5.78,19.09,10.44,32,13.57v23.37C36.41,141.4,24,132.39,24,124Zm64,48v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41v23.46C100.41,189.4,88,180.39,88,172Zm48,26.25V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54v23.79a165.45,165.45,0,0,1-48,0Zm64-3.38V171.5c12.91-3.13,23.84-7.79,32-13.57V172C232,180.39,219.59,189.4,200,194.87Z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
+<symbol id="i-list" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="i-upload-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></symbol>
+<symbol id="i-arrows-clockwise" viewBox="0 0 256 256"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></symbol>
+<symbol id="i-warning" viewBox="0 0 256 256"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol>
+<symbol id="i-magnifying-glass" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
+<symbol id="i-user" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="i-floppy-disk" viewBox="0 0 256 256"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 256 256"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol>
+<symbol id="i-chart-bar" viewBox="0 0 256 256"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></symbol>
+<symbol id="i-caret-left" viewBox="0 0 256 256"><polyline points="160 208 80 128 160 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
+<symbol id="i-caret-right" viewBox="0 0 256 256"><polyline points="96 48 176 128 96 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
+<symbol id="i-caret-up" viewBox="0 0 256 256"><polyline points="48 160 128 80 208 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
+<symbol id="i-caret-down" viewBox="0 0 256 256"><polyline points="208 96 128 176 48 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
+<symbol id="i-sign-out" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><polyline points="174 86 216 128 174 170"/><line x1="104" y1="128" x2="216" y2="128"/><path d="M104,216H48a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8h56"/></g></symbol>
+<symbol id="i-folder" viewBox="0 0 256 256"><path d="M216,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34L128,80h88a8,8,0,0,1,8,8V200A8,8,0,0,1,216,208Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
+<symbol id="i-database" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><ellipse cx="128" cy="80" rx="88" ry="48"/><path d="M40,80v48c0,26.51,39.4,48,88,48s88-21.49,88-48V80"/><path d="M40,128v48c0,26.51,39.4,48,88,48s88-21.49,88-48V128"/></g></symbol>
+</defs></svg>
 
 <!-- Tela de login -->
 <section id="tela-login" class="tela-login" hidden>
-  <div class="login-cartao">
-    <img src="logo.jpg" alt="Mellpe Alimentos">
-    <h1>Painel de gestão</h1>
-    <p class="sub" id="login-sub">Entre com o seu e-mail cadastrado. Vamos enviar um código de acesso.</p>
+  <button class="theme-btn" type="button" data-tema-btn title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  <div class="login-box">
+    <div class="login-logo"><img src="logo.jpg" alt="Mellpe Alimentos"></div>
+    <h1 class="login-title">Painel de <span>Gestão</span></h1>
+    <p class="login-sub" id="login-sub">Entre com o seu e-mail cadastrado. Vamos enviar um código de acesso.</p>
     <form id="form-email" autocomplete="on">
       <label class="campo"><span>E-mail</span>
         <input id="login-email" class="entrada" type="email" inputmode="email" autocomplete="email" placeholder="voce@empresa.com.br" required>
@@ -290,7 +375,7 @@ tr.aberto .chev{transform:rotate(90deg)}
       <button class="link-btn discreto" type="button" id="btn-alternar-codigo" hidden>Entrar com código</button>
     </form>
     <form id="form-codigo" hidden>
-      <label class="campo"><span>Código de 6 dígitos enviado para <b id="login-email-mostrado"></b></span>
+      <label class="campo"><span>Código enviado para <b id="login-email-mostrado"></b></span>
         <input id="login-codigo" class="entrada entrada-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="000000" required>
       </label>
       <div id="login-msg-codigo" class="login-msg" role="status"></div>
@@ -303,34 +388,48 @@ tr.aberto .chev{transform:rotate(90deg)}
 <!-- Aplicação -->
 <div id="app" hidden>
   <header class="topo">
-    <div class="topo-linha">
-      <div class="marca"><img src="logo.jpg" alt="Mellpe Alimentos"></div>
-      <nav class="abas" role="tablist" aria-label="Painéis">
-        <button class="aba" data-aba="semana" role="tab">Semana</button>
-        <button class="aba" data-aba="produtos" role="tab">Produtos</button>
-        <button class="aba" data-aba="clientes" role="tab">Clientes</button>
-        <button class="aba" data-aba="boletos" role="tab">Boletos</button>
-        <button class="aba" data-aba="custos" role="tab">Custos</button>
-        <button class="aba" data-aba="dados" role="tab">Dados</button>
-        <button class="aba" data-aba="config" role="tab" hidden>Configurações</button>
-      </nav>
-      <div class="topo-info">
-        <span id="selo-preview" class="selo-preview" hidden>Preview — dados de exemplo</span>
-        <span><span class="dados-ate-rot">Dados até </span><b id="dados-ate">—</b></span>
-        <span id="usuario-email" class="email"></span>
-        <button id="btn-sair" class="btn-sair" type="button"><svg><use href="#i-sair"/></svg>Sair</button>
-      </div>
+    <div class="logo-bloco"><img src="logo.jpg" alt="Mellpe Alimentos"></div>
+    <div class="brand">
+      <span class="brand-name">Painel de Gestão</span>
+      <span class="brand-sub">Mellpe Alimentos</span>
+    </div>
+    <div class="topo-dir">
+      <span id="selo-preview" class="selo-preview" hidden>Preview<span class="selo-resto"> — dados de exemplo</span></span>
+      <div class="ws-bar" title="Última data com vendas na base"><span class="ws-dot"></span><span class="ws-rot">Dados até</span><b id="dados-ate">—</b></div>
+      <button class="theme-btn" type="button" id="tema-btn" data-tema-btn title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
     </div>
   </header>
-  <main class="conteudo">
-    <section id="painel-semana" class="painel" data-painel="semana"></section>
-    <section id="painel-produtos" class="painel" data-painel="produtos" hidden></section>
-    <section id="painel-clientes" class="painel" data-painel="clientes" hidden></section>
-    <section id="painel-boletos" class="painel" data-painel="boletos" hidden></section>
-    <section id="painel-custos" class="painel" data-painel="custos" hidden></section>
-    <section id="painel-dados" class="painel" data-painel="dados" hidden></section>
-    <section id="painel-config" class="painel" data-painel="config" hidden></section>
-  </main>
+  <button class="side-toggle" id="side-toggle" type="button" aria-controls="main-tabs" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Menu <span class="side-atual" id="side-atual">· Semana</span></button>
+  <div id="side-backdrop"></div>
+  <div id="shell">
+    <nav class="main-tabs" id="main-tabs" aria-label="Seções do painel">
+      <div class="side-group">Painéis</div>
+      <button class="main-tab aba" type="button" data-aba="semana"><svg class="ic" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Semana</span></button>
+      <button class="main-tab aba" type="button" data-aba="produtos"><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg><span>Produtos</span></button>
+      <button class="main-tab aba" type="button" data-aba="clientes"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Clientes</span></button>
+      <div class="side-group">Financeiro</div>
+      <button class="main-tab aba" type="button" data-aba="boletos"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>Boletos</span></button>
+      <button class="main-tab aba" type="button" data-aba="custos"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg><span>Custos</span></button>
+      <div class="side-group">Sistema</div>
+      <button class="main-tab aba" type="button" data-aba="dados"><svg class="ic" aria-hidden="true"><use href="#i-database"/></svg><span>Dados</span></button>
+      <button class="main-tab aba" type="button" data-aba="config" hidden><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span></button>
+      <div class="side-foot">
+        <div class="side-user"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="usuario-email" class="email"></span></div>
+        <button id="btn-sair" class="btn sec btn-sm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sign-out"/></svg>Sair</button>
+      </div>
+    </nav>
+    <main id="shell-main">
+      <div class="wrap conteudo">
+        <section id="painel-semana" class="painel" data-painel="semana"></section>
+        <section id="painel-produtos" class="painel" data-painel="produtos" hidden></section>
+        <section id="painel-clientes" class="painel" data-painel="clientes" hidden></section>
+        <section id="painel-boletos" class="painel" data-painel="boletos" hidden></section>
+        <section id="painel-custos" class="painel" data-painel="custos" hidden></section>
+        <section id="painel-dados" class="painel" data-painel="dados" hidden></section>
+        <section id="painel-config" class="painel" data-painel="config" hidden></section>
+      </div>
+    </main>
+  </div>
 </div>
 
 <div id="carregando" class="carregando" hidden><div class="giro"></div><div id="carregando-texto">Carregando dados…</div></div>
@@ -750,7 +849,7 @@ function contarPedidos(lista) {
    Componentes de interface
    ========================================================================= */
 function icone(id, cls) {
-  return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true"><use href="#' + id + '"/></svg>';
+  return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
 }
 function kpi(rotulo, valor, detalhe, opcoes) {
   const o = opcoes || {};
@@ -763,7 +862,7 @@ function avisoParcial(m) {
   const jan = janelaMes(m);
   if (!jan.parcial) return '';
   const n = String(jan.N).padStart(2, '0');
-  return '<div class="aviso" data-aviso="parcial">' + icone('i-relogio') + '<div><b>Mês parcial: 01 a ' + n + '.</b> As comparações com ' +
+  return '<div class="aviso" data-aviso="parcial">' + icone('i-clock') + '<div><b>Mês parcial: 01 a ' + n + '.</b> As comparações com ' +
     fmtMesLongo(mesAnterior(m)).toLowerCase() + ' usam a mesma janela (dias 01 a ' + n + ').</div></div>';
 }
 function seletorMes(id, atual) {
@@ -772,7 +871,7 @@ function seletorMes(id, atual) {
     '</select>';
 }
 function semDados() {
-  return '<div class="vazio"><div class="icone">' + icone('i-dados') + '</div><h3>Ainda não há dados</h3><p>Envie os arquivos de vendas e de compras na aba <b>Dados</b> para ver este painel.</p></div>';
+  return '<div class="vazio"><div class="icone">' + icone('i-database') + '</div><h3>Ainda não há dados</h3><p>Envie os arquivos de vendas e de compras na aba <b>Dados</b> para ver este painel.</p></div>';
 }
 function tabelaSimples(cabecalhos, linhas, opcoes) {
   const o = opcoes || {};
@@ -801,13 +900,19 @@ function grafico(id, config) {
   }
   graficos[id] = new window.Chart(cv, config);
 }
+// Cor de um token do tema atual (CSS custom property no <html>).
+function tok(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+// Gráficos seguem o tema: chamada no início e a cada troca de tema.
 function configurarGraficos() {
   if (typeof window.Chart === 'undefined') return;
   const C = window.Chart;
-  C.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  C.defaults.font.size = 12;
-  C.defaults.color = '#5F6B5C';
-  C.defaults.borderColor = '#EFEADF';
+  C.defaults.font.family = "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+  C.defaults.font.size = 11.5;
+  C.defaults.font.weight = 600;
+  C.defaults.color = tok('--muted');
+  C.defaults.borderColor = tok('--grade');
   C.defaults.maintainAspectRatio = false;
   C.defaults.animation = false;
   C.defaults.plugins.legend.position = 'bottom';
@@ -816,20 +921,21 @@ function configurarGraficos() {
   C.defaults.plugins.legend.labels.boxWidth = 10;
   C.defaults.plugins.legend.labels.boxHeight = 10;
   C.defaults.plugins.legend.labels.padding = 14;
-  C.defaults.plugins.tooltip.backgroundColor = '#1E2A1F';
+  C.defaults.plugins.tooltip.backgroundColor = temaAtual() === 'dark' ? '#0B100C' : '#1E2A1F';
+  C.defaults.plugins.tooltip.titleFont = { weight: 800 };
   C.defaults.plugins.tooltip.padding = 10;
   C.defaults.plugins.tooltip.cornerRadius = 8;
   C.defaults.plugins.tooltip.boxPadding = 4;
   C.defaults.interaction = { mode: 'index', intersect: false };
 }
 function eixoMoeda() {
-  return { beginAtZero: true, grid: { color: '#EFEADF' }, border: { display: false }, ticks: { callback: (v) => moedaCurta(v) } };
+  return { beginAtZero: true, grid: { color: tok('--grade') }, border: { display: false }, ticks: { callback: (v) => moedaCurta(v) } };
 }
 function eixoX() {
-  return { grid: { display: false }, border: { color: '#E3DDCD' } };
+  return { grid: { display: false }, border: { color: tok('--border') } };
 }
 function barra(rotulo, dados, cor, extra) {
-  return Object.assign({ label: rotulo, data: dados, backgroundColor: cor, borderColor: '#FFFFFF', borderWidth: { top: 0, left: 1, right: 1, bottom: 0 }, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 38 }, extra || {});
+  return Object.assign({ label: rotulo, data: dados, backgroundColor: cor, borderColor: tok('--surface'), borderWidth: { top: 0, left: 1, right: 1, bottom: 0 }, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 38 }, extra || {});
 }
 
 /* =========================================================================
@@ -868,9 +974,9 @@ function renderSemana() {
 
   let h = '<div class="cab-painel"><div><h2>Semana de ' + fmtData(sem) + '</h2><p>Compra × venda de ' + fmtData(somarDias(sem, -1)) + ' (domingo) a ' + fmtData(sab) + '. Domingo é somado na segunda.</p></div>' +
     '<div class="controles">' +
-    '<button class="btn-icone" id="sem-ant" title="Semana anterior" aria-label="Semana anterior"' + (i >= E.semanas.length - 1 ? ' disabled' : '') + '>' + icone('i-esq') + '</button>' +
+    '<button class="btn-icone" id="sem-ant" title="Semana anterior" aria-label="Semana anterior"' + (i >= E.semanas.length - 1 ? ' disabled' : '') + '>' + icone('i-caret-left') + '</button>' +
     '<select class="sel" id="sem-sel" aria-label="Semana">' + opcoes + '</select>' +
-    '<button class="btn-icone" id="sem-prox" title="Próxima semana" aria-label="Próxima semana"' + (i <= 0 ? ' disabled' : '') + '>' + icone('i-dir') + '</button>' +
+    '<button class="btn-icone" id="sem-prox" title="Próxima semana" aria-label="Próxima semana"' + (i <= 0 ? ' disabled' : '') + '>' + icone('i-caret-right') + '</button>' +
     '<label class="mini" title="Simulação. O valor padrão é definido em Configurações.">Custo por volume (R$)<input class="sel custo" id="sem-custo" type="number" min="0" step="0.5" inputmode="decimal" value="' + custo + '"></label>' +
     (E.custoSimulado != null ? '<button class="link-btn" id="sem-custo-padrao" type="button">Voltar ao padrão (' + moeda(custoPadrao()) + ')</button>' : '') +
     '</div></div>' +
@@ -938,7 +1044,7 @@ function renderSemana() {
   const linhasProd = [];
   for (const [g, a] of Array.from(grupos.entries()).sort((x, y) => y[1].v - x[1].v)) {
     const aberto = E.gruposAbertos.semana.has(g);
-    linhasProd.push(linhaProd(icone('i-chev', 'chev') + '<span class="ponto" style="background:' + corGrupo(g) + '"></span><b>' + esc(g) + '</b> <span class="fornecedores">(' + a.prods.size + ')</span>',
+    linhasProd.push(linhaProd(icone('i-caret-right', 'chev') + '<span class="ponto" style="background:' + corGrupo(g) + '"></span><b>' + esc(g) + '</b> <span class="fornecedores">(' + a.prods.size + ')</span>',
       a, 'clicavel' + (aberto ? ' aberto' : ''), ' data-grupo="' + esc(g) + '" data-tabela="semana"'));
     if (aberto) for (const [p, pa] of Array.from(a.prods.entries()).sort((x, y) => y[1].v - x[1].v)) linhasProd.push(linhaProd(esc(p), pa, 'sub'));
   }
@@ -955,7 +1061,7 @@ function renderSemana() {
     type: 'bar',
     data: {
       labels: NOMES_DIAS,
-      datasets: [barra('Compra', dias.map((k) => k.c), '#C98A1B'), barra('Venda', dias.map((k) => k.v), '#2F6B3A')]
+      datasets: [barra('Compra', dias.map((k) => k.c), tok('--amber')), barra('Venda', dias.map((k) => k.v), tok('--accent'))]
     },
     options: { scales: { x: eixoX(), y: eixoMoeda() }, plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + moeda(c.parsed.y) } } } }
   });
@@ -1032,7 +1138,7 @@ function renderProdutos() {
     const aberto = E.gruposAbertos.produtos.has(g);
     const vAnt = ga.has(g) ? ga.get(g).v : 0;
     linhas.push('<tr class="clicavel' + (aberto ? ' aberto' : '') + '" data-grupo="' + esc(g) + '" data-tabela="produtos">' +
-      td(icone('i-chev', 'chev') + '<span class="ponto" style="background:' + corGrupo(g) + '"></span><b>' + esc(g) + '</b>') +
+      td(icone('i-caret-right', 'chev') + '<span class="ponto" style="background:' + corGrupo(g) + '"></span><b>' + esc(g) + '</b>') +
       td(volume(a.qt), 'n') + td(pct(qtTot ? a.qt / qtTot : NaN), 'n') + td(moeda(a.v), 'n') + td(pct(fat ? a.v / fat : NaN), 'n') +
       td(inteiro(a.skus.size), 'n') + td(inteiro(a.clis.size), 'n') + td(variacao(a.v, vAnt), 'n') + '</tr>');
     if (aberto) {
@@ -1073,7 +1179,7 @@ function renderProdutos() {
     type: 'bar',
     data: { labels: mesesAsc.map(fmtMesCurto), datasets: ordem.map((g) => barra(g, mat.get(g), corGrupo(g), { borderWidth: { top: 1, bottom: 0, left: 0, right: 0 }, borderRadius: 0, maxBarThickness: 44 })) },
     options: {
-      scales: { x: Object.assign(eixoX(), { stacked: true }), y: { stacked: true, beginAtZero: true, grid: { color: '#EFEADF' }, border: { display: false }, ticks: { callback: (v) => volume(v) } } },
+      scales: { x: Object.assign(eixoX(), { stacked: true }), y: { stacked: true, beginAtZero: true, grid: { color: tok('--grade') }, border: { display: false }, ticks: { callback: (v) => volume(v) } } },
       plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + volume(c.parsed.y) } } }
     }
   });
@@ -1093,7 +1199,7 @@ function renderProdutos() {
     type: 'bar',
     data: { labels: mesesAsc.map(fmtMesCurto), datasets: seriesUsadas.map((s) => barra(s, mix.get(s).map((v, j) => (totMes[j] ? (v / totMes[j]) * 100 : 0)), corGrupo(s), { borderWidth: { top: 1, bottom: 0, left: 0, right: 0 }, borderRadius: 0, maxBarThickness: 44 })) },
     options: {
-      scales: { x: Object.assign(eixoX(), { stacked: true }), y: { stacked: true, min: 0, max: 100, grid: { color: '#EFEADF' }, border: { display: false }, ticks: { callback: (v) => v + '%' } } },
+      scales: { x: Object.assign(eixoX(), { stacked: true }), y: { stacked: true, min: 0, max: 100, grid: { color: tok('--grade') }, border: { display: false }, ticks: { callback: (v) => v + '%' } } },
       plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + NF1.format(c.parsed.y) + '%' } } }
     }
   });
@@ -1211,7 +1317,7 @@ function renderClientes() {
     '<div class="cartao"><div class="cab"><h3>Concentração da receita</h3><small>' + ano + ' até ' + fmtMes(m) + ' · ' + inteiro(recAnoCli.length) + ' clientes</small></div><div class="lista-conc">' +
     [10, 20, 50].map((n) => '<div class="conc" data-conc="' + n + '"><div class="rot">Top ' + n + ' clientes</div><div class="val num">' + pct(conc(n)) + '</div><div class="trilho"><i style="width:' + (conc(n) * 100).toFixed(1) + '%"></i></div></div>').join('') +
     '</div></div>' +
-    '<div class="cartao"><div class="cab"><h3>Buscar cliente</h3><small>Digite parte do nome</small></div><div class="busca">' + icone('i-busca') +
+    '<div class="cartao"><div class="cab"><h3>Buscar cliente</h3><small>Digite parte do nome</small></div><div class="busca">' + icone('i-magnifying-glass') +
     '<input class="sel" id="cli-busca" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" value="' + esc(E.clienteBusca) + '"></div>' +
     '<datalist id="lista-clientes">' + Array.from(E.primeiraCompra.keys()).sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => '<option value="' + esc(c) + '">').join('') + '</datalist>' +
     '<div id="cli-detalhe" style="margin-top:14px"></div></div>' +
@@ -1229,8 +1335,8 @@ function renderClientes() {
     data: {
       labels: mesesAsc.map(fmtMesCurto),
       datasets: [
-        barra('Receita', recMes, mesesAsc.map((mm) => (janelaMes(mm).parcial ? '#A9C79F' : '#2F6B3A')), { order: 2 }),
-        { type: 'line', label: 'Média dos meses fechados', data: mesesAsc.map(() => mediaFechados), borderColor: '#C98A1B', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, order: 1 }
+        barra('Receita', recMes, mesesAsc.map((mm) => (janelaMes(mm).parcial ? tok('--accent-borda') : tok('--accent'))), { order: 2 }),
+        { type: 'line', label: 'Média dos meses fechados', data: mesesAsc.map(() => mediaFechados), borderColor: tok('--amber'), borderWidth: 2, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, order: 1 }
       ]
     },
     options: {
@@ -1279,7 +1385,7 @@ function renderDetalheCliente() {
    Abas Boletos e Custos
    ========================================================================= */
 function renderAguardando(id, titulo) {
-  document.getElementById(id).innerHTML = '<div class="vazio"><div class="icone">' + icone('i-relogio') + '</div><h3>' + titulo + '</h3><p>Aguardando a definição de como esses dados saem do sistema.</p></div>';
+  document.getElementById(id).innerHTML = '<div class="vazio"><div class="icone">' + icone('i-clock') + '</div><h3>' + titulo + '</h3><p>Aguardando a definição de como esses dados saem do sistema.</p></div>';
 }
 
 /* =========================================================================
@@ -1520,19 +1626,19 @@ function cartaoEnvio(tipo) {
     '<dt>Linhas</dt><dd>' + (meta.linhas != null ? inteiro(meta.linhas) : '—') + '</dd>' +
     '<dt>Atualizado em</dt><dd>' + fmtDataHora(meta.atualizadoEm) + '</dd>' +
     '<dt>Por</dt><dd>' + esc(meta.por || '—') + '</dd></dl>' +
-    '<label class="soltar" data-soltar="' + tipo + '">' + icone('i-envio') + '<b>Enviar arquivo de ' + TITULOS[tipo].toLowerCase() + '</b><small>Clique para escolher ou arraste aqui (.xlsx, .xls, .csv)</small>' +
+    '<label class="soltar" data-soltar="' + tipo + '">' + icone('i-upload-simple') + '<b>Enviar arquivo de ' + TITULOS[tipo].toLowerCase() + '</b><small>Clique para escolher ou arraste aqui (.xlsx, .xls, .csv)</small>' +
     '<input type="file" accept=".xlsx,.xls,.csv" data-arquivo="' + tipo + '"></label>';
   if (temPasta()) {
     const p = E.pastas[tipo];
-    h += '<div class="acoes-pasta"><button class="btn sec" type="button" data-escolher-pasta="' + tipo + '">' + icone('i-pasta') + 'Escolher pasta</button>' +
-      '<button class="btn sec" type="button" data-atualizar-pasta="' + tipo + '"' + (p ? '' : ' disabled') + '>' + icone('i-atualizar') + 'Atualizar da pasta</button>' +
+    h += '<div class="acoes-pasta"><button class="btn sec" type="button" data-escolher-pasta="' + tipo + '">' + icone('i-folder') + 'Escolher pasta</button>' +
+      '<button class="btn sec" type="button" data-atualizar-pasta="' + tipo + '"' + (p ? '' : ' disabled') + '>' + icone('i-arrows-clockwise') + 'Atualizar da pasta</button>' +
       '<small>' + (p ? 'Pasta: <b>' + esc(p.name) + '</b> (usa o arquivo mais recente)' : 'Nenhuma pasta escolhida') + '</small></div>';
   }
   h += '<p class="colunas-esperadas">Colunas esperadas: ' + esc(cols) + '</p>';
 
-  if (u && u.lendo) h += '<div class="aviso ok">' + icone('i-relogio') + '<div>Lendo <b>' + esc(u.arquivo) + '</b>…</div></div>';
-  else if (u && u.erro) h += '<div class="aviso erro" data-erro="' + tipo + '">' + icone('i-aviso') + '<div><b>Não foi possível ler ' + esc(u.arquivo || 'o arquivo') + '.</b><br>' + esc(u.erro) + '</div></div>';
-  else if (u && u.sucesso) h += '<div class="aviso ok" data-sucesso="' + tipo + '">' + icone('i-ok') + '<div>' + esc(u.sucesso) + '</div></div>';
+  if (u && u.lendo) h += '<div class="aviso ok">' + icone('i-clock') + '<div>Lendo <b>' + esc(u.arquivo) + '</b>…</div></div>';
+  else if (u && u.erro) h += '<div class="aviso erro" data-erro="' + tipo + '">' + icone('i-warning') + '<div><b>Não foi possível ler ' + esc(u.arquivo || 'o arquivo') + '.</b><br>' + esc(u.erro) + '</div></div>';
+  else if (u && u.sucesso) h += '<div class="aviso ok" data-sucesso="' + tipo + '">' + icone('i-check-circle') + '<div>' + esc(u.sucesso) + '</div></div>';
   else if (u && u.rows) {
     h += '<div class="resumo" data-resumo="' + tipo + '"><h4>Conferir antes de gravar</h4><dl>' +
       '<dt>Arquivo</dt><dd>' + esc(u.arquivo) + (u.aba ? ' <span class="fornecedores">(aba ' + esc(u.aba) + ')</span>' : '') + '</dd>' +
@@ -1541,8 +1647,8 @@ function cartaoEnvio(tipo) {
       '<dt>Período</dt><dd data-resumo-periodo>' + fmtData(u.de) + ' a ' + fmtData(u.ate) + '</dd>' +
       '<dt>Total</dt><dd data-resumo-total>' + moeda(u.total) + '</dd>' +
       '<dt>' + (tipo === 'vendas' ? 'Quantidade' : 'Volumes') + '</dt><dd data-resumo-qtde>' + volume(u.qtde) + '</dd></dl>' +
-      '<div class="aviso" style="margin:0">' + icone('i-aviso') + '<div>Isso <b>substitui os dados desse período</b> (' + fmtData(u.de) + ' a ' + fmtData(u.ate) + '). O que estiver fora dele não muda.</div></div>' +
-      (u.erroEnvio ? '<div class="aviso erro" style="margin:10px 0 0">' + icone('i-aviso') + '<div>' + esc(u.erroEnvio) + '</div></div>' : '') +
+      '<div class="aviso" style="margin:0">' + icone('i-warning') + '<div>Isso <b>substitui os dados desse período</b> (' + fmtData(u.de) + ' a ' + fmtData(u.ate) + '). O que estiver fora dele não muda.</div></div>' +
+      (u.erroEnvio ? '<div class="aviso erro" style="margin:10px 0 0">' + icone('i-warning') + '<div>' + esc(u.erroEnvio) + '</div></div>' : '') +
       '<div class="botoes"><button class="btn" type="button" data-confirmar="' + tipo + '"' + (u.enviando ? ' disabled' : '') + '>' + (u.enviando ? 'Gravando…' : 'Confirmar e gravar') + '</button>' +
       '<button class="btn sec" type="button" data-cancelar="' + tipo + '"' + (u.enviando ? ' disabled' : '') + '>Cancelar</button></div></div>';
   }
@@ -1552,7 +1658,7 @@ function cartaoEnvio(tipo) {
 function renderDados() {
   const box = document.getElementById('painel-dados');
   let h = '<div class="cab-painel"><div><h2>Dados</h2><p>Situação da base e envio dos arquivos exportados do sistema.</p></div></div>';
-  if (E.preview) h += '<div class="aviso">' + icone('i-aviso') + '<div><b>Preview com dados de exemplo.</b> Os envios aqui só atualizam a memória desta página; nada é gravado.</div></div>';
+  if (E.preview) h += '<div class="aviso">' + icone('i-warning') + '<div><b>Preview com dados de exemplo.</b> Os envios aqui só atualizam a memória desta página; nada é gravado.</div></div>';
   if (!temPasta()) h += '<p class="fornecedores" style="margin:-6px 0 14px">Para ler direto de uma pasta do computador, use o Chrome ou o Edge no computador. Neste navegador, use o envio de arquivo.</p>';
   h += '<div class="grade g2">' + cartaoEnvio('vendas') + cartaoEnvio('compras') + '</div>';
   box.innerHTML = h;
@@ -1634,7 +1740,7 @@ function rodapeCfg(secao, extra) {
   const leitura = !podeEditarConfig();
   return '<div class="cfg-msg" data-msg="' + secao + '">' + (m ? '<div class="aviso ' + (m.tipo === 'ok' ? 'ok' : 'erro') + '" style="margin:12px 0 0">' + icone(m.tipo === 'ok' ? 'i-ok' : 'i-aviso') + '<div>' + esc(m.texto) + '</div></div>' : '') + '</div>' +
     '<div class="cfg-rodape">' + (extra || '<span></span>') +
-    (leitura ? '' : '<button class="btn" type="button" data-salvar="' + secao + '"' + (E.cfg.sujo[secao] && !E.cfg.salvando[secao] ? '' : ' disabled') + '>' + (E.cfg.salvando[secao] ? 'Salvando…' : 'Salvar') + '</button>') + '</div>';
+    (leitura ? '' : '<button class="btn" type="button" data-salvar="' + secao + '"' + (E.cfg.sujo[secao] && !E.cfg.salvando[secao] ? '' : ' disabled') + '>' + icone('i-floppy-disk') + (E.cfg.salvando[secao] ? 'Salvando…' : 'Salvar') + '</button>') + '</div>';
 }
 function marcarSujo(secao) {
   E.cfg.sujo[secao] = true;
@@ -1668,7 +1774,7 @@ function cartaoAcesso() {
     '<label class="interruptor"><input type="checkbox" id="cfg-validacao"' + (a.validacaoEmail ? ' checked' : '') + dis + '><span class="trilha"></span><span class="rot-int">Exigir código por e-mail para entrar</span></label>' +
     '<p class="ajuda">' + (a.validacaoEmail ? 'Ligado: para entrar, a pessoa digita o e-mail e o código que chega na caixa de entrada.' : '<b class="aten">Desligado:</b> basta digitar um e-mail autorizado para entrar. Quem for alterar as configurações ainda precisa confirmar por código.') + '</p>';
   if (E.cfg.confirmarDesligar) {
-    h += '<div class="aviso confirmar" data-confirmar-desligar>' + icone('i-aviso') + '<div><b>Desligar o código?</b> Sem o código, qualquer pessoa que digitar um e-mail autorizado entra e vê os dados da empresa. Use só enquanto fizer sentido.' +
+    h += '<div class="aviso confirmar" data-confirmar-desligar>' + icone('i-warning') + '<div><b>Desligar o código?</b> Sem o código, qualquer pessoa que digitar um e-mail autorizado entra e vê os dados da empresa. Use só enquanto fizer sentido.' +
       '<div class="botoes-inline"><button class="btn sec" type="button" data-manter-ligado>Manter ligado</button><button class="btn perigo" type="button" data-desligar>Desligar mesmo assim</button></div></div></div>';
   }
   h += '<h4 class="sub-cfg">Usuários autorizados</h4><div class="tabela-wrap"><table class="tabela" id="cfg-usuarios"><thead><tr><th>E-mail</th><th>Papel</th><th></th></tr></thead><tbody>';
@@ -1685,7 +1791,7 @@ function cartaoAcesso() {
   if (podeEditarConfig()) {
     h += '<div class="add-usuario"><input class="sel" id="cfg-novo-email" type="email" placeholder="novo@empresa.com.br" autocomplete="off">' +
       '<select class="sel" id="cfg-novo-papel"><option value="admin">Administrador</option><option value="usuario" selected>Usuário</option></select>' +
-      '<button class="btn sec" type="button" data-add-usuario>Adicionar</button></div>' +
+      '<button class="btn sec" type="button" data-add-usuario>' + icone('i-plus') + 'Adicionar</button></div>' +
       '<p class="ajuda">Administrador vê tudo, envia dados e altera Configurações. Usuário vê os painéis e envia dados.</p>';
   }
   return h + rodapeCfg('acesso') + '</div>';
@@ -1708,8 +1814,8 @@ function cartaoGrupos() {
     '<div class="tabela-wrap"><table class="tabela tabela-grupos" id="cfg-grupos"><thead><tr><th>Ordem</th><th>Nome</th><th>Macrogrupo</th><th>Cor</th><th>Regras</th><th></th></tr></thead><tbody>';
   gs.forEach((g, i) => {
     h += '<tr data-gi="' + i + '"><td class="ordem">' +
-      (ed ? '<button class="btn-icone mini" type="button" data-mover="' + i + '" data-dir="-1" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + icone('i-cima') + '</button>' +
-        '<button class="btn-icone mini" type="button" data-mover="' + i + '" data-dir="1" aria-label="Descer"' + (i === gs.length - 1 ? ' disabled' : '') + '>' + icone('i-baixo') + '</button>' : (i + 1)) + '</td>' +
+      (ed ? '<button class="btn-icone mini" type="button" data-mover="' + i + '" data-dir="-1" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + icone('i-caret-up') + '</button>' +
+        '<button class="btn-icone mini" type="button" data-mover="' + i + '" data-dir="1" aria-label="Descer"' + (i === gs.length - 1 ? ' disabled' : '') + '>' + icone('i-caret-down') + '</button>' : (i + 1)) + '</td>' +
       '<td data-rot="Nome"><input class="sel mini-sel" data-g="' + i + '" data-campo="nome" value="' + esc(g.nome) + '" maxlength="40"' + dis + '></td>' +
       '<td data-rot="Macrogrupo"><select class="sel mini-sel" data-g="' + i + '" data-campo="macro"' + dis + '>' + MACROS.map((m) => '<option' + (g.macro === m ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></td>' +
       '<td data-rot="Cor"><input type="color" class="cor" data-g="' + i + '" data-campo="cor" value="' + esc(/^#[0-9A-Fa-f]{6}$/.test(g.cor || '') ? g.cor : '#9AA39A') + '"' + dis + '></td><td class="regras" data-rot="Regras">';
@@ -1723,7 +1829,7 @@ function cartaoGrupos() {
     h += '</td><td>' + (ed ? '<button class="link-btn" type="button" data-remover-grupo="' + i + '">Remover</button>' : '') + '</td></tr>';
   });
   h += '</tbody></table></div>';
-  const extra = ed ? '<div class="botoes-inline" style="margin:0"><button class="btn sec" type="button" data-add-grupo>Adicionar grupo</button><button class="btn sec" type="button" data-restaurar-grupos>Restaurar padrão</button></div>' : '<span></span>';
+  const extra = ed ? '<div class="botoes-inline" style="margin:0"><button class="btn sec" type="button" data-add-grupo>' + icone('i-plus') + 'Adicionar grupo</button><button class="btn sec" type="button" data-restaurar-grupos>' + icone('i-arrows-clockwise') + 'Restaurar padrão</button></div>' : '<span></span>';
   h += rodapeCfg('grupos', extra);
   h += '<div class="grade g2" style="margin:18px 0 0"><div class="teste-grupo"><h4 class="sub-cfg" style="margin-top:0">Testar um produto</h4>' +
     '<input class="sel" id="cfg-teste" placeholder="Ex.: ROXA PAPELAO" value="' + esc(E.cfg.teste) + '" style="width:100%"><div id="cfg-teste-res" class="teste-res"></div></div>' +
@@ -1767,7 +1873,7 @@ function renderConfig() {
   if (!E.cfg) iniciarCfg();
   const c = E.config;
   let h = '<div class="cab-painel"><div><h2>Configurações</h2><p>' + (c.atualizadoEm ? 'Última alteração em ' + fmtDataHora(c.atualizadoEm) + (c.por ? ' por ' + esc(c.por) : '') + '.' : 'Usando a configuração padrão (ainda não salva).') + '</p></div></div>';
-  if (E.preview) h += '<div class="aviso">' + icone('i-aviso') + '<div><b>Preview.</b> Salvar aqui altera só a memória desta página.</div></div>';
+  if (E.preview) h += '<div class="aviso">' + icone('i-warning') + '<div><b>Preview.</b> Salvar aqui altera só a memória desta página.</div></div>';
   if (!podeEditarConfig()) h += cartaoCodigoConfig();
   h += '<div class="grade g2">' + cartaoAcesso() + cartaoParametros() + '</div>' + cartaoGrupos();
   box.innerHTML = h;
@@ -1962,9 +2068,13 @@ function irPara(aba) {
   E.aba = aba;
   for (const b of document.querySelectorAll('.aba')) {
     const ativa = b.dataset.aba === aba;
-    b.classList.toggle('ativa', ativa);
-    b.setAttribute('aria-selected', ativa ? 'true' : 'false');
+    b.classList.toggle('active', ativa);
+    if (ativa) {
+      b.setAttribute('aria-current', 'page');
+      document.getElementById('side-atual').textContent = '· ' + b.textContent.trim();
+    } else b.removeAttribute('aria-current');
   }
+  alternarGaveta(false);
   for (const p of document.querySelectorAll('.painel')) p.hidden = p.dataset.painel !== aba;
   if (location.hash !== '#' + aba) history.replaceState(null, '', '#' + aba);
   renderAbaAtiva();
@@ -1983,8 +2093,49 @@ function renderAbaAtiva() {
   E.sujo[a] = false;
 }
 
+// Gaveta do menu no celular (mesmo comportamento do Gestão CDV): botão, Esc e clique fora fecham.
+function alternarGaveta(forcar) {
+  const nav = document.getElementById('main-tabs');
+  const bd = document.getElementById('side-backdrop');
+  const bt = document.getElementById('side-toggle');
+  const abrir = forcar === undefined ? !nav.classList.contains('open') : !!forcar;
+  const mudou = nav.classList.contains('open') !== abrir;
+  nav.classList.toggle('open', abrir);
+  bd.classList.toggle('open', abrir);
+  bt.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  document.body.style.overflow = abrir ? 'hidden' : '';
+  if (mudou && abrir) { const at = nav.querySelector('.main-tab.active') || nav.querySelector('.main-tab'); if (at) setTimeout(() => at.focus(), 50); }
+  if (mudou && !abrir && nav.contains(document.activeElement) && getComputedStyle(bt).display !== 'none') bt.focus();
+}
+
+/* Tema claro/escuro (padrão: claro). Guarda em localStorage 'mellpe.tema' e redesenha os gráficos. */
+function temaAtual() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+function desenharBotoesTema() {
+  const escuro = temaAtual() === 'dark';
+  for (const b of document.querySelectorAll('[data-tema-btn]')) {
+    b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#' + (escuro ? 'i-sun' : 'i-moon') + '"/></svg>';
+    b.title = escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro';
+    b.setAttribute('aria-label', b.title);
+  }
+}
+function alternarTema() {
+  const novo = temaAtual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', novo);
+  try { localStorage.setItem('mellpe.tema', novo); } catch (_) {}
+  desenharBotoesTema();
+  configurarGraficos();
+  if (!document.getElementById('app').hidden) renderAbaAtiva();
+}
+
 function ligarEventosGerais() {
   for (const b of document.querySelectorAll('.aba')) b.addEventListener('click', () => irPara(b.dataset.aba));
+  for (const b of document.querySelectorAll('[data-tema-btn]')) b.addEventListener('click', alternarTema);
+  desenharBotoesTema();
+  document.getElementById('side-toggle').addEventListener('click', () => alternarGaveta());
+  document.getElementById('side-backdrop').addEventListener('click', () => alternarGaveta(false));
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') alternarGaveta(false); });
   // Expandir/recolher grupos (Semana e Produtos)
   document.querySelector('.conteudo').addEventListener('click', (ev) => {
     const tr = ev.target.closest('tr[data-grupo]');
@@ -2085,7 +2236,7 @@ function mostrarApp() {
   document.getElementById('app').hidden = false;
   document.getElementById('selo-preview').hidden = !E.preview;
   document.getElementById('btn-sair').hidden = E.preview;
-  document.getElementById('usuario-email').textContent = E.preview ? '' : (E.sessao.email || localStorage.getItem(CHAVE_EMAIL) || '');
+  document.getElementById('usuario-email').textContent = E.preview ? 'Modo preview (administrador)' : (E.sessao.email || localStorage.getItem(CHAVE_EMAIL) || '');
   atualizarAbaConfig();
   irPara(location.hash.slice(1) || 'semana');
 }

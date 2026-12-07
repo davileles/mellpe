@@ -11,7 +11,7 @@ O `.gitignore` bloqueia `preview*.html`, `amostra/`, `*.xlsx`, `*.xlsm`, `node_m
 ## Arquivos
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Página única (HTML+CSS+JS): login (com ou sem código), abas Semana · Produtos · Clientes · Boletos · Custos · Dados · Configurações (só admin). Sem framework, sem build. Chart.js 4.4.1 (cdnjs) e SheetJS 0.18.5 (jsdelivr) por CDN. |
+| `index.html` | Página única (HTML+CSS+JS): login (com ou sem código), menu lateral com as seções Semana · Produtos · Clientes (Painéis), Boletos · Custos (Financeiro), Dados · Configurações (Sistema; Configurações só admin). Sem framework, sem build. Chart.js 4.4.1 (cdnjs), SheetJS 0.18.5 (jsdelivr) e Montserrat (Google Fonts) por CDN. |
 | `logo.jpg` | Logo (preta, fundo branco). Sempre sobre bloco branco, sem recolorir. |
 | `proxy/server.js` | Proxy Node 20 **sem dependências** (http, crypto, zlib, fetch nativos) → Railway. |
 | `proxy/package.json` | `npm start` = `node server.js`. |
@@ -68,10 +68,10 @@ Repo de dados: `vendas/AAAA-MM.json`, `compras/AAAA-MM.json` (cada um `{cols,row
 - Semana = segunda a sábado; domingo soma na segunda ("Dom/Seg"). Pedido = `ped` distinto; ticket = receita ÷ pedidos.
 - Mês parcial: se o mês é o último com dados e não acabou, compara com o anterior na mesma janela (dia 1 a N) e mostra "Mês parcial: 01 a N".
 - `grupoDoProduto(prod)` é a única fonte de grupo e lê `config.grupos` (regras, macrogrupo e cor). Macrogrupo Batata-doce × Outros produtos. Em gráficos, grupos < 2% do período → "Demais". O gráfico de mix mostra os grupos do macro Batata-doce (na ordem da config) + "Outros produtos".
-- Semana: Resultado = (Venda − Compra) − custo por volume × volumes comprados. O custo padrão vem de `config.parametros.custoPorVolume`; o campo da aba Semana é só simulação (não grava).
+- Semana: Resultado = (Venda − Compra) − custo por volume × volumes comprados. O custo padrão vem de `config.parametros.custoPorVolume`; o campo da seção Semana é só simulação (não grava).
 - Clientes: novos = primeira compra do histórico no mês; pararam = compraram no mês anterior (inteiro) e não no mês; queda decomposta em efeito frequência `(pN−pA)×tA` e efeito ticket `(tN−tA)×pN`.
 
-## Upload (aba Dados)
+## Upload (seção Dados)
 - SheetJS lê `.xlsx/.xls/.csv` no navegador. Cabeçalho achado por nome (tolerante a maiúsculas, acentos, pontos, espaços, `º`), na primeira aba que o tiver.
   Vendas: ENT. OK, DATA, PEDIDO, PRODUTO, UN, QTDE, P.UNIT, SUBTOTAL, DESCONTO, (P. UNIT DESC ignorada), TOTAL, CLIENTE, FORNECEDOR, CIDADE.
   Compras: EMISSÃO, Nº ORÇAMENTO, Nº NF-e, NOME, origem, TOTAL, REPROCESSADO (= volumes).
@@ -84,8 +84,20 @@ Repo de dados: `vendas/AAAA-MM.json`, `compras/AAAA-MM.json` (cada um `{cols,row
 ## Front — login e Configurações
 - Ao abrir, consulta `/auth/modo`. Ligada → e-mail e código. Desligada → só o e-mail e "Entrar" (`/auth/entrar`), com o link "Entrar com código".
 - localStorage: `mellpe.token`, `mellpe.email`, `mellpe.papel`, `mellpe.validado`.
-- Aba **Configurações** (só admin, última aba): cartões Acesso (interruptor com aviso inline ao desligar, lista de usuários), Parâmetros (custo por volume) e Grupos de produtos (editar, reordenar, regras, restaurar padrão, testar produto, lista "sem grupo definido"). Cada cartão tem seu Salvar, mas o PUT envia a config inteira (as outras seções vão como estão salvas).
+- Seção **Configurações** (só admin, último item do menu): cartões Acesso (interruptor com aviso inline ao desligar, lista de usuários), Parâmetros (custo por volume) e Grupos de produtos (editar, reordenar, regras, restaurar padrão, testar produto, lista "sem grupo definido"). Cada cartão tem seu Salvar, mas o PUT envia a config inteira (as outras seções vão como estão salvas).
 - Sessão `validado:false` → Configurações em modo leitura, com cartão para confirmar o e-mail por código ali mesmo (troca o token).
+
+## Design system
+Mesma linguagem visual do Tica Promos (`tudo-sobre-promos`, referência principal) e do Gestão CDV (`gestor-cdv`); só as cores são da Mellpe.
+- **Fonte** Montserrat (400–900), base 14px. Rótulos pequenos em maiúsculas (10–11px, peso 700–800, letter-spacing .5–1.2px); valores grandes com peso 800.
+- **Tokens** (CSS custom properties no `<html>`): `--bg, --surface, --card, --card-deep, --border, --border-ctrl, --text, --muted, --muted2, --accent, --accent2, --on-accent, --accent-dim, --accent-borda, --green, --red, --amber, --amber-txt, --blue, --*-dim, --grade, --hover`. Nunca usar cor fixa em componente: sempre token.
+- **Temas** por `data-theme` no `<html>`: `light` (padrão; creme/verde-folha da Mellpe) e `dark` (verdes escuros, acento `#6FBF73`). Botão de tema (`[data-tema-btn]`, ícone sol/lua) no topo e no login; a escolha fica em `localStorage` `mellpe.tema` e é aplicada por script no `<head>` antes do primeiro paint. Contraste de texto AA nos dois temas (`--muted2` só para placeholder/decorativo; texto em atenção usa `--amber-txt`).
+- **Topo fixo** (66px, borda inferior de 2px no acento): logo SEMPRE em bloco branco de cantos arredondados (nos dois temas), "Painel de Gestão / Mellpe Alimentos", selo de preview, pílula "Dados até", botão de tema.
+- **Menu lateral** (226px, sticky, rolagem própria) com grupos `.side-group` (Painéis, Financeiro, Sistema) e itens `.main-tab` (ícone + nome). Ativo: fundo do acento ~12%, texto no acento, borda esquerda de 3px, `aria-current="page"`. Pé do menu: usuário e Sair. Os itens também têm a classe `.aba` e `data-aba` (usados por `irPara` e pelos testes); o hash da URL (`#semana`…) continua.
+- **Celular (≤900px)**: o menu vira gaveta (264px, `translateX(-100%)`), aberta pelo botão `.side-toggle` abaixo do topo ("Menu · seção atual"); fecha com Esc, clique no fundo escurecido ou ao escolher um item.
+- **Componentes**: cartões `.cartao` (surface, borda 1px, raio 14px, título 13px/700), KPIs `.kpi` (raio 12px, rótulo 10px/800, valor 24px/800; destaque com borda esquerda de 4px), campos (raio 10px, fundo `--card`, borda `--border-ctrl`, foco no acento), botões `.btn` (peso 800, raio 10px; `.sec`, `.perigo`, `.btn-sm` em pílula), tabelas (cabeçalho 10px maiúsculas em `--card-deep`), tags/etiquetas, avisos `.aviso` (atenção/erro/ok), estados vazios `.vazio`.
+- **Ícones Phosphor** em sprite SVG no topo do `<body>` (`<symbol id="i-…">`, uso `<svg class="ic"><use href="#i-…"/></svg>`), a maior parte copiada do sprite do `gestor-cdv`; nada de emoji na interface.
+- **Gráficos** (Chart.js): fonte Montserrat; cores de texto, grade, bordas e séries fixas (compra/venda, receita, média) lidas dos tokens por `tok()`; trocar o tema chama `configurarGraficos()` e redesenha a seção. Cores dos grupos de produto continuam vindo da config.
 
 ## Preview
 `python3 tools/gerar-preview.py <dados.json> <saida.html>` injeta `window.__MELLPE_PREVIEW__` (JSON gzip em base64) antes de `<script id="app-main">` e embute a logo.
@@ -108,4 +120,4 @@ No preview não há login; o usuário é tratado como admin validado (e-mail de 
 - `config.json` ainda não existe no repo de dados: até o 1º "Salvar" em Configurações vale o padrão (validação ligada, só os e-mails de `ALLOWED_EMAILS`).
 - Abas Boletos e Custos aguardam definição de como os dados saem do sistema.
 - Compras: definir de onde sai o relatório (o robô só exporta vendas por item).
-- ~50 produtos da base de amostra caem em "sem grupo definido" (lista na aba Configurações): o gerente decide se cria grupos para eles.
+- ~50 produtos da base de amostra caem em "sem grupo definido" (lista na seção Configurações): o gerente decide se cria grupos para eles.
