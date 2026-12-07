@@ -221,6 +221,13 @@ tr.aberto .chev{transform:rotate(90deg)}
 .soltar b{font-size:13px;font-weight:800}
 .soltar small{color:var(--muted);font-size:11.5px}
 .soltar input{display:none}
+.soltar.bloqueado{opacity:.5;pointer-events:none;cursor:not-allowed}
+.giro.mini{width:16px;height:16px;border-width:2px;flex:none;display:inline-block}
+.btn .giro.mini{border-color:rgba(255,255,255,.35);border-top-color:currentColor}
+.faixa-envio{position:relative;overflow:hidden;align-items:center}
+.barra-envio{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent-dim);overflow:hidden}
+.barra-envio i{position:absolute;top:0;bottom:0;width:35%;background:var(--accent);animation:barraEnvio 1.2s ease-in-out infinite}
+@keyframes barraEnvio{0%{left:-35%}100%{left:100%}}
 .acoes-pasta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .acoes-pasta small{color:var(--muted);font-size:11.5px}
 .resumo{margin-top:14px;border:1px solid var(--accent-borda);background:var(--accent-dim);border-radius:12px;padding:14px 16px}
@@ -522,6 +529,7 @@ const E = {
   clienteBusca: '',
   gruposAbertos: { semana: new Set(), produtos: new Set() },
   upload: { vendas: null, compras: null },
+  enviando: null,                  // tipo com envio em andamento (bloqueia os outros envios)
   pastas: { vendas: null, compras: null },
   config: configPadrao(),          // config em uso (admin: completa; usuário: só parametros e grupos)
   emailsServidor: [],              // e-mails de ALLOWED_EMAILS (admins definidos no servidor)
@@ -819,7 +827,8 @@ function prepararDados() {
   if (!E.mesProdutos || !E.meses.includes(E.mesProdutos)) E.mesProdutos = E.meses[0] || null;
   if (!E.mesClientes || !E.meses.includes(E.mesClientes)) E.mesClientes = E.meses[0] || null;
 
-  document.getElementById('dados-ate').textContent = fmtData(E.ultimaVenda);
+  // "Dados até" e os cartões de situação da seção Dados vêm da mesma fonte (situacaoDe).
+  document.getElementById('dados-ate').textContent = fmtData(situacaoDe('vendas').ate);
   for (const k of ['semana', 'produtos', 'clientes', 'dados']) E.sujo[k] = true;
 }
 
@@ -1505,7 +1514,28 @@ function lerPlanilha(tipo, buffer, nomeArquivo) {
   return { tipo, rows, ignoradas, de: rows[0][0], ate: rows[rows.length - 1][0], total: rows.reduce((a, r) => a + r[iTot], 0), qtde: rows.reduce((a, r) => a + r[iQt], 0), arquivo: nomeArquivo || 'arquivo', aba: cab.aba };
 }
 
+// Situação de um tipo: período e linhas calculados dos dados carregados; quando/quem do meta.
+// É a única fonte do "Dados até" do topo e dos cartões da seção Dados (nunca se contradizem).
+function situacaoDe(tipo) {
+  let de = null, ate = null, linhas = 0;
+  for (const l of E.bruto[tipo].rows) {
+    const d = l[0];
+    if (typeof d !== 'string' || !RE_DATA.test(d)) continue;
+    linhas++;
+    if (!de || d < de) de = d;
+    if (!ate || d > ate) ate = d;
+  }
+  const m = E.meta[tipo] || {};
+  return { de, ate, linhas, atualizadoEm: m.atualizadoEm || null, por: m.por || null, recalculado: !!m.recalculado };
+}
+
+function avisarSaida(ev) {
+  ev.preventDefault();
+  ev.returnValue = '';
+}
+
 async function processarArquivo(tipo, arquivo) {
+  if (E.enviando) return; // envio em andamento: bloqueado
   E.upload[tipo] = { lendo: true, arquivo: arquivo.name };
   renderDados();
   try {
@@ -1519,8 +1549,11 @@ async function processarArquivo(tipo, arquivo) {
 
 async function confirmarEnvio(tipo) {
   const u = E.upload[tipo];
-  if (!u || !u.rows) return;
+  if (!u || !u.rows || E.enviando) return;
   u.enviando = true;
+  u.erroEnvio = null;
+  E.enviando = tipo;
+  window.addEventListener('beforeunload', avisarSaida);
   renderDados();
   try {
     if (E.preview) {
@@ -1533,6 +1566,9 @@ async function confirmarEnvio(tipo) {
   } catch (e) {
     u.enviando = false;
     u.erroEnvio = e.message || String(e);
+  } finally {
+    E.enviando = null;
+    window.removeEventListener('beforeunload', avisarSaida);
   }
   renderDados();
   renderAbaAtiva();
@@ -1617,21 +1653,23 @@ async function atualizarDaPasta(tipo) {
 }
 
 function cartaoEnvio(tipo) {
-  const meta = E.meta[tipo] || {};
+  const meta = situacaoDe(tipo);
   const u = E.upload[tipo];
+  const bloq = !!E.enviando;
+  const dis = bloq ? ' disabled' : '';
   const cols = Object.values(CABECALHOS[tipo]).join(' · ');
   let h = '<div class="cartao" data-envio="' + tipo + '"><div class="cab"><h3>' + TITULOS[tipo] + '</h3><small>' + (tipo === 'vendas' ? 'Arquivo do RoboEXCEL (vendas por item)' : 'Relatório de compras') + '</small></div>' +
     '<dl class="situacao">' +
-    '<dt>Período coberto</dt><dd>' + (meta.de ? fmtData(meta.de) + ' a ' + fmtData(meta.ate) : 'sem dados') + '</dd>' +
-    '<dt>Linhas</dt><dd>' + (meta.linhas != null ? inteiro(meta.linhas) : '—') + '</dd>' +
-    '<dt>Atualizado em</dt><dd>' + fmtDataHora(meta.atualizadoEm) + '</dd>' +
+    '<dt>Período coberto</dt><dd data-situacao-periodo>' + (meta.de ? fmtData(meta.de) + ' a ' + fmtData(meta.ate) : 'sem dados') + '</dd>' +
+    '<dt>Linhas</dt><dd data-situacao-linhas>' + (meta.linhas ? inteiro(meta.linhas) : '—') + '</dd>' +
+    '<dt>Atualizado em</dt><dd>' + (meta.recalculado ? '<span class="fornecedores">sem registro (recalculado dos dados)</span>' : fmtDataHora(meta.atualizadoEm)) + '</dd>' +
     '<dt>Por</dt><dd>' + esc(meta.por || '—') + '</dd></dl>' +
-    '<label class="soltar" data-soltar="' + tipo + '">' + icone('i-upload-simple') + '<b>Enviar arquivo de ' + TITULOS[tipo].toLowerCase() + '</b><small>Clique para escolher ou arraste aqui (.xlsx, .xls, .csv)</small>' +
-    '<input type="file" accept=".xlsx,.xls,.csv" data-arquivo="' + tipo + '"></label>';
+    '<label class="soltar' + (bloq ? ' bloqueado' : '') + '" data-soltar="' + tipo + '"' + (bloq ? ' aria-disabled="true"' : '') + '>' + icone('i-upload-simple') + '<b>Enviar arquivo de ' + TITULOS[tipo].toLowerCase() + '</b><small>Clique para escolher ou arraste aqui (.xlsx, .xls, .csv)</small>' +
+    '<input type="file" accept=".xlsx,.xls,.csv" data-arquivo="' + tipo + '"' + dis + '></label>';
   if (temPasta()) {
     const p = E.pastas[tipo];
-    h += '<div class="acoes-pasta"><button class="btn sec" type="button" data-escolher-pasta="' + tipo + '">' + icone('i-folder') + 'Escolher pasta</button>' +
-      '<button class="btn sec" type="button" data-atualizar-pasta="' + tipo + '"' + (p ? '' : ' disabled') + '>' + icone('i-arrows-clockwise') + 'Atualizar da pasta</button>' +
+    h += '<div class="acoes-pasta"><button class="btn sec" type="button" data-escolher-pasta="' + tipo + '"' + dis + '>' + icone('i-folder') + 'Escolher pasta</button>' +
+      '<button class="btn sec" type="button" data-atualizar-pasta="' + tipo + '"' + (p && !bloq ? '' : ' disabled') + '>' + icone('i-arrows-clockwise') + 'Atualizar da pasta</button>' +
       '<small>' + (p ? 'Pasta: <b>' + esc(p.name) + '</b> (usa o arquivo mais recente)' : 'Nenhuma pasta escolhida') + '</small></div>';
   }
   h += '<p class="colunas-esperadas">Colunas esperadas: ' + esc(cols) + '</p>';
@@ -1648,9 +1686,11 @@ function cartaoEnvio(tipo) {
       '<dt>Total</dt><dd data-resumo-total>' + moeda(u.total) + '</dd>' +
       '<dt>' + (tipo === 'vendas' ? 'Quantidade' : 'Volumes') + '</dt><dd data-resumo-qtde>' + volume(u.qtde) + '</dd></dl>' +
       '<div class="aviso" style="margin:0">' + icone('i-warning') + '<div>Isso <b>substitui os dados desse período</b> (' + fmtData(u.de) + ' a ' + fmtData(u.ate) + '). O que estiver fora dele não muda.</div></div>' +
-      (u.erroEnvio ? '<div class="aviso erro" style="margin:10px 0 0">' + icone('i-warning') + '<div>' + esc(u.erroEnvio) + '</div></div>' : '') +
-      '<div class="botoes"><button class="btn" type="button" data-confirmar="' + tipo + '"' + (u.enviando ? ' disabled' : '') + '>' + (u.enviando ? 'Gravando…' : 'Confirmar e gravar') + '</button>' +
-      '<button class="btn sec" type="button" data-cancelar="' + tipo + '"' + (u.enviando ? ' disabled' : '') + '>Cancelar</button></div></div>';
+      (u.erroEnvio ? '<div class="aviso erro" style="margin:10px 0 0" data-erro-envio="' + tipo + '">' + icone('i-warning') + '<div><b>O envio não foi concluído. Nada foi alterado. Tente de novo.</b>' +
+        (u.erroEnvio && !/Nada foi alterado/.test(u.erroEnvio) ? '<br><span class="fornecedores">' + esc(u.erroEnvio) + '</span>' : '') + '</div></div>' : '') +
+      '<div class="botoes"><button class="btn" type="button" data-confirmar="' + tipo + '"' + (bloq ? ' disabled' : '') + '>' +
+        (u.enviando ? '<span class="giro mini"></span>Gravando…' : u.erroEnvio ? icone('i-arrows-clockwise') + 'Tentar de novo' : 'Confirmar e gravar') + '</button>' +
+      '<button class="btn sec" type="button" data-cancelar="' + tipo + '"' + (bloq ? ' disabled' : '') + '>Cancelar</button></div></div>';
   }
   return h + '</div>';
 }
@@ -1659,6 +1699,9 @@ function renderDados() {
   const box = document.getElementById('painel-dados');
   let h = '<div class="cab-painel"><div><h2>Dados</h2><p>Situação da base e envio dos arquivos exportados do sistema.</p></div></div>';
   if (E.preview) h += '<div class="aviso">' + icone('i-warning') + '<div><b>Preview com dados de exemplo.</b> Os envios aqui só atualizam a memória desta página; nada é gravado.</div></div>';
+  if (E.enviando) {
+    h += '<div class="aviso ok faixa-envio" data-enviando="' + E.enviando + '" role="status"><span class="giro mini"></span><div><b>Enviando ' + TITULOS[E.enviando].toLowerCase() + '…</b> não feche a página. Os outros envios ficam bloqueados até terminar.</div><span class="barra-envio"><i></i></span></div>';
+  }
   if (!temPasta()) h += '<p class="fornecedores" style="margin:-6px 0 14px">Para ler direto de uma pasta do computador, use o Chrome ou o Edge no computador. Neste navegador, use o envio de arquivo.</p>';
   h += '<div class="grade g2">' + cartaoEnvio('vendas') + cartaoEnvio('compras') + '</div>';
   box.innerHTML = h;
@@ -1675,6 +1718,7 @@ function ligarEventosDados() {
   box.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
+    if (E.enviando) return; // envio em andamento: tudo bloqueado até terminar
     if (b.dataset.confirmar) confirmarEnvio(b.dataset.confirmar);
     else if (b.dataset.cancelar) { E.upload[b.dataset.cancelar] = null; renderDados(); }
     else if (b.dataset.escolherPasta) escolherPasta(b.dataset.escolherPasta);
@@ -1692,6 +1736,7 @@ function ligarEventosDados() {
     const z = ev.target.closest('[data-soltar]');
     if (!z) return;
     ev.preventDefault();
+    if (E.enviando) return;
     z.classList.remove('sobre');
     const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (f) processarArquivo(z.dataset.soltar, f);
@@ -1926,8 +1971,8 @@ async function salvarConfig(secao) {
     iniciarCfg([secao]);
     E.cfg.msg[secao] = { tipo: 'ok', texto: 'Salvo.' + (E.preview ? ' (só nesta página)' : '') };
   } catch (e) {
-    E.cfg.msg[secao] = { tipo: 'erro', texto: e.message === 'precisa_codigo' ? 'Para salvar, confirme seu e-mail com um código (cartão no topo).' : e.message };
-    if (e.message === 'precisa_codigo') { E.sessao.validado = false; localStorage.setItem(CHAVE_VALIDADO, '0'); }
+    E.cfg.msg[secao] = { tipo: 'erro', texto: (e.codigo === 'precisa_codigo' || e.message === 'precisa_codigo') ? 'Para salvar, confirme seu e-mail com um código (cartão no topo).' : e.message };
+    if (e.codigo === 'precisa_codigo' || e.message === 'precisa_codigo') { E.sessao.validado = false; localStorage.setItem(CHAVE_VALIDADO, '0'); }
   } finally {
     E.cfg.salvando[secao] = false;
   }
@@ -2173,8 +2218,9 @@ async function api(caminho, opcoes) {
     throw new Error('Sessão expirada.');
   }
   if (!r.ok) {
-    const e = new Error((j && j.erro) || 'Erro ' + r.status + ' no servidor.');
+    const e = new Error((j && (j.mensagem || j.erro)) || 'Erro ' + r.status + ' no servidor.');
     e.status = r.status;
+    e.codigo = j && j.erro;
     throw e;
   }
   return j;

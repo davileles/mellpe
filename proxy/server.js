@@ -164,11 +164,49 @@ function lerCorpo(req, limite) {
   });
 }
 
+// extra opcional: {codigo, publica, interno}. codigo = identificador curto para o front;
+// publica = mensagem mostrada ao usuário (5xx nunca expõem detalhes internos);
+// interno = detalhe só para o log (caminho/HTTP; nunca dados nem tokens).
 function erro(status, mensagem, extra) {
   const e = new Error(mensagem);
   e.status = status;
-  if (extra) e.extra = extra;
+  if (extra) Object.assign(e, extra);
   return e;
+}
+
+const MSG_ERRO_INTERNO = 'Não foi possível concluir a operação no repositório de dados agora. Tente de novo em instantes.';
+
+// ---------------------------------------------------------------------------
+// Fila de escrita: TODAS as gravações no repo de dados (dados e config) passam por aqui,
+// uma por vez, em ordem de chegada. Quem chega durante outra gravação espera a vez; se a
+// espera passar de FILA_ESPERA_MS (padrão 120 s), responde 503 sem gravar nada.
+// ---------------------------------------------------------------------------
+const FILA_ESPERA_MS = Number(process.env.FILA_ESPERA_MS) || 120 * 1000;
+let caudaFila = Promise.resolve();
+
+async function naFila(fn) {
+  const anterior = caudaFila;
+  let liberar;
+  const minha = new Promise((ok) => (liberar = ok));
+  caudaFila = anterior.then(() => minha);
+  let timer;
+  const vez = await Promise.race([
+    anterior.then(() => 'vez'),
+    new Promise((ok) => { timer = setTimeout(() => ok('tempo'), FILA_ESPERA_MS); }),
+  ]);
+  clearTimeout(timer);
+  if (vez === 'tempo') {
+    anterior.then(liberar); // não trava quem vem depois
+    throw erro(503, 'Fila de escrita ocupada.', {
+      codigo: 'fila_ocupada',
+      publica: 'Outro envio está em andamento; tente de novo em instantes. Nada foi alterado.',
+    });
+  }
+  try {
+    return await fn();
+  } finally {
+    liberar();
+  }
 }
 
 // IP do cliente. Atrás do proxy do Railway, o último item de X-Forwarded-For é o que o
@@ -193,8 +231,8 @@ function apiRepo(sufixo) {
 }
 
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
-// Esperas antes da 2ª, 3ª e 4ª tentativa em conflito (409/422).
-const ESPERAS_CONFLITO_MS = [500, 1000, 2000];
+// Esperas antes da 2ª e da 3ª tentativa em conflito (409/422): até 3 tentativas no total.
+const ESPERAS_CONFLITO_MS = [500, 1000];
 
 async function gh(url, opcoes) {
   const o = opcoes || {};
@@ -259,7 +297,7 @@ async function gravarArquivo(path, dados, sha, mensagem) {
 }
 
 // Lê (SHA fresco), aplica a transformação e grava (um arquivo, um commit — usado pelo PUT /config).
-// Em conflito (409/422) relê e tenta de novo: até 4 tentativas, com espera de 0,5 s, 1 s e 2 s.
+// Em conflito (409/422) relê e tenta de novo: até 3 tentativas, com espera de 0,5 s e 1 s.
 async function atualizarArquivo(path, transformar, mensagem) {
   for (let tentativa = 0; tentativa <= ESPERAS_CONFLITO_MS.length; tentativa++) {
     if (tentativa > 0) await esperar(ESPERAS_CONFLITO_MS[tentativa - 1]);
@@ -290,7 +328,7 @@ async function branchDados() {
 // Grava vários arquivos JSON num ÚNICO commit atômico (Git Data API): ou entra tudo, ou nada.
 // montar(head) é assíncrona: relê o estado fresco no commit `head` e devolve [{path, dados}]
 // (lista vazia = nada a gravar, não cria commit). Se o branch andou enquanto isso (409/422 ao
-// atualizar o ref), recomeça do zero relendo tudo: até 4 tentativas, com espera de 0,5 s, 1 s e 2 s.
+// atualizar o ref), recomeça do zero relendo tudo: até 3 tentativas, com espera de 0,5 s e 1 s.
 // Retorna o SHA do commit criado (ou null se não havia nada a gravar).
 async function gravarVariosAtomico(montar, mensagem) {
   const branch = await branchDados();
@@ -633,7 +671,17 @@ async function rotaGravarConfig(req, res, s) {
   const valida = validarConfig(corpo);
   valida.atualizadoEm = new Date().toISOString();
   valida.por = s.email;
-  const gravada = await atualizarArquivo('config.json', () => valida, 'config: atualizada');
+  let gravada;
+  try {
+    gravada = await naFila(() => atualizarArquivo('config.json', () => valida, 'config: atualizada'));
+  } catch (e) {
+    if (e.codigo) throw e;
+    throw erro(e.status === 409 ? 409 : 502, 'Falha ao gravar config.json.', {
+      codigo: 'gravacao_falhou',
+      publica: 'Não foi possível salvar as configurações agora. Nada foi alterado. Tente de novo.',
+      interno: e.message,
+    });
+  }
   cacheConfig = { dados: completarConfig(gravada || valida), em: Date.now() };
   const papel = papelDe(cacheConfig.dados, s.email);
   responder(req, res, 200, configParaSessao({ email: s.email, validado: s.validado, papel: papel || s.papel, config: cacheConfig.dados }));
@@ -765,7 +813,14 @@ async function rotaGravarDados(req, res, tipo, email) {
   }
 
   try {
-    await gravarVariosAtomico(montar, 'dados: ' + tipo + ' ' + de + ' a ' + ate + ' (' + rows.length + ' linhas)');
+    await naFila(() => gravarVariosAtomico(montar, 'dados: ' + tipo + ' ' + de + ' a ' + ate + ' (' + rows.length.toLocaleString('pt-BR') + ' linhas)'));
+  } catch (e) {
+    if (e.codigo) throw e;
+    throw erro(e.status === 409 ? 409 : 502, 'Falha ao gravar ' + tipo + '.', {
+      codigo: 'gravacao_falhou',
+      publica: 'O envio não foi concluído. Nada foi alterado no repositório de dados. Tente de novo.',
+      interno: e.message,
+    });
   } finally {
     cache.delete(tipo);
   }
@@ -777,6 +832,28 @@ async function rotaGravarDados(req, res, tipo, email) {
   }
 
   responder(req, res, 200, { ok: true, tipo, recebidas: rows.length, meta: info });
+}
+
+// meta.json com uma entrada para cada tipo que tem arquivos. Se faltar a entrada de um tipo
+// (estado antigo/quebrado), devolve-a recalculada a partir dos dados — sem gravar nada no GET.
+async function metaCoerente() {
+  const arq = await lerArquivo('meta.json');
+  const meta = arq && arq.dados && typeof arq.dados === 'object' && !Array.isArray(arq.dados) ? Object.assign({}, arq.dados) : {};
+  for (const tipo of Object.keys(COLUNAS)) {
+    if (meta[tipo] && typeof meta[tipo] === 'object') continue;
+    const nomes = await listarMeses(tipo);
+    if (!nomes.length) continue;
+    const item = await carregarTipo(tipo);
+    meta[tipo] = {
+      de: item.rows.length ? item.rows[0][0] : null,
+      ate: item.rows.length ? item.rows[item.rows.length - 1][0] : null,
+      linhas: item.rows.length,
+      atualizadoEm: null,
+      por: null,
+      recalculado: true,
+    };
+  }
+  return meta;
 }
 
 // ---------------------------------------------------------------------------
@@ -808,10 +885,7 @@ async function tratar(req, res) {
     }
 
     if (!repoConfigurado()) throw erro(500, 'Repositório de dados não configurado.');
-    if (req.method === 'GET' && caminho === '/dados/meta') {
-      const arq = await lerArquivo('meta.json');
-      return responder(req, res, 200, arq && arq.dados ? arq.dados : {});
-    }
+    if (req.method === 'GET' && caminho === '/dados/meta') return responder(req, res, 200, await metaCoerente());
     const m = /^\/dados\/([a-z]+)$/.exec(caminho);
     if (m) {
       const tipo = m[1];
@@ -830,8 +904,11 @@ async function tratar(req, res) {
 const servidor = http.createServer((req, res) => {
   tratar(req, res).catch((e) => {
     const status = e && e.status ? e.status : 500;
-    if (status >= 500) console.error('[mellpe] Erro ' + status + ' em ' + req.method + ' ' + req.url.split('?')[0] + ': ' + (e && e.message));
-    if (!res.headersSent) responder(req, res, status, { erro: (e && e.status && e.message) || 'Erro interno.' });
+    // Log só com rota, status e detalhe técnico (caminho/HTTP) — nunca dados, tokens ou e-mails.
+    if (status >= 500 || e.codigo) console.error('[mellpe] Erro ' + status + ' em ' + req.method + ' ' + req.url.split('?')[0] + ': ' + (e.interno || (e && e.message)));
+    // Para o cliente: {erro, mensagem}. 5xx sem mensagem pública recebem um texto genérico.
+    const mensagem = e.publica || (status < 500 && e.status ? e.message : MSG_ERRO_INTERNO);
+    if (!res.headersSent) responder(req, res, status, { erro: e.codigo || mensagem, mensagem });
     else res.end();
   });
 });
