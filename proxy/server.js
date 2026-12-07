@@ -6,7 +6,8 @@
  * - Login por e-mail: com código enviado pelo Resend (validação ligada) ou só com o e-mail
  *   autorizado (validação desligada). Quem pode entrar e com que papel fica em config.json.
  * - Leitura e gravação dos dados (vendas/compras) e da configuração (config.json) num
- *   repositório PRIVADO do GitHub (GITHUB_REPO_DADOS) via Contents API.
+ *   repositório PRIVADO do GitHub (GITHUB_REPO_DADOS). Leitura e config.json pela Contents API;
+ *   upload de dados em UM ÚNICO commit atômico pela Git Data API (todos os meses + meta.json).
  *   Dados: um arquivo por mês, <tipo>/AAAA-MM.json no formato {cols, rows}; meta.json com o
  *   período coberto e quem atualizou.
  *
@@ -26,6 +27,8 @@ const EMAIL_FROM = process.env.EMAIL_FROM || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const GITHUB_REPO_DADOS = process.env.GITHUB_REPO_DADOS || '';
+// Branch do repo de dados (opcional). Vazio = branch padrão do repo (descoberto pela API).
+const GITHUB_BRANCH_DADOS = (process.env.GITHUB_BRANCH_DADOS || '').trim();
 const GITHUB_API = 'https://api.github.com';
 const RESEND_API = 'https://api.resend.com/emails';
 
@@ -178,9 +181,20 @@ function ipDe(req) {
 // ---------------------------------------------------------------------------
 // GitHub (Contents API) — repositório privado de dados
 // ---------------------------------------------------------------------------
-function caminhoApi(path) {
-  return GITHUB_API + '/repos/' + GITHUB_REPO_DADOS + '/contents/' + path.split('/').map(encodeURIComponent).join('/');
+// ref opcional (branch ou SHA de commit). Sem ref: GITHUB_BRANCH_DADOS, se definido; senão o padrão do repo.
+function caminhoApi(path, ref) {
+  const r = ref || GITHUB_BRANCH_DADOS;
+  return GITHUB_API + '/repos/' + GITHUB_REPO_DADOS + '/contents/' + path.split('/').map(encodeURIComponent).join('/') +
+    (r ? '?ref=' + encodeURIComponent(r) : '');
 }
+
+function apiRepo(sufixo) {
+  return GITHUB_API + '/repos/' + GITHUB_REPO_DADOS + sufixo;
+}
+
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// Esperas antes da 2ª, 3ª e 4ª tentativa em conflito (409/422).
+const ESPERAS_CONFLITO_MS = [500, 1000, 2000];
 
 async function gh(url, opcoes) {
   const o = opcoes || {};
@@ -210,8 +224,9 @@ async function gh(url, opcoes) {
 }
 
 // Lê um arquivo JSON do repo. Retorna {sha, dados} ou null se não existir.
-async function lerArquivo(path) {
-  const r = await gh(caminhoApi(path));
+// ref opcional: lê o arquivo naquele commit/branch.
+async function lerArquivo(path, ref) {
+  const r = await gh(caminhoApi(path, ref));
   if (r.status === 404) return null;
   if (r.status !== 200 || !r.json) throw erro(502, 'Falha ao ler ' + path + ' do repositório de dados (HTTP ' + r.status + ').');
   let base64 = r.json.content || '';
@@ -238,22 +253,90 @@ async function gravarArquivo(path, dados, sha, mensagem) {
     content: Buffer.from(JSON.stringify(dados)).toString('base64'),
   };
   if (sha) body.sha = sha;
-  const r = await gh(caminhoApi(path), { method: 'PUT', body });
+  if (GITHUB_BRANCH_DADOS) body.branch = GITHUB_BRANCH_DADOS;
+  const r = await gh(caminhoApi(path).split('?')[0], { method: 'PUT', body });
   return r.status;
 }
 
-// Lê (SHA fresco), aplica a transformação e grava; em conflito (409/422) relê e tenta mais 1 vez.
+// Lê (SHA fresco), aplica a transformação e grava (um arquivo, um commit — usado pelo PUT /config).
+// Em conflito (409/422) relê e tenta de novo: até 4 tentativas, com espera de 0,5 s, 1 s e 2 s.
 async function atualizarArquivo(path, transformar, mensagem) {
-  for (let tentativa = 0; tentativa < 2; tentativa++) {
+  for (let tentativa = 0; tentativa <= ESPERAS_CONFLITO_MS.length; tentativa++) {
+    if (tentativa > 0) await esperar(ESPERAS_CONFLITO_MS[tentativa - 1]);
     const atual = await lerArquivo(path);
     const novo = transformar(atual ? atual.dados : null);
     if (novo === null) return null; // nada a gravar
     const st = await gravarArquivo(path, novo, atual ? atual.sha : undefined, mensagem);
     if (st === 200 || st === 201) return novo;
-    if ((st === 409 || st === 422) && tentativa === 0) continue;
+    if (st === 409 || st === 422) continue;
     throw erro(502, 'Falha ao gravar ' + path + ' no repositório de dados (HTTP ' + st + ').');
   }
   throw erro(409, 'Conflito ao gravar ' + path + '. Tente novamente.');
+}
+
+// Branch onde os dados são gravados: GITHUB_BRANCH_DADOS ou o branch padrão do repo (em cache).
+let branchPadraoCache = '';
+async function branchDados() {
+  if (GITHUB_BRANCH_DADOS) return GITHUB_BRANCH_DADOS;
+  if (branchPadraoCache) return branchPadraoCache;
+  const r = await gh(apiRepo(''));
+  if (r.status !== 200 || !r.json || !r.json.default_branch) {
+    throw erro(502, 'Falha ao descobrir o branch do repositório de dados (HTTP ' + r.status + ').');
+  }
+  branchPadraoCache = r.json.default_branch;
+  return branchPadraoCache;
+}
+
+// Grava vários arquivos JSON num ÚNICO commit atômico (Git Data API): ou entra tudo, ou nada.
+// montar(head) é assíncrona: relê o estado fresco no commit `head` e devolve [{path, dados}]
+// (lista vazia = nada a gravar, não cria commit). Se o branch andou enquanto isso (409/422 ao
+// atualizar o ref), recomeça do zero relendo tudo: até 4 tentativas, com espera de 0,5 s, 1 s e 2 s.
+// Retorna o SHA do commit criado (ou null se não havia nada a gravar).
+async function gravarVariosAtomico(montar, mensagem) {
+  const branch = await branchDados();
+  const caminhoRef = '/git/refs/heads/' + branch.split('/').map(encodeURIComponent).join('/');
+  const falha = (etapa, st) => erro(502, 'Falha ao ' + etapa + ' no repositório de dados (HTTP ' + st + ').');
+
+  for (let tentativa = 0; tentativa <= ESPERAS_CONFLITO_MS.length; tentativa++) {
+    if (tentativa > 0) await esperar(ESPERAS_CONFLITO_MS[tentativa - 1]);
+
+    // 1) Head atual do branch e a árvore dele.
+    const ref = await gh(apiRepo('/git/ref/heads/' + branch.split('/').map(encodeURIComponent).join('/')));
+    if (ref.status !== 200 || !ref.json || !ref.json.object) throw falha('ler o branch ' + branch, ref.status);
+    const head = ref.json.object.sha;
+    const commitBase = await gh(apiRepo('/git/commits/' + head));
+    if (commitBase.status !== 200 || !commitBase.json || !commitBase.json.tree) throw falha('ler o último commit', commitBase.status);
+    const arvoreBase = commitBase.json.tree.sha;
+
+    // 2) Estado fresco (lido no próprio head) → arquivos a gravar.
+    const arquivos = await montar(head);
+    if (!arquivos || !arquivos.length) return null;
+
+    // 3) Um blob por arquivo, a árvore e o commit.
+    const itens = [];
+    for (const a of arquivos) {
+      const b = await gh(apiRepo('/git/blobs'), {
+        method: 'POST',
+        body: { content: Buffer.from(JSON.stringify(a.dados)).toString('base64'), encoding: 'base64' },
+      });
+      if (b.status !== 201 || !b.json || !b.json.sha) throw falha('criar o blob de ' + a.path, b.status);
+      itens.push({ path: a.path, mode: '100644', type: 'blob', sha: b.json.sha });
+    }
+    const arvore = await gh(apiRepo('/git/trees'), { method: 'POST', body: { base_tree: arvoreBase, tree: itens } });
+    if (arvore.status !== 201 || !arvore.json || !arvore.json.sha) throw falha('criar a árvore', arvore.status);
+    const commit = await gh(apiRepo('/git/commits'), {
+      method: 'POST',
+      body: { message: mensagem, tree: arvore.json.sha, parents: [head] },
+    });
+    if (commit.status !== 201 || !commit.json || !commit.json.sha) throw falha('criar o commit', commit.status);
+
+    // 4) Avança o branch (sem force). Se o head andou, recomeça relendo tudo.
+    const up = await gh(apiRepo(caminhoRef), { method: 'PATCH', body: { sha: commit.json.sha, force: false } });
+    if (up.status === 200) return commit.json.sha;
+    if (up.status === 409 || up.status === 422) continue;
+    throw falha('atualizar o branch ' + branch, up.status);
+  }
+  throw erro(409, 'Conflito ao gravar os dados. Tente novamente.');
 }
 
 function repoConfigurado() {
@@ -559,8 +642,8 @@ async function rotaGravarConfig(req, res, s) {
 // ---------------------------------------------------------------------------
 // Dados (vendas/compras)
 // ---------------------------------------------------------------------------
-async function listarMeses(tipo) {
-  const r = await gh(caminhoApi(tipo));
+async function listarMeses(tipo, ref) {
+  const r = await gh(caminhoApi(tipo, ref));
   if (r.status === 404) return [];
   if (r.status !== 200 || !Array.isArray(r.json)) throw erro(502, 'Falha ao listar ' + tipo + ' no repositório de dados (HTTP ' + r.status + ').');
   return r.json
@@ -632,41 +715,66 @@ async function rotaGravarDados(req, res, tipo, email) {
     if (!porMes.has(m)) porMes.set(m, []);
     porMes.get(m).push(l);
   }
+  const ordenar = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const mesesIntervalo = mesesEntre(de, ate);
+
+  // Resultado da última montagem (a que virou commit): usado para responder e aquecer o cache.
+  let info = null;
+  let todasLinhas = null;
+
+  // Relê, no commit `head`, todos os meses do tipo e o meta.json; aplica a substituição por
+  // intervalo e devolve os meses do intervalo + meta.json para gravar no mesmo commit.
+  async function montar(head) {
+    const nomes = await listarMeses(tipo, head);
+    const conteudo = new Map(); // 'AAAA-MM' → rows
+    for (const nome of nomes) {
+      const arq = await lerArquivo(tipo + '/' + nome, head);
+      conteudo.set(nome.slice(0, 7), arq && arq.dados && Array.isArray(arq.dados.rows) ? arq.dados.rows : []);
+    }
+
+    const arquivos = [];
+    for (const mes of mesesIntervalo) {
+      const novas = porMes.get(mes) || [];
+      const existe = conteudo.has(mes);
+      if (!existe && !novas.length) continue; // mês sem arquivo e sem linhas: nada a fazer
+      const antigas = existe ? conteudo.get(mes) : [];
+      const todas = antigas.filter((l) => !(l[0] >= de && l[0] <= ate)).concat(novas);
+      todas.sort(ordenar);
+      conteudo.set(mes, todas); // mês existente que fica vazio continua gravado (com rows vazia)
+      arquivos.push({ path: tipo + '/' + mes + '.json', dados: { cols: COLUNAS[tipo], rows: todas } });
+    }
+
+    // União de TODOS os meses do tipo, já com a substituição aplicada.
+    const uniao = [];
+    for (const mes of Array.from(conteudo.keys()).sort()) for (const l of conteudo.get(mes)) uniao.push(l);
+    uniao.sort(ordenar);
+    const novoInfo = {
+      de: uniao.length ? uniao[0][0] : null,
+      ate: uniao.length ? uniao[uniao.length - 1][0] : null,
+      linhas: uniao.length,
+      atualizadoEm: new Date().toISOString(),
+      por: email,
+    };
+    const meta = await lerArquivo('meta.json', head);
+    const metaAtual = meta && meta.dados && typeof meta.dados === 'object' ? meta.dados : {};
+    arquivos.push({ path: 'meta.json', dados: Object.assign({}, metaAtual, { [tipo]: novoInfo }) });
+
+    info = novoInfo;
+    todasLinhas = uniao;
+    return arquivos;
+  }
 
   try {
-    for (const mes of mesesEntre(de, ate)) {
-      const novas = porMes.get(mes) || [];
-      await atualizarArquivo(
-        tipo + '/' + mes + '.json',
-        (atual) => {
-          if (!atual && !novas.length) return null; // mês sem arquivo e sem linhas: nada a fazer
-          const antigas = atual && Array.isArray(atual.rows) ? atual.rows : [];
-          const mantidas = antigas.filter((l) => !(l[0] >= de && l[0] <= ate));
-          const todas = mantidas.concat(novas);
-          todas.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-          return { cols: COLUNAS[tipo], rows: todas };
-        },
-        'dados: ' + tipo + ' ' + mes + ' (substitui ' + de + ' a ' + ate + ')'
-      );
-    }
+    await gravarVariosAtomico(montar, 'dados: ' + tipo + ' ' + de + ' a ' + ate + ' (' + rows.length + ' linhas)');
   } finally {
     cache.delete(tipo);
   }
 
-  // Recarrega o tipo (aquece o cache) e atualiza o meta.json.
-  const tudo = await carregarTipo(tipo);
-  const info = {
-    de: tudo.rows.length ? tudo.rows[0][0] : null,
-    ate: tudo.rows.length ? tudo.rows[tudo.rows.length - 1][0] : null,
-    linhas: tudo.rows.length,
-    atualizadoEm: new Date().toISOString(),
-    por: email,
-  };
-  await atualizarArquivo(
-    'meta.json',
-    (atual) => Object.assign({}, atual || {}, { [tipo]: info }),
-    'meta: ' + tipo + ' atualizado'
-  );
+  // Aquece o cache com o que acabou de ser gravado (mesmo formato de carregarTipo).
+  if (todasLinhas) {
+    const json = Buffer.from(JSON.stringify({ cols: COLUNAS[tipo], rows: todasLinhas }));
+    cache.set(tipo, { cols: COLUNAS[tipo], rows: todasLinhas, json, gzip: zlib.gzipSync(json) });
+  }
 
   responder(req, res, 200, { ok: true, tipo, recebidas: rows.length, meta: info });
 }
