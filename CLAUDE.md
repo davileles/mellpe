@@ -69,7 +69,12 @@ No preview não há login; uploads só alteram a memória (selo "Preview — dad
 3. Testar o proxy com `fetch` substituído (sem rede) e o front com Chromium headless sobre o preview.
 4. `git status` + grep para garantir que nenhum dado real entrou.
 
+## Onde roda
+- Página: GitHub Pages do repo `mellpe` → `https://davileles.github.io/mellpe/`.
+- Proxy: Railway, projeto `mellpe`, serviço `mellpe-proxy` (raiz `/proxy`, healthcheck `/saude`, redeploy só quando muda `proxy/**`) → `https://mellpe-proxy-production.up.railway.app` (é o `API_BASE` do `index.html`).
+- Dados: repo privado `davileles/mellpe-dados`.
+
 ## Pendências
-- `API_BASE` no `index.html` é provisório (`https://mellpe-proxy.up.railway.app`): trocar pela URL real do serviço no Railway.
-- Criar o repo privado `davileles/mellpe-dados` e o serviço no Railway com as variáveis acima.
+- Variáveis secretas do proxy que o Davi preenche no Railway: `RESEND_API_KEY`, `EMAIL_FROM`, `GITHUB_TOKEN` (escrita em `mellpe-dados`).
 - Abas Boletos e Custos aguardam definição de como os dados saem do sistema.
+- Compras: definir de onde sai o relatório (o robô só exporta vendas por item).
