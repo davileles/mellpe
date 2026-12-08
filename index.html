@@ -130,6 +130,13 @@ select,select.sel{cursor:pointer;padding-right:32px;appearance:none;-webkit-appe
 input:disabled,select:disabled{opacity:.6;cursor:not-allowed}
 input.custo{width:92px;text-align:right}
 label.campo{display:block;margin-bottom:14px}
+/* Campo de data: no iPhone/iPad o controle nativo ignora a largura e tem largura mínima própria,
+   o que fazia o campo passar do cartão ou encostar no vizinho. Sem a aparência nativa ele respeita
+   a largura do rótulo; o valor fica alinhado à esquerda e a altura não encolhe quando vazio. */
+label.campo{min-width:0}
+label.campo input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left;line-height:1.25}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
+input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 label.campo>span,.rot-campo{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 
 /* ══ BOTÕES ══ */
