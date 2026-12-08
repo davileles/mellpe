@@ -149,7 +149,7 @@ label.campo>span,.rot-campo{display:block;font-size:10px;font-weight:700;color:v
 
 /* ══ KPIs ══ */
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:16px}
-@media (min-width:1201px){.kpis.k7{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:1201px){.kpis.k7{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:var(--sombra)}
 .kpi .rot{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
 .kpi .val{font-size:24px;font-weight:800;margin:5px 0 2px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -401,6 +401,7 @@ select.mini-sel{padding-right:28px}
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
 <symbol id="i-calendar-blank" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol>
 <symbol id="i-package" viewBox="0 0 256 256"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 256 256"><path d="M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z"/></symbol>
 <symbol id="i-users" viewBox="0 0 256 256"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></symbol>
 <symbol id="i-receipt" viewBox="0 0 256 256"><path d="M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0H40V195.06l20.42-10.22a8,8,0,0,1,7.16,0L96,199.06l28.42-14.22a8,8,0,0,1,7.16,0L160,199.06l28.42-14.22a8,8,0,0,1,7.16,0L216,195.06Z"/></symbol>
 <symbol id="i-coins" viewBox="0 0 256 256"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM232,132c0,13.22-30.79,28-72,28-3.73,0-7.43-.13-11.08-.37C170.49,151.77,184,139,184,124V105.74C213.87,110.19,232,122.27,232,132ZM72,150.25V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54v23.79A163,163,0,0,1,96,152,163,163,0,0,1,72,150.25Zm96-40.32V124c0,8.39-12.41,17.4-32,22.87V123.5C148.91,120.37,159.84,115.71,168,109.93ZM96,56c41.21,0,72,14.78,72,28s-30.79,28-72,28S24,97.22,24,84,54.79,56,96,56ZM24,124V109.93c8.16,5.78,19.09,10.44,32,13.57v23.37C36.41,141.4,24,132.39,24,124Zm64,48v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41v23.46C100.41,189.4,88,180.39,88,172Zm48,26.25V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54v23.79a165.45,165.45,0,0,1-48,0Zm64-3.38V171.5c12.91-3.13,23.84-7.79,32-13.57V172C232,180.39,219.59,189.4,200,194.87Z"/></symbol>
@@ -490,6 +491,9 @@ select.mini-sel{padding-right:28px}
           <section id="painel-clientes" class="painel" data-painel="clientes" role="tabpanel" hidden></section>
           <section id="painel-boletos" class="painel" data-painel="boletos" role="tabpanel" hidden></section>
           <section id="painel-custos" class="painel" data-painel="custos" role="tabpanel" hidden></section>
+        </section>
+        <section class="modulo" data-modulo="entregas" hidden>
+          <section id="painel-entregas-situacao" class="painel" data-painel="entregas-situacao"></section>
         </section>
         <section class="modulo" data-modulo="importar" hidden>
           <section id="painel-dados" class="painel" data-painel="dados"></section>
@@ -2289,7 +2293,9 @@ function ligarEventosDados() {
    Aba Configurações (só administradores)
    ========================================================================= */
 const RE_EMAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
-const ROTULO_PAPEL = { admin: 'Administrador', usuario: 'Usuário' };
+const ROTULO_PAPEL = { admin: 'Administrador', conferente: 'Conferente', usuario: 'Usuário' };
+// Papéis na ordem alfabética do rótulo exibido (Administrador, Conferente, Usuário).
+const PAPEIS = ['admin', 'conferente', 'usuario'];
 
 function ehAdmin() {
   return E.preview || E.sessao.papel === 'admin';
@@ -2370,16 +2376,16 @@ function cartaoAcesso() {
   }
   a.usuarios.forEach((u, i) => {
     h += '<tr data-usuario="' + esc(u.email) + '">' + td(esc(u.email), 'quebra') +
-      td('<select class="sel mini-sel" data-papel="' + i + '"' + dis + '>' + ['admin', 'usuario'].map((p) => '<option value="' + p + '"' + (u.papel === p ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select>') +
+      td('<select class="sel mini-sel" data-papel="' + i + '"' + dis + '>' + PAPEIS.map((p) => '<option value="' + p + '"' + (u.papel === p ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select>') +
       td(podeEditarConfig() ? '<button class="link-btn" type="button" data-remover-usuario="' + i + '">Remover</button>' : '') + '</tr>';
   });
   if (!E.emailsServidor.length && !a.usuarios.length) h += '<tr><td colspan="3" style="color:var(--tinta2)">Nenhum usuário.</td></tr>';
   h += '</tbody></table></div>';
   if (podeEditarConfig()) {
     h += '<div class="add-usuario"><input class="sel" id="cfg-novo-email" type="email" placeholder="novo@empresa.com.br" autocomplete="off">' +
-      '<select class="sel" id="cfg-novo-papel"><option value="admin">Administrador</option><option value="usuario" selected>Usuário</option></select>' +
+      '<select class="sel" id="cfg-novo-papel">' + PAPEIS.map((p) => '<option value="' + p + '"' + (p === 'usuario' ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select>' +
       '<button class="btn sec" type="button" data-add-usuario>' + icone('i-plus') + 'Adicionar</button></div>' +
-      '<p class="ajuda">Administrador vê tudo, envia dados e altera Configurações. Usuário vê os painéis e envia dados.</p>';
+      '<p class="ajuda">Administrador vê tudo, envia dados e altera Configurações. Conferente usa só o módulo Entregas (não vê o Dashboard nem os dados). Usuário vê os painéis e envia dados.</p>';
   }
   return h + rodapeCfg('acesso') + '</div>';
 }
@@ -2539,13 +2545,17 @@ function aplicarConfigResposta(r) {
   atualizarAbaConfig();
 }
 
+// Mostra no menu só os módulos permitidos ao papel; se o módulo aberto deixou de ser permitido,
+// vai para a rota padrão do papel. O conferente não vê a pílula "Dados até" (é do Dashboard).
 function atualizarAbaConfig() {
   for (const m of MODULOS) {
-    if (!m.soAdmin) continue;
     const b = document.querySelector('.main-tab[data-modulo="' + m.id + '"]');
-    if (b) b.hidden = !ehAdmin();
-    if (!ehAdmin() && E.modulo === m.id && !document.getElementById('app').hidden) irPara('dashboard/semana');
+    if (b) b.hidden = !moduloPermitido(m);
+    if (!moduloPermitido(m) && E.modulo === m.id && !document.getElementById('app').hidden) irPara('');
   }
+  for (const g of document.querySelectorAll('.side-group[data-grupo]')) g.hidden = !MODULOS.some((x) => x.grupo === g.dataset.grupo && moduloPermitido(x));
+  const ws = document.querySelector('.ws-bar');
+  if (ws) ws.hidden = ehConferente();
 }
 
 async function enviarCodigoConfig() {
@@ -2649,6 +2659,266 @@ function ligarEventosConfig() {
 }
 
 /* =========================================================================
+   Módulo Entregas — base: conexão com o banco de entregas (Firebase / Firestore)
+   Os dados de Entregas ficam no Firestore; os do Dashboard continuam no repo privado (via proxy).
+   O SDK do Firebase só é carregado ao abrir Entregas (import() dinâmico): o Dashboard não depende dele.
+   ========================================================================= */
+// Versão fixada do SDK web do Firebase (módulos ESM oficiais do gstatic). Trocar só aqui.
+const FIREBASE_SDK_VERSAO = '13.4.0';
+// Configuração pública do app web (não é segredo; o acesso é controlado pelas regras do Firestore).
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDZbeYmJlp_soFLkmF-ixNoO7lxWaNDXaw",
+  authDomain: "mellpe.firebaseapp.com",
+  projectId: "mellpe",
+  storageBucket: "mellpe.firebasestorage.app",
+  messagingSenderId: "660035530657",
+  appId: "1:660035530657:web:0507694ac975632bc4a5e0"
+};
+const CHAVE_FB_UID = 'mellpe.entregas.uid'; // {email, uid} do último login no banco de entregas (uso sem internet)
+
+const ENT = {
+  fb: null,              // {app, auth, db, A (módulo auth), F (módulo firestore)} depois de carregado
+  carregando: null,      // promessa do carregamento do SDK
+  conectando: null,      // promessa da conexão em andamento
+  estado: 'inicial',     // inicial | conectando | conectado | nao_configurado | erro
+  erro: '',
+  uid: '',
+  sessaoGuardada: false, // conectado com a sessão já guardada no aparelho (sem renovar o login)
+  renovado: false,       // login renovado nesta abertura do sistema
+  pendentes: false,      // há gravações ainda não confirmadas pelo banco
+  vigiando: false,
+  geracao: 0,            // muda a cada gravação (para vigiar as pendências de novo)
+  idTeste: 0,
+  teste: { estado: '', msg: '' } // '' | rodando | ok | pendente | erro
+};
+
+function carregarFirebase() {
+  if (ENT.fb) return Promise.resolve(ENT.fb);
+  if (!ENT.carregando) {
+    const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSAO + '/';
+    ENT.carregando = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')])
+      .then(([P, A, F]) => {
+        const app = P.getApps().length ? P.getApps()[0] : P.initializeApp(FIREBASE_CONFIG);
+        const auth = A.getAuth(app);
+        // Cache persistente (IndexedDB) com suporte a várias abas: funciona sem internet e envia depois.
+        const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+        ENT.fb = { app, auth, db, A, F };
+        return ENT.fb;
+      })
+      .catch((e) => { ENT.carregando = null; throw e; });
+  }
+  return ENT.carregando;
+}
+
+function lerUidGuardado() {
+  try { const j = JSON.parse(localStorage.getItem(CHAVE_FB_UID) || 'null'); return j && j.uid ? j : null; } catch (_) { return null; }
+}
+
+function erroEntregas(codigo) {
+  const e = new Error(codigo);
+  e.codigo = codigo;
+  return e;
+}
+
+function mensagemErroEntregas(e) {
+  if (e && e.codigo === 'firebase_indisponivel') return 'A conexão com o banco de entregas não está configurada no servidor.';
+  if (e && e.codigo === 'offline') return 'Sem internet. Para usar Entregas sem conexão, entre uma vez com internet neste aparelho.';
+  if (!ENT.fb) return 'Não foi possível carregar o banco de entregas. Verifique a internet e tente de novo.';
+  if (e && typeof e.code === 'string' && e.code.indexOf('auth/') === 0) {
+    if (e.code === 'auth/network-request-failed') return 'Sem conexão com o banco de entregas. Verifique a internet e tente de novo.';
+    return 'O banco de entregas recusou o login (' + e.code + ').';
+  }
+  return (e && e.message) || 'Não foi possível conectar ao banco de entregas.';
+}
+
+function mensagemErroFirestore(e) {
+  const code = e && e.code ? String(e.code).replace(/^firestore\//, '') : '';
+  if (code === 'permission-denied') return 'As regras de segurança do banco ainda não foram publicadas.';
+  if (code === 'unavailable') return 'O banco de entregas não respondeu (sem conexão). Tente de novo em instantes.';
+  if (code === 'unauthenticated') return 'O login no banco de entregas expirou. Clique em Reconectar.';
+  return 'Não foi possível concluir o teste' + (code ? ' (' + code + ')' : '') + '.';
+}
+
+function fmtHoraEntregas(d) {
+  return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function conectadoEntregas(uid, guardada) {
+  ENT.estado = 'conectado';
+  ENT.erro = '';
+  ENT.uid = uid;
+  ENT.sessaoGuardada = guardada;
+  vigiarPendentes();
+}
+
+// Conecta ao banco de entregas: carrega o SDK, pede o custom token ao proxy e entra no Firebase.
+// Online: renova o login uma vez a cada abertura do sistema (atualiza o papel). Sem internet: usa a
+// sessão do Firebase guardada no aparelho, se for do mesmo usuário.
+function conectarEntregas(forcar) {
+  if (E.preview) return Promise.resolve();
+  if (ENT.conectando) return ENT.conectando;
+  if (ENT.estado === 'conectado' && !forcar && !(ENT.sessaoGuardada && navigator.onLine)) return Promise.resolve();
+  const email = E.sessao.email;
+  ENT.estado = 'conectando';
+  ENT.erro = '';
+  renderEntregasSeAtivo();
+  ENT.conectando = (async () => {
+    try {
+      const fb = await carregarFirebase();
+      await fb.auth.authStateReady();
+      const atual = fb.auth.currentUser;
+      const g = lerUidGuardado();
+      const mesmo = !!(atual && g && g.email === email && g.uid === atual.uid);
+      if (!navigator.onLine) {
+        if (mesmo) return conectadoEntregas(atual.uid, true);
+        throw erroEntregas('offline');
+      }
+      if (ENT.renovado && mesmo && !forcar) return conectadoEntregas(atual.uid, false);
+      let r;
+      try {
+        r = await api('/auth/firebase-token', { method: 'POST' });
+      } catch (e) {
+        if (!e.status && mesmo) return conectadoEntregas(atual.uid, true); // proxy fora do ar: usa a sessão guardada
+        throw e;
+      }
+      await fb.A.signInWithCustomToken(fb.auth, r.token);
+      if (E.sessao.email !== email) { fb.A.signOut(fb.auth).catch(() => {}); return; } // saiu no meio do caminho
+      try { localStorage.setItem(CHAVE_FB_UID, JSON.stringify({ email, uid: r.uid })); } catch (_) {}
+      ENT.renovado = true;
+      conectadoEntregas(r.uid, false);
+    } catch (e) {
+      if (E.sessao.email !== email) return;
+      ENT.estado = e && e.codigo === 'firebase_indisponivel' ? 'nao_configurado' : 'erro';
+      ENT.erro = mensagemErroEntregas(e);
+    } finally {
+      ENT.conectando = null;
+      renderEntregasSeAtivo();
+    }
+  })();
+  return ENT.conectando;
+}
+
+// Acompanha as gravações ainda não confirmadas pelo banco (waitForPendingWrites).
+function vigiarPendentes() {
+  if (!ENT.fb || ENT.vigiando || ENT.estado !== 'conectado') return;
+  ENT.vigiando = true;
+  const g = ENT.geracao;
+  const t = setTimeout(() => { ENT.pendentes = true; renderEntregasSeAtivo(); }, 400);
+  ENT.fb.F.waitForPendingWrites(ENT.fb.db).then(() => {
+    clearTimeout(t);
+    ENT.vigiando = false;
+    if (ENT.geracao !== g) return vigiarPendentes();
+    if (ENT.pendentes) { ENT.pendentes = false; renderEntregasSeAtivo(); }
+  }, () => { clearTimeout(t); ENT.vigiando = false; });
+}
+
+// Grava e relê diagnostico/{uid} para conferir a conexão e as regras de segurança.
+async function testarConexaoEntregas() {
+  if (!ENT.fb || ENT.estado !== 'conectado' || ENT.teste.estado === 'rodando') return;
+  const { F, db } = ENT.fb;
+  const ref = F.doc(db, 'diagnostico', ENT.uid);
+  const id = ++ENT.idTeste;
+  ENT.teste = { estado: 'rodando', msg: 'Gravando e relendo o documento de teste…' };
+  renderEntregasSeAtivo();
+  ENT.geracao++;
+  const gravacao = F.setDoc(ref, { atualizadoEm: F.serverTimestamp(), por: E.sessao.email, papel: E.sessao.papel });
+  vigiarPendentes();
+  // Desfecho tardio de uma gravação que ficou pendente (sem internet ou sem resposta a tempo).
+  gravacao.then(() => {
+    if (ENT.idTeste === id && ENT.teste.estado === 'pendente') {
+      ENT.teste = { estado: 'ok', msg: 'A gravação de teste pendente foi confirmada pelo banco às ' + fmtHoraEntregas(new Date()) + '.' };
+      renderEntregasSeAtivo();
+    }
+  }, (e) => {
+    if (ENT.idTeste === id && ENT.teste.estado !== 'erro') { ENT.teste = { estado: 'erro', msg: mensagemErroFirestore(e) }; renderEntregasSeAtivo(); }
+  });
+  if (!navigator.onLine) {
+    ENT.teste = { estado: 'pendente', msg: 'Sem internet: a gravação de teste ficou guardada neste aparelho e será enviada quando a conexão voltar.' };
+    return renderEntregasSeAtivo();
+  }
+  try {
+    const confirmada = await Promise.race([gravacao.then(() => true), new Promise((ok) => setTimeout(() => ok(false), 15000))]);
+    if (ENT.idTeste !== id) return;
+    if (!confirmada) {
+      ENT.teste = { estado: 'pendente', msg: 'O banco não confirmou a gravação em 15 segundos. Ela ficou guardada e será enviada assim que possível.' };
+      return;
+    }
+    const snap = await F.getDocFromServer(ref);
+    const d = snap.exists() ? snap.data() : null;
+    const quando = d && d.atualizadoEm && typeof d.atualizadoEm.toDate === 'function' ? d.atualizadoEm.toDate() : null;
+    if (!quando) throw new Error('O documento de teste não voltou na leitura.');
+    if (ENT.idTeste === id) ENT.teste = { estado: 'ok', msg: 'Conexão funcionando: documento gravado e relido no banco às ' + fmtHoraEntregas(quando) + '.' };
+  } catch (e) {
+    if (ENT.idTeste === id) ENT.teste = { estado: 'erro', msg: e && e.code ? mensagemErroFirestore(e) : ((e && e.message) || 'Não foi possível concluir o teste.') };
+  } finally {
+    renderEntregasSeAtivo();
+  }
+}
+
+// Ao sair do sistema: sai também do Firebase (se ele foi carregado) e esquece a sessão de Entregas.
+function sairEntregas() {
+  try { localStorage.removeItem(CHAVE_FB_UID); } catch (_) {}
+  ENT.idTeste++;
+  Object.assign(ENT, { estado: 'inicial', erro: '', uid: '', sessaoGuardada: false, renovado: false, pendentes: false, teste: { estado: '', msg: '' } });
+  if (ENT.fb) ENT.fb.A.signOut(ENT.fb.auth).catch(() => {});
+}
+
+function renderEntregasSeAtivo() {
+  if (E.aba === 'entregas-situacao' && !document.getElementById('app').hidden) renderEntregas();
+}
+
+function renderEntregas() {
+  const box = document.getElementById('painel-entregas-situacao');
+  let h = '<div class="cab-painel"><div><h2>Situação da conexão</h2><p>Conexão deste aparelho com o banco de entregas.</p></div></div>';
+  if (E.preview) {
+    h += '<div class="aviso">' + icone('i-warning') + '<div><b>Entregas não está disponível no preview.</b> O banco de entregas só é usado no painel publicado, com login.</div></div>';
+    box.innerHTML = h;
+    return;
+  }
+  const online = navigator.onLine;
+  const st = ENT.estado;
+  const banco = st === 'conectado' ? ['Conectado', 'pos', ENT.sessaoGuardada ? 'Sessão guardada neste aparelho' : 'Login renovado nesta abertura']
+    : st === 'nao_configurado' ? ['Não configurado', 'neg longo', 'Falta configurar o servidor']
+    : st === 'erro' ? ['Não conectado', 'neg longo', 'Veja o aviso abaixo']
+    : ['Conectando…', 'aten', 'Abrindo o banco de entregas'];
+  h += '<div class="kpis k4">' +
+    kpi('Banco de entregas', banco[0], banco[2], { cls: banco[1], destaque: st === 'conectado' }) +
+    kpi('Usuário', esc(ROTULO_PAPEL[E.sessao.papel] || E.sessao.papel || '—'), esc(E.sessao.email || '—')) +
+    kpi('Internet', online ? 'Online' : 'Offline', online ? 'Este navegador está com internet' : 'As gravações ficam guardadas no aparelho', { cls: online ? 'pos' : 'aten' }) +
+    kpi('Gravações pendentes', ENT.pendentes ? 'Há pendentes' : 'Nenhuma', ENT.pendentes ? 'Serão enviadas quando a conexão voltar' : 'Tudo confirmado pelo banco', { cls: ENT.pendentes ? 'aten' : '' }) +
+    '</div>';
+  if (st === 'nao_configurado' || st === 'erro') {
+    h += '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(ENT.erro || 'Não foi possível conectar ao banco de entregas.') + '</div></div>';
+  }
+  const pode = st === 'conectado' && ENT.teste.estado !== 'rodando';
+  h += '<div class="cartao"><div class="cab"><h3>Testar conexão</h3><small>Grava e relê um documento de teste deste usuário no banco.</small></div>';
+  const t = ENT.teste;
+  if (t.estado === 'rodando') h += '<div class="aviso ok" role="status"><span class="giro mini"></span><div>' + esc(t.msg) + '</div></div>';
+  else if (t.estado === 'ok') h += '<div class="aviso ok" role="status">' + icone('i-check-circle') + '<div>' + esc(t.msg) + '</div></div>';
+  else if (t.estado === 'pendente') h += '<div class="aviso" role="status">' + icone('i-clock') + '<div>' + esc(t.msg) + '</div></div>';
+  else if (t.estado === 'erro') h += '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(t.msg) + '</div></div>';
+  h += '<div class="botoes-inline"><button class="btn" type="button" data-ent-testar' + (pode ? '' : ' disabled') + '>' + icone('i-database') + 'Testar conexão</button>';
+  if (st !== 'conectando') h += '<button class="btn sec" type="button" data-ent-reconectar>' + icone('i-arrows-clockwise') + 'Reconectar</button>';
+  h += '</div></div>';
+  box.innerHTML = h;
+}
+
+function ligarEventosEntregas() {
+  document.getElementById('painel-entregas-situacao').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.entTestar !== undefined) testarConexaoEntregas();
+    else if (b.dataset.entReconectar !== undefined) { ENT.teste = { estado: '', msg: '' }; conectarEntregas(true); }
+  });
+  window.addEventListener('offline', renderEntregasSeAtivo);
+  window.addEventListener('online', () => {
+    renderEntregasSeAtivo();
+    // Voltou a internet: renova o login se estava com a sessão guardada ou sem conexão.
+    if (!E.preview && ENT.fb && localStorage.getItem(CHAVE_TOKEN) && (ENT.estado === 'erro' || ENT.sessaoGuardada)) conectarEntregas(true);
+  });
+}
+
+/* =========================================================================
    Navegação entre abas
    ========================================================================= */
 /* Registro de módulos: fonte única do menu lateral, da subnavegação, das rotas e dos títulos.
@@ -2665,6 +2935,7 @@ const MODULOS = [
       { id: 'custos', nome: 'Custos', icone: 'i-coins' }
     ]
   },
+  { id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', painel: 'entregas-situacao', conferente: true },
   { id: 'importar', nome: 'Importar dados', grupo: 'Sistema', icone: 'i-upload-simple', painel: 'dados' },
   { id: 'config', nome: 'Configurações', grupo: 'Sistema', icone: 'i-gear', painel: 'config', soAdmin: true }
 ];
@@ -2674,15 +2945,26 @@ const ROTAS_ANTIGAS = { semana: 'dashboard/semana', produtos: 'dashboard/produto
 function moduloPorId(id) {
   return MODULOS.find((m) => m.id === id) || null;
 }
+function ehConferente() {
+  return !E.preview && E.sessao.papel === 'conferente';
+}
+// Conferente: só os módulos marcados com conferente:true (hoje, Entregas). soAdmin: só administradores.
+function moduloPermitido(m) {
+  if (ehConferente()) return !!m.conferente;
+  if (m.soAdmin) return ehAdmin();
+  return true;
+}
 // Resolve uma rota ('dashboard/semana', 'importar', hash antigo…) em {modulo, tela, painel, hash}.
 function resolverRota(rota) {
   let r = String(rota || '').replace(/^#/, '');
   if (ROTAS_ANTIGAS[r]) r = ROTAS_ANTIGAS[r];
   const [idMod, idTela] = r.split('/');
   let mod = moduloPorId(idMod);
-  if (!mod || (mod.soAdmin && !ehAdmin())) {
-    // Rota desconhecida ou sem permissão (ex.: usuário comum em #config) → primeira tela do 1º módulo.
-    const m0 = MODULOS[0];
+  if (!mod || !moduloPermitido(mod)) {
+    // Rota desconhecida ou sem permissão (ex.: usuário comum em #config) → primeira tela do 1º módulo
+    // permitido (Dashboard › Semana; para o conferente, Entregas).
+    const m0 = MODULOS.find(moduloPermitido) || MODULOS[0];
+    if (!m0.telas) return { modulo: m0, tela: null, painel: m0.painel, hash: m0.id };
     return { modulo: m0, tela: m0.telas[0].id, painel: m0.telas[0].id, hash: m0.id + '/' + m0.telas[0].id };
   }
   if (mod.telas) {
@@ -2698,9 +2980,9 @@ function desenharMenu() {
   let h = '';
   let grupo = null;
   for (const m of MODULOS) {
-    if (m.grupo !== grupo) { grupo = m.grupo; h += '<div class="side-group">' + esc(grupo) + '</div>'; }
+    if (m.grupo !== grupo) { grupo = m.grupo; h += '<div class="side-group" data-grupo="' + esc(grupo) + '"' + (MODULOS.some((x) => x.grupo === grupo && moduloPermitido(x)) ? '' : ' hidden') + '>' + esc(grupo) + '</div>'; }
     const compat = m.painel ? ' aba" data-aba="' + m.painel : '';
-    h += '<button class="main-tab' + compat + '" type="button" data-modulo="' + m.id + '"' + (m.soAdmin ? ' hidden' : '') + '>' +
+    h += '<button class="main-tab' + compat + '" type="button" data-modulo="' + m.id + '"' + (moduloPermitido(m) ? '' : ' hidden') + '>' +
       icone(m.icone) + '<span>' + esc(m.nome) + '</span></button>';
   }
   document.getElementById('menu-modulos').innerHTML = h;
@@ -2747,6 +3029,11 @@ function renderAbaAtiva() {
   else if (a === 'boletos') renderAguardando('painel-boletos', 'Boletos');
   else if (a === 'custos') renderAguardando('painel-custos', 'Custos');
   else if (a === 'config') renderConfig();
+  else if (a === 'entregas-situacao') {
+    renderEntregas();
+    // Conecta na primeira abertura; depois de erro, tenta de novo ao reabrir (servidor sem configuração: só pelo Reconectar).
+    if (ENT.estado === 'inicial' || ENT.estado === 'erro' || (ENT.estado === 'conectado' && ENT.sessaoGuardada && navigator.onLine)) conectarEntregas();
+  }
   E.sujo[a] = false;
 }
 
@@ -2931,6 +3218,7 @@ function sair(msg) {
   localStorage.removeItem(CHAVE_VALIDADO);
   E.sessao = { email: '', papel: 'usuario', validado: false };
   E.cfg = null;
+  sairEntregas();
   destruirGraficos('');
   mostrarLogin(msg);
 }
@@ -3003,8 +3291,28 @@ function ligarLogin() {
   document.getElementById('btn-trocar-email').addEventListener('click', () => mostrarLogin());
 }
 
+// Conferente: só a sessão (GET /config); nada de /dados/*. Base local zerada.
+async function carregarSoSessao(config) {
+  aplicarConfigResposta(config || await api('/config'));
+  if (!ehConferente()) return false;
+  E.meta = {};
+  definirBruto('vendas', null);
+  definirBruto('compras', null);
+  prepararDados();
+  return true;
+}
+
 async function carregarDadosRemotos() {
-  const [meta, vendas, compras, config] = await Promise.all([api('/dados/meta'), api('/dados/vendas'), api('/dados/compras'), api('/config')]);
+  if (ehConferente() && await carregarSoSessao()) return;
+  let resp;
+  try {
+    resp = await Promise.all([api('/dados/meta'), api('/dados/vendas'), api('/dados/compras'), api('/config')]);
+  } catch (e) {
+    // Papel mudou para conferente desde o último login: o proxy recusa /dados/* (403).
+    if (e.codigo === 'sem_permissao' && await carregarSoSessao()) return;
+    throw e;
+  }
+  const [meta, vendas, compras, config] = resp;
   E.meta = meta || {};
   definirBruto('vendas', vendas);
   definirBruto('compras', compras);
@@ -3050,6 +3358,7 @@ async function iniciar() {
   ligarEventosGerais();
   ligarEventosDados();
   ligarEventosConfig();
+  ligarEventosEntregas();
   ligarLogin();
   await carregarPastas();
   if (typeof window.__MELLPE_PREVIEW__ === 'string') {

@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Regras de segurança do Firestore do módulo Entregas (projeto Firebase "mellpe").
+// Este arquivo é a REFERÊNCIA versionada: a publicação é manual, colando o conteúdo em
+// Firebase console › Firestore Database › Regras › Publicar. Mudou aqui, publique lá.
+//
+// Quem acessa: o login é o do proxy; o proxy emite um custom token do Firebase (POST /auth/firebase-token)
+// com uid = "u_" + sha256(e-mail) e as claims { papel, email }.
+// O papel do usuário (admin | conferente | usuario) chega nas regras em request.auth.token.papel.
+//
+// Etapa 1 (base): só o documento de diagnóstico do botão "Testar conexão".
+// As coleções das próximas etapas (cargas, etiquetas, pedidos, bipagem) serão acrescentadas aqui,
+// usando request.auth.token.papel para decidir quem lê e quem grava.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Padrão: nega tudo o que não estiver liberado explicitamente abaixo.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+
+    // diagnostico/{uid}: cada usuário lê e grava só o próprio documento de teste.
+    match /diagnostico/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

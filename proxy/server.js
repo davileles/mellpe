@@ -10,6 +10,8 @@
  *   upload de dados em UM ÚNICO commit atômico pela Git Data API (todos os meses + meta.json).
  *   Dados: um arquivo por mês, <tipo>/AAAA-MM.json no formato {cols, rows}; meta.json com o
  *   período coberto e quem atualizou.
+ * - Emite custom tokens do Firebase (POST /auth/firebase-token) para o módulo Entregas, cujos
+ *   dados ficam no Firestore. Conta de serviço em FIREBASE_SERVICE_ACCOUNT (JSON), lida sob demanda.
  *
  * Nunca registrar em log tokens, códigos, e-mails tentados ou dados.
  */
@@ -30,6 +32,11 @@ const GITHUB_REPO_DADOS = process.env.GITHUB_REPO_DADOS || '';
 // Branch do repo de dados (opcional). Vazio = branch padrão do repo (descoberto pela API).
 const GITHUB_BRANCH_DADOS = (process.env.GITHUB_BRANCH_DADOS || '').trim();
 const GITHUB_API = 'https://api.github.com';
+// JSON inteiro da conta de serviço do Firebase (custom tokens do módulo Entregas). Lido e
+// validado só na primeira chamada de /auth/firebase-token. Nunca registrar em log.
+const FIREBASE_SERVICE_ACCOUNT = process.env.FIREBASE_SERVICE_ACCOUNT || '';
+const FIREBASE_AUD = 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit';
+const VALIDADE_TOKEN_FIREBASE_S = 3600; // máximo permitido pelo Firebase para o custom token
 const RESEND_API = 'https://api.resend.com/emails';
 
 const lista = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -60,7 +67,8 @@ const COLUNAS = {
 const RE_DATA = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const RE_EMAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
 const RE_COR = /^#[0-9A-Fa-f]{6}$/;
-const PAPEIS = ['admin', 'usuario'];
+// admin: tudo; usuario: painéis e envio de dados; conferente: só o módulo Entregas (sem /dados/*).
+const PAPEIS = ['admin', 'conferente', 'usuario'];
 const MACROS = ['Batata-doce', 'Outros produtos'];
 const TIPOS_REGRA = ['comeca', 'contem', 'palavra'];
 
@@ -437,7 +445,7 @@ function validarConfig(corpo) {
     if (email.length > 254 || !RE_EMAIL.test(email)) throw erro(400, 'Usuário ' + (i + 1) + ': e-mail inválido.');
     if (vistos.has(email)) throw erro(400, 'E-mail repetido na lista: ' + email + '.');
     vistos.add(email);
-    if (!PAPEIS.includes(u.papel)) throw erro(400, 'Usuário ' + email + ': papel inválido.');
+    if (!PAPEIS.includes(u.papel)) throw erro(400, 'Usuário ' + email + ': papel inválido (use admin, conferente ou usuario).');
     return { email, papel: u.papel };
   });
   const admins = new Set(EMAILS_SERVIDOR);
@@ -654,12 +662,69 @@ async function rotaEntrar(req, res) {
 }
 
 // ---------------------------------------------------------------------------
+// Firebase: custom token para o módulo Entregas (Firestore)
+// ---------------------------------------------------------------------------
+// Conta de serviço lida e validada na primeira chamada; fica só em memória.
+let contaFirebase = null; // {email, chave (KeyObject)} | false (inválida/ausente)
+
+function obterContaFirebase() {
+  if (contaFirebase !== null) return contaFirebase || null;
+  contaFirebase = false;
+  if (!FIREBASE_SERVICE_ACCOUNT.trim()) {
+    console.error('[mellpe] FIREBASE_SERVICE_ACCOUNT não definida: /auth/firebase-token indisponível.');
+    return null;
+  }
+  try {
+    const j = JSON.parse(FIREBASE_SERVICE_ACCOUNT);
+    const email = typeof j.client_email === 'string' ? j.client_email.trim() : '';
+    // A chave pode vir com "\n" literais (colada numa linha só) ou com quebras reais.
+    const pem = typeof j.private_key === 'string' ? j.private_key.replace(/\\n/g, '\n') : '';
+    if (!email || !pem) throw new Error('faltam campos');
+    const chave = crypto.createPrivateKey({ key: pem, format: 'pem' });
+    if (chave.asymmetricKeyType !== 'rsa') throw new Error('chave não RSA');
+    contaFirebase = { email, chave };
+    return contaFirebase;
+  } catch (_) {
+    // Nunca logar o conteúdo da variável.
+    console.error('[mellpe] FIREBASE_SERVICE_ACCOUNT inválida (JSON ou chave privada): /auth/firebase-token indisponível.');
+    return null;
+  }
+}
+
+// uid estável por e-mail, sem expor o e-mail como identificador.
+function uidFirebase(email) {
+  return 'u_' + crypto.createHash('sha256').update(String(email).toLowerCase()).digest('hex').slice(0, 40);
+}
+
+// Custom token do Firebase (JWT RS256), no formato da documentação oficial
+// ("Create custom tokens using a third-party JWT library").
+function criarTokenFirebase(conta, uid, claims) {
+  const iat = Math.floor(Date.now() / 1000);
+  const exp = iat + VALIDADE_TOKEN_FIREBASE_S;
+  const cab = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const corpo = b64url(JSON.stringify({ iss: conta.email, sub: conta.email, aud: FIREBASE_AUD, iat, exp, uid, claims }));
+  const assinatura = b64url(crypto.sign('RSA-SHA256', Buffer.from(cab + '.' + corpo), conta.chave));
+  return { token: cab + '.' + corpo + '.' + assinatura, exp };
+}
+
+async function rotaTokenFirebase(req, res, s) {
+  const conta = obterContaFirebase();
+  if (!conta) {
+    return responder(req, res, 503, { erro: 'firebase_indisponivel', mensagem: 'A conexão com o banco de entregas não está configurada.' });
+  }
+  const uid = uidFirebase(s.email);
+  const { token, exp } = criarTokenFirebase(conta, uid, { papel: s.papel, email: s.email });
+  responder(req, res, 200, { token, uid, expiraEm: new Date(exp * 1000).toISOString() });
+}
+
+// ---------------------------------------------------------------------------
 // Rotas de configuração
 // ---------------------------------------------------------------------------
 function configParaSessao(s) {
   const c = s.config;
   const sessao = { email: s.email, papel: s.papel, validado: s.validado };
   if (s.papel === 'admin') return Object.assign({}, c, { emailsServidor: EMAILS_SERVIDOR, sessao });
+  if (s.papel === 'conferente') return { sessao }; // conferente não vê parâmetros, grupos nem usuários
   return { parametros: c.parametros, grupos: c.grupos, sessao };
 }
 
@@ -874,9 +939,14 @@ async function tratar(req, res) {
   if (req.method === 'POST' && caminho === '/auth/verificar-codigo') return rotaVerificarCodigo(req, res);
   if (req.method === 'POST' && caminho === '/auth/entrar') return rotaEntrar(req, res);
 
-  if (caminho === '/config' || caminho.startsWith('/dados/')) {
+  if (caminho === '/config' || caminho.startsWith('/dados/') || caminho === '/auth/firebase-token') {
     const s = await sessaoDe(req);
     if (!s) return responder(req, res, 401, { erro: 'Sessão inválida ou expirada.' });
+
+    if (caminho === '/auth/firebase-token') {
+      if (req.method === 'POST') return rotaTokenFirebase(req, res, s);
+      return responder(req, res, 405, { erro: 'Método não permitido.' });
+    }
 
     if (caminho === '/config') {
       if (req.method === 'GET') return responder(req, res, 200, configParaSessao(s));
@@ -884,6 +954,10 @@ async function tratar(req, res) {
       return responder(req, res, 405, { erro: 'Método não permitido.' });
     }
 
+    // Conferente só usa o módulo Entregas: nada de /dados/* (nem leitura).
+    if (s.papel === 'conferente') {
+      return responder(req, res, 403, { erro: 'sem_permissao', mensagem: 'Seu perfil não tem acesso a esses dados.' });
+    }
     if (!repoConfigurado()) throw erro(500, 'Repositório de dados não configurado.');
     if (req.method === 'GET' && caminho === '/dados/meta') return responder(req, res, 200, await metaCoerente());
     const m = /^\/dados\/([a-z]+)$/.exec(caminho);
