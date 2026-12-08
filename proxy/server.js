@@ -667,6 +667,96 @@ async function rotaEntrar(req, res) {
 // Conta de serviço lida e validada na primeira chamada; fica só em memória.
 let contaFirebase = null; // {email, chave (KeyObject)} | false (inválida/ausente)
 
+// Monta a conta a partir de client_email + private_key; devolve {conta} ou {etapa} da falha.
+function montarContaFirebase(emailBruto, chaveBruta) {
+  const email = typeof emailBruto === 'string' ? emailBruto.trim() : '';
+  // A chave pode vir com "\n" literais (colada numa linha só) ou com quebras reais (inclusive \r\n).
+  const pem = typeof chaveBruta === 'string'
+    ? chaveBruta.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n').trim()
+    : '';
+  if (!email || !pem) return { etapa: 'campos' };
+  try {
+    const chave = crypto.createPrivateKey({ key: pem, format: 'pem' });
+    if (chave.asymmetricKeyType !== 'rsa') return { etapa: 'chave' };
+    return { conta: { email, chave } };
+  } catch (_) {
+    return { etapa: 'chave' };
+  }
+}
+
+// Lê FIREBASE_SERVICE_ACCOUNT de forma tolerante. Tenta, nesta ordem: JSON direto (já sem BOM,
+// espaços e aspas em volta), base64 (padrão ou url-safe) e extração por expressão regular
+// (JSON com quebras de linha reais dentro das strings, que o JSON.parse recusa).
+// Devolve {conta, caminho} ou {etapa} = até onde chegou ('json' | 'campos' | 'chave').
+function lerContaFirebase(bruto) {
+  const ORDEM = { json: 0, campos: 1, chave: 2 };
+  let etapa = 'json';
+  const anotar = (e) => { if (ORDEM[e] > ORDEM[etapa]) etapa = e; };
+  const tirarBom = (t) => String(t).replace(/^﻿/, '').trim();
+
+  let v = tirarBom(bruto);
+  let caminho = 'json';
+  // Valor inteiro entre aspas simples.
+  if (v.length >= 2 && v[0] === "'" && v[v.length - 1] === "'") {
+    v = tirarBom(v.slice(1, -1));
+    caminho = 'aspas';
+  } else if (v.length >= 2 && v.startsWith('"{') && v[v.length - 1] === '"') {
+    // String JSON com o JSON escapado dentro ("{\"type\":...}").
+    try {
+      const interno = JSON.parse(v);
+      if (typeof interno === 'string') v = tirarBom(interno);
+    } catch (_) {
+      v = tirarBom(v.slice(1, -1).replace(/\\"/g, '"'));
+    }
+    caminho = 'aspas';
+  }
+
+  const deObjeto = (j, cam) => {
+    if (!j || typeof j !== 'object') return null;
+    const r = montarContaFirebase(j.client_email, j.private_key);
+    if (r.conta) return { conta: r.conta, caminho: cam };
+    anotar(r.etapa);
+    return null;
+  };
+  const porRegex = (t, cam) => {
+    const me = /"client_email"\s*:\s*"([^"]+)"/.exec(t);
+    const mk = /"private_key"\s*:\s*"([\s\S]*?)"\s*[,}]/.exec(t);
+    if (!me && !mk) return null;
+    const r = montarContaFirebase(me ? me[1] : '', mk ? mk[1] : '');
+    if (r.conta) return { conta: r.conta, caminho: cam };
+    anotar(r.etapa);
+    return null;
+  };
+
+  // 1) JSON direto.
+  try {
+    const ok = deObjeto(JSON.parse(v), caminho);
+    if (ok) return ok;
+  } catch (_) { /* segue para as próximas tentativas */ }
+
+  // 2) base64 (padrão ou url-safe), só se não parece JSON.
+  if (!v.startsWith('{')) {
+    const limpo = v.replace(/\s+/g, '');
+    if (limpo && /^[A-Za-z0-9+/_-]+={0,2}$/.test(limpo)) {
+      const texto = tirarBom(Buffer.from(limpo.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+      if (texto.startsWith('{')) {
+        try {
+          const ok = deObjeto(JSON.parse(texto), 'base64');
+          if (ok) return ok;
+        } catch (_) {
+          const ok = porRegex(texto, 'base64');
+          if (ok) return ok;
+        }
+      }
+    }
+  }
+
+  // 3) Expressão regular sobre o texto (quebras de linha reais dentro das strings).
+  const ok = porRegex(v, 'regex');
+  if (ok) return ok;
+  return { etapa };
+}
+
 function obterContaFirebase() {
   if (contaFirebase !== null) return contaFirebase || null;
   contaFirebase = false;
@@ -674,21 +764,26 @@ function obterContaFirebase() {
     console.error('[mellpe] FIREBASE_SERVICE_ACCOUNT não definida: /auth/firebase-token indisponível.');
     return null;
   }
-  try {
-    const j = JSON.parse(FIREBASE_SERVICE_ACCOUNT);
-    const email = typeof j.client_email === 'string' ? j.client_email.trim() : '';
-    // A chave pode vir com "\n" literais (colada numa linha só) ou com quebras reais.
-    const pem = typeof j.private_key === 'string' ? j.private_key.replace(/\\n/g, '\n') : '';
-    if (!email || !pem) throw new Error('faltam campos');
-    const chave = crypto.createPrivateKey({ key: pem, format: 'pem' });
-    if (chave.asymmetricKeyType !== 'rsa') throw new Error('chave não RSA');
-    contaFirebase = { email, chave };
+  const r = lerContaFirebase(FIREBASE_SERVICE_ACCOUNT);
+  if (r.conta) {
+    contaFirebase = r.conta;
+    console.log('[mellpe] Conta de serviço do Firebase carregada (caminho: ' + r.caminho + ').');
     return contaFirebase;
-  } catch (_) {
-    // Nunca logar o conteúdo da variável.
-    console.error('[mellpe] FIREBASE_SERVICE_ACCOUNT inválida (JSON ou chave privada): /auth/firebase-token indisponível.');
-    return null;
   }
+  // Diagnóstico só com metadados: nunca o conteúdo, trechos, e-mail ou chave.
+  const v = FIREBASE_SERVICE_ACCOUNT;
+  const sv = v.replace(/^﻿/, '').trim();
+  console.error('[mellpe] FIREBASE_SERVICE_ACCOUNT inválida: /auth/firebase-token indisponível. Diagnóstico: ' +
+    JSON.stringify({
+      tamanho: v.length,
+      comecaComChave: sv.startsWith('{'),
+      temPrivateKey: v.includes('"private_key"'),
+      temBeginPrivateKey: v.includes('BEGIN PRIVATE KEY'),
+      temClientEmail: v.includes('"client_email"'),
+      quebrasDeLinha: (v.match(/\n/g) || []).length,
+      etapa: r.etapa,
+    }));
+  return null;
 }
 
 // uid estável por e-mail, sem expor o e-mail como identificador.
