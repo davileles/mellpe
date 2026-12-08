@@ -6387,7 +6387,8 @@ function ligarEventosDiferencas() {
    Tela: {id, nome, icone, painel?, papeis?}. painel = id do painel (padrão: o próprio id);
    papeis = papéis que veem a tela (ausente = todos os que veem o módulo). telaPadrao = tela aberta
    pela rota do módulo sozinha (se permitida; senão a 1ª permitida). Telas em ordem alfabética do nome
-   quando não houver ordem de uso (Entregas). Módulos do grupo em ordem alfabética.
+   quando não houver ordem de uso (Entregas). Módulos do grupo em ordem alfabética,
+   com o Dashboard sempre por último.
    inicial:true = módulo da rota padrão (rota vazia, desconhecida ou sem permissão), se permitido.
    banco:true = módulo que usa o banco de entregas (Firestore): abrir conecta e carrega os dados. */
 const MODULOS = [
@@ -6400,6 +6401,15 @@ const MODULOS = [
     ]
   },
   {
+    id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, banco: true, telaPadrao: 'cargas',
+    telas: [
+      { id: 'cargas', nome: 'Cargas', icone: 'i-package', painel: 'entregas-cargas', papeis: ['admin', 'usuario'] },
+      { id: 'diferencas', nome: 'Diferenças', icone: 'i-scales', painel: 'entregas-diferencas', papeis: ['admin', 'usuario'] },
+      { id: 'pedidos', nome: 'Pedidos', icone: 'i-list-checks', painel: 'entregas-pedidos' },
+      { id: 'situacao', nome: 'Situação', icone: 'i-database', painel: 'entregas-situacao' }
+    ]
+  },
+  {
     id: 'dashboard', nome: 'Dashboard', grupo: 'Módulos', icone: 'i-chart-bar', inicial: true,
     telas: [
       { id: 'semana', nome: 'Semana', icone: 'i-calendar-blank' },
@@ -6407,15 +6417,6 @@ const MODULOS = [
       { id: 'clientes', nome: 'Clientes', icone: 'i-users' },
       { id: 'boletos', nome: 'Boletos', icone: 'i-receipt' },
       { id: 'custos', nome: 'Custos', icone: 'i-coins' }
-    ]
-  },
-  {
-    id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, banco: true, telaPadrao: 'cargas',
-    telas: [
-      { id: 'cargas', nome: 'Cargas', icone: 'i-package', painel: 'entregas-cargas', papeis: ['admin', 'usuario'] },
-      { id: 'diferencas', nome: 'Diferenças', icone: 'i-scales', painel: 'entregas-diferencas', papeis: ['admin', 'usuario'] },
-      { id: 'pedidos', nome: 'Pedidos', icone: 'i-list-checks', painel: 'entregas-pedidos' },
-      { id: 'situacao', nome: 'Situação', icone: 'i-database', painel: 'entregas-situacao' }
     ]
   },
   { id: 'importar', nome: 'Importar dados', grupo: 'Sistema', icone: 'i-upload-simple', painel: 'dados' },
