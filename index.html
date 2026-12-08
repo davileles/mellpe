@@ -632,6 +632,39 @@ body.com-folha{overflow:hidden}
   .item-ped-num b{font-size:16px}
   #tab-leituras td.cel-acoes .btn{width:100%}
 }
+/* ══ ENTREGAS — etapa 4: Diferenças (vendido × entregue, corrigido na A2) ══ */
+.txt-mais{color:var(--amber-txt);font-weight:700}
+.dif-filtros-topo{align-items:flex-end}
+.dif-filtros-topo .campo-dia{margin:0;flex:0 0 160px}
+.dif-filtros-topo .campo-dia input{width:100%}
+.dif-lista{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.dif-card{border-left:4px solid var(--amber);margin:0}
+.dif-card.corrigido{border-left-color:var(--green)}
+.dif-topo{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.dif-id{min-width:0}
+.dif-id h3{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.dif-id small{font-size:11.5px;color:var(--muted);font-weight:600}
+.dif-topo .selos{margin-top:0}
+.dif-tab tr.dif-igual td{color:var(--muted)}
+.dif-tab tr.dif-igual td b{font-weight:600}
+.dif-tab tr.dif-sub td{white-space:normal;font-size:12.5px;background:var(--card-deep)}
+.dif-tab tr.dif-sub td>span{vertical-align:middle}
+.dif-tab tr.dif-sub .ic{width:14px;height:14px;vertical-align:middle;margin-right:4px;color:var(--muted)}
+.dif-tab tr.dif-sub span .ic{margin:0 3px}
+.dif-tab tr.dif-sem-item td{background:var(--red-dim)}
+.dif-zero{color:var(--muted)}
+.dif-iguais{margin-top:4px}
+.dif-origem{font-size:11.5px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.dif-origem b{color:var(--text)}
+.rot-mini{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+.dif-corrigido{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+@media (max-width:640px){
+  .dif-filtros-topo .campo-dia{flex:1 1 calc(50% - 5px);min-width:0}
+  .dif-tab tr.dif-sub{display:block;grid-template-columns:none;background:var(--card-deep)}
+  .dif-tab tr.dif-sub td{background:none}
+  .dif-tab tr.dif-sem-item{background:var(--red-dim)}
+  .dif-acoes .btn{flex:1 1 140px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -692,6 +725,8 @@ body.com-folha{overflow:hidden}
 <symbol id="i-device-mobile" viewBox="0 0 256 256"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></symbol>
 <symbol id="i-seal-check" viewBox="0 0 256 256"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></symbol>
 <symbol id="i-tag-simple" viewBox="0 0 256 256"><path d="M246.66,123.56,201,55.13A15.94,15.94,0,0,0,187.72,48H40A16,16,0,0,0,24,64V192a16,16,0,0,0,16,16H187.72A16,16,0,0,0,201,200.88l45.63-68.44A8,8,0,0,0,246.66,123.56ZM187.72,192H40V64H187.72l42.66,64Z"/></symbol>
+<symbol id="i-scales" viewBox="0 0 256 256"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
 </defs></svg>
 
 <!-- Tela de login -->
@@ -767,6 +802,7 @@ body.com-folha{overflow:hidden}
           <div class="cab-modulo"><h1 id="titulo-modulo-entregas">Entregas</h1><p>Cargas recebidas, lotes, etiquetas, pedidos e conferência da entrega.</p></div>
           <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas de Entregas" data-subnav="entregas"></div></div>
           <section id="painel-entregas-cargas" class="painel" data-painel="entregas-cargas" role="tabpanel" hidden></section>
+          <section id="painel-entregas-diferencas" class="painel" data-painel="entregas-diferencas" role="tabpanel" hidden></section>
           <section id="painel-entregas-pedidos" class="painel" data-painel="entregas-pedidos" role="tabpanel" hidden></section>
           <section id="painel-entregas-situacao" class="painel" data-painel="entregas-situacao" role="tabpanel"></section>
         </section>
@@ -841,11 +877,13 @@ const CUSTO_POR_VOLUME_PADRAO = 10;
 // Etiqueta do lote, unidades das linhas da carga (ordem alfabética), janela da lista de cargas recentes,
 // janela dos pedidos pendentes de dias anteriores, o que fazer quando a conferência passa do saldo do
 // lote e o derivado da senha de liberação (null = não definida; o texto da senha nunca chega aqui).
+// diasDiferencasMax = maior período (em dias) de uma consulta da lista de diferenças (etapa 4).
 const ENTREGAS_PADRAO = {
   etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
   unidades: ['CX', 'KG', 'SC'],
   diasCargasRecentes: 30,
   diasPedidosAnteriores: 7,
+  diasDiferencasMax: 31,
   saldoNegativo: 'avisar',
   liberacao: null
 };
@@ -886,6 +924,7 @@ function completarEntregas(e) {
     unidades: unidades.length ? unidades : p.unidades,
     diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes,
     diasPedidosAnteriores: Number.isInteger(e.diasPedidosAnteriores) && e.diasPedidosAnteriores >= 1 && e.diasPedidosAnteriores <= 60 ? e.diasPedidosAnteriores : p.diasPedidosAnteriores,
+    diasDiferencasMax: Number.isInteger(e.diasDiferencasMax) && e.diasDiferencasMax >= 1 && e.diasDiferencasMax <= 92 ? e.diasDiferencasMax : p.diasDiferencasMax,
     saldoNegativo: MODOS_SALDO_NEGATIVO.includes(e.saldoNegativo) ? e.saldoNegativo : p.saldoNegativo,
     liberacao: liberacaoValida(e.liberacao) ? { sal: e.liberacao.sal, hash: e.liberacao.hash, iter: e.liberacao.iter } : null
   };
@@ -2760,9 +2799,10 @@ function cartaoEntregas() {
     '<p class="ajuda">A tela Cargas abre com as cargas desses últimos dias; "Carregar cargas anteriores" busca mais um período do mesmo tamanho.</p>';
   h += '<h4 class="sub-cfg">Pedidos e conferência</h4><div class="grade-cfg">' +
     '<label class="campo"><span>Pendentes de dias anteriores (dias)</span><input type="number" id="cfg-ent-dias-ped" min="1" max="60" step="1" inputmode="numeric" value="' + en.diasPedidosAnteriores + '"' + dis + '></label>' +
+    '<label class="campo"><span>Diferenças: período máximo por consulta (dias)</span><input type="number" id="cfg-ent-dias-dif" min="1" max="92" step="1" inputmode="numeric" value="' + en.diasDiferencasMax + '"' + dis + '></label>' +
     '<label class="campo"><span>Leitura que passa do saldo do lote</span><select id="cfg-ent-saldo-neg"' + dis + '>' +
     [['avisar', 'Avisar e deixar seguir'], ['bloquear', 'Bloquear a leitura']].map((o) => '<option value="' + o[0] + '"' + (en.saldoNegativo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
-    '<p class="ajuda">"Dias anteriores" em Pedidos busca os pedidos não entregues desse período. O saldo do lote pode ficar negativo na conferência (o físico manda); com "Bloquear", a leitura que passa do saldo é recusada no aparelho.</p>';
+    '<p class="ajuda">"Dias anteriores" em Pedidos busca os pedidos não entregues desse período. A tela Diferenças consulta no máximo o período indicado de cada vez (de 1 a 92 dias). O saldo do lote pode ficar negativo na conferência (o físico manda); com "Bloquear", a leitura que passa do saldo é recusada no aparelho.</p>';
   h += '<h4 class="sub-cfg">Senha de liberação</h4><div class="senha-lib"><span class="selo ' + (en.senhaLiberacao === '' ? 'selo-revisar' : en.senhaLiberacao || en.liberacao ? 'selo-entregue' : 'selo-neutro') + '" data-senha-estado>' + estadoSenhaCfg(en) + '</span>' +
     (ed ? '<input type="password" class="sel" id="cfg-ent-senha" autocomplete="off" maxlength="32" placeholder="' + (en.liberacao ? 'Nova senha (4 a 32)' : 'Definir senha (4 a 32)') + '" aria-label="Senha de liberação">' +
       (en.liberacao && en.senhaLiberacao !== '' ? '<button class="btn sec btn-sm" type="button" data-remover-senha>' + icone('i-trash') + 'Remover senha</button>' : '') : '') + '</div>' +
@@ -2896,6 +2936,7 @@ function validarRascunho(cfg) {
     if (new Set(en.unidades).size !== en.unidades.length) return 'Há unidade repetida.';
     if (!Number.isInteger(en.diasCargasRecentes) || en.diasCargasRecentes < 1 || en.diasCargasRecentes > 365) return 'Cargas recentes: informe de 1 a 365 dias.';
     if (!Number.isInteger(en.diasPedidosAnteriores) || en.diasPedidosAnteriores < 1 || en.diasPedidosAnteriores > 60) return 'Pedidos de dias anteriores: informe de 1 a 60 dias.';
+    if (!Number.isInteger(en.diasDiferencasMax) || en.diasDiferencasMax < 1 || en.diasDiferencasMax > 92) return 'Diferenças: informe de 1 a 92 dias por consulta.';
     if (!MODOS_SALDO_NEGATIVO.includes(en.saldoNegativo)) return 'Escolha o que fazer quando a leitura passa do saldo do lote.';
     if (typeof en.senhaLiberacao === 'string' && en.senhaLiberacao !== '' && (en.senhaLiberacao.length < 4 || en.senhaLiberacao.length > 32)) return 'Senha de liberação: de 4 a 32 caracteres.';
   }
@@ -3105,6 +3146,7 @@ function ligarEventosConfig() {
     }
     if (t.id === 'cfg-ent-dias') { E.cfg.entregas.diasCargasRecentes = Number(t.value); return marcarSujo('entregas'); }
     if (t.id === 'cfg-ent-dias-ped') { E.cfg.entregas.diasPedidosAnteriores = Number(t.value); return marcarSujo('entregas'); }
+    if (t.id === 'cfg-ent-dias-dif') { E.cfg.entregas.diasDiferencasMax = Number(t.value); return marcarSujo('entregas'); }
     if (t.id === 'cfg-ent-senha') {
       if (t.value) E.cfg.entregas.senhaLiberacao = t.value; else delete E.cfg.entregas.senhaLiberacao;
       const st = box.querySelector('[data-senha-estado]');
@@ -3344,6 +3386,7 @@ function renderEntregasSeAtivo() {
   if (document.getElementById('app').hidden || !noModuloBanco()) return;
   if (E.aba === 'entregas-situacao') return renderEntregas();
   if (E.aba === 'entregas-pedidos') return renderPedidos(false);
+  if (E.aba === 'entregas-diferencas' && (ENTD.carregado || E.preview)) return renderDiferencas(false);
   if (!ENTD.carregado) return renderTelaEntregas();
   atualizarFaixaConexao();
 }
@@ -3941,6 +3984,7 @@ function renderTelaEntregas() {
   if (E.aba === 'entregas-situacao') return renderEntregas();
   if (E.aba === 'entregas-cargas') return renderCargas();
   if (E.aba === 'entregas-pedidos') return renderPedidos(false);
+  if (E.aba === 'entregas-diferencas') return renderDiferencas(false);
   if (E.aba.indexOf('cadastros-') === 0) return renderCadastros();
 }
 function cabecalhoTela(box, titulo, sub, extra) {
@@ -4755,6 +4799,17 @@ const MAX_OPS_GRAVACAO = 400;      // operações por writeBatch na importação
 const MAX_QTD_LEITURA = 100000;
 const SENHA_MAX_ERROS = 5;         // tentativas erradas seguidas antes da espera
 const SENHA_ESPERA_MS = 30000;
+const CHAVE_SENHA_ESPERA = 'mellpe.entregas.senhaEspera'; // fim da espera após 5 senhas erradas (sobrevive a recarregar)
+// Instante (ms) em que a espera da senha de liberação acaba, guardado no aparelho; 0 = sem espera.
+function lerEsperaSenha() {
+  let v = 0;
+  try { v = Number(localStorage.getItem(CHAVE_SENHA_ESPERA)) || 0; } catch (_) {}
+  const agora = Date.now();
+  return v > agora && v <= agora + SENHA_ESPERA_MS + 1000 ? v : 0;
+}
+function gravarEsperaSenha(ate) {
+  try { if (ate) localStorage.setItem(CHAVE_SENHA_ESPERA, String(ate)); else localStorage.removeItem(CHAVE_SENHA_ESPERA); } catch (_) {}
+}
 const FILTROS_PEDIDO = [
   { id: 'todos', nome: 'Todos' },
   { id: 'entregue', nome: 'Entregue' },
@@ -4783,7 +4838,7 @@ const PED = {
   retorno: null,             // {tipo: ok|erro|info, texto, semEtiqueta?}
   teclado: false,            // teclado virtual ligado no campo de leitura (aparelhos de toque)
   senhaErros: 0,
-  senhaEsperaAte: 0,
+  senhaEsperaAte: lerEsperaSenha(), // guardado no localStorage: recarregar a página não zera a espera
   camera: null,              // {stream, ativo}
   leitor: null               // <input> de leitura (persistente entre redesenhos)
 };
@@ -4968,29 +5023,74 @@ function leiturasDoPedido(n) {
 function leituraPendente(l) {
   return PED.pendLeit.has(l.id) || PED.pendExtra.has(l.id);
 }
-// Entregue por item = soma das leituras não desfeitas; situação; selo "revisar".
+// Ordem determinística das leituras (hora do aparelho e id): mesma entrada → mesmo resultado em qualquer aparelho.
+function ordemLeituras(a, b) {
+  return (Number(a.emAparelho) || 0) - (Number(b.emAparelho) || 0) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+}
 function estadoPedido(p) {
-  const ls = leiturasDoPedido(p.numero);
-  const validas = ls.filter((l) => !l.desfeita);
-  const porItem = new Map();
-  const liberados = new Set();
-  for (const l of validas) {
-    porItem.set(l.itemChave, (porItem.get(l.itemChave) || 0) + (Number(l.quantidade) || 0));
-    if (l.liberado) liberados.add(l.itemChave);
+  return calcularEstadoPedido(p, leiturasDoPedido(p.numero));
+}
+// Fonte única do cálculo do pedido (tela Pedidos, conferência e Diferenças).
+// Associação EFETIVA de cada leitura não desfeita a um item atual do pedido (calculada no aparelho; nada é
+// regravado): (a) item com a mesma chave; (b) senão, item com o produto ENTREGUE (loteProdutoNome) e a mesma
+// unidade; (c) senão, item com o produto que ela contava antes (itemProd) e a mesma unidade — em (b) e (c),
+// prefere fornecedor/cidade iguais ao produtor/origem da leitura, depois o item que ainda tem falta, depois
+// a ordem dos itens; (d) senão, leitura SEM ITEM (entregue a mais, fora do "X de Y").
+// Primeiro todas as (a), depois as demais na ordem de ordemLeituras.
+function calcularEstadoPedido(p, ls) {
+  const validas = ls.filter((l) => !l.desfeita).sort(ordemLeituras);
+  const itens = (p.itens || []).map((it, i) => Object.assign({}, it, { ordem: i, nProd: normalizarTexto(it.prod), nUn: normalizarTexto(it.un), nForn: normalizarTexto(it.forn), nCid: normalizarTexto(it.cid),
+    entregue: 0, leituras: [], liberado: false }));
+  const porChave = new Map(itens.map((i) => [i.chave, i]));
+  const assoc = new Map(); // id da leitura → item efetivo (null = sem item)
+  const soma = (it, l) => { it.entregue = arred3(it.entregue + (Number(l.quantidade) || 0)); it.leituras.push(l); if (l.liberado) it.liberado = true; assoc.set(l.id, it); };
+  const resto = [];
+  for (const l of validas) { const it = porChave.get(l.itemChave); if (it) soma(it, l); else resto.push(l); }
+  const semItem = [];
+  for (const l of resto) {
+    const un = normalizarTexto(l.unidade), np = normalizarTexto(l.produtorNome), no = normalizarTexto(l.origemNome);
+    const escolher = (nome) => {
+      const n = normalizarTexto(nome);
+      if (!n) return null;
+      const cand = itens.filter((i) => i.nProd === n && (i.nUn === un || !i.nUn || !un));
+      if (!cand.length) return null;
+      const pont = (i) => (np && i.nForn === np ? 2 : 0) + (no && i.nCid === no ? 1 : 0);
+      const falta = (i) => (i.entregue < (Number(i.qtVendida) || 0) ? 1 : 0);
+      cand.sort((a, b) => pont(b) - pont(a) || falta(b) - falta(a) || a.ordem - b.ordem);
+      return cand[0];
+    };
+    const it = escolher(l.loteProdutoNome) || escolher(l.itemProd);
+    if (it) soma(it, l); else { semItem.push(l); assoc.set(l.id, null); }
   }
-  const itens = (p.itens || []).map((it) => {
-    const v = Number(it.qtVendida) || 0, ent = porItem.get(it.chave) || 0;
-    return Object.assign({}, it, { entregue: ent, falta: Math.max(0, arred3(v - ent)), excedido: Math.max(0, arred3(ent - v)) });
-  });
-  const chaves = new Set(itens.map((i) => i.chave));
-  const removidas = validas.filter((l) => !chaves.has(l.itemChave));
+  for (const it of itens) {
+    const v = Number(it.qtVendida) || 0;
+    it.falta = Math.max(0, arred3(v - it.entregue));
+    it.excedido = Math.max(0, arred3(it.entregue - v));
+  }
   const vendido = arred3(itens.reduce((s, i) => s + (Number(i.qtVendida) || 0), 0));
-  const entregue = arred3(validas.reduce((s, l) => s + (Number(l.quantidade) || 0), 0));
+  const entregue = arred3(itens.reduce((s, i) => s + i.entregue, 0));
+  const entregueNoVendido = arred3(itens.reduce((s, i) => s + Math.min(i.entregue, Number(i.qtVendida) || 0), 0));
+  const aMais = arred3(itens.reduce((s, i) => s + i.excedido, 0));
+  const semItemQtd = arred3(semItem.reduce((s, l) => s + (Number(l.quantidade) || 0), 0));
   const falta = arred3(itens.reduce((s, i) => s + i.falta, 0));
   const situacao = p.fechado && p.fechadoTipo === 'entregue' ? 'entregue' : (validas.length || p.fechadoTipo === 'parcial') ? 'parcial' : 'pendente';
-  const excessoSemLiberacao = itens.some((i) => i.excedido > 0 && !liberados.has(i.chave));
-  return { itens, leituras: ls, validas, removidas, vendido, entregue, falta, situacao, revisar: !!p.revisar || excessoSemLiberacao, excessoSemLiberacao,
-    pendentes: ls.filter(leituraPendente).length };
+  const excessoSemLiberacao = itens.some((i) => i.excedido > 0 && !i.liberado);
+  return { itens, leituras: ls.slice().sort((a, b) => ordemLeituras(b, a)), validas, semItem, semItemQtd, assoc, vendido, entregue, entregueNoVendido, aMais, falta, situacao,
+    revisar: !!p.revisar || excessoSemLiberacao, excessoSemLiberacao, pendentes: ls.filter(leituraPendente).length };
+}
+// Item efetivo de uma leitura (undefined = desfeita; null = sem item) e substituição efetiva.
+function itemEfetivo(est, l) {
+  return est.assoc.get(l.id);
+}
+function substituicaoEfetiva(est, l) {
+  const it = est.assoc.get(l.id);
+  return !!it && normalizarTexto(l.loteProdutoNome) !== it.nProd;
+}
+// "X de Y · faltam Z" sempre coerente (X + Z = Y); o que passou do vendido e o que não tem item vão à parte.
+function textoVolumesPedido(est) {
+  return '<b>' + volume(est.entregueNoVendido) + '</b> de ' + volume(est.vendido) + ' volumes' + (est.falta > 0 ? ' · faltam ' + volume(est.falta) : '') +
+    (est.aMais > 0 ? ' · <span class="txt-mais">+' + volume(est.aMais) + ' a mais</span>' : '') +
+    (est.semItemQtd > 0 ? ' · <span class="txt-mais">' + volume(est.semItemQtd) + ' sem item</span>' : '');
 }
 const ROTULO_SITUACAO = { entregue: 'Entregue', parcial: 'Parcial', pendente: 'Pendente' };
 function seloSituacao(s) {
@@ -5002,11 +5102,12 @@ function selosPedido(p, est) {
   if (est.revisar) h += '<span class="selo selo-revisar" title="' + (est.excessoSemLiberacao ? 'Entregue passou do vendido sem liberação' : 'Os itens mudaram na A2 depois de haver leitura') + '">' + icone('i-warning') + 'revisar</span>';
   if (p.foraDoArquivo) h += '<span class="selo selo-fora" title="Não veio na última importação que cobriu este dia">fora do arquivo</span>';
   if (est.pendentes) h += '<span class="selo selo-neutro">' + icone('i-clock') + est.pendentes + ' aguardando envio</span>';
-  return h;
+  return h + seloDiferencaHtml(p, est);
 }
-function barraProgresso(ent, vend) {
-  const fr = vend > 0 ? Math.min(1, ent / vend) : (ent > 0 ? 1 : 0);
-  const cls = ent > vend + 1e-9 ? ' excedido' : fr >= 1 ? ' completo' : '';
+// ent = entregue dentro do vendido (limitado); extra > 0 = houve entrega além do vendido/sem item.
+function barraProgresso(ent, vend, extra) {
+  const fr = vend > 0 ? Math.min(1, ent / vend) : (ent > 0 || extra > 0 ? 1 : 0);
+  const cls = (ent > vend + 1e-9 || (extra > 0 && fr >= 1)) ? ' excedido' : fr >= 1 ? ' completo' : '';
   return '<div class="progresso' + cls + '" role="img" aria-label="' + volume(ent) + ' de ' + volume(vend) + '"><span style="width:' + Math.round(fr * 100) + '%"></span></div>';
 }
 
@@ -5057,7 +5158,8 @@ function sairPedidos() {
   pararCamera();
   Object.assign(PED, { dia: null, diaDados: null, pedidos: new Map(), leituras: new Map(), pendPed: new Set(), pendLeit: new Set(), extraPedidos: new Map(), extraLeituras: new Map(),
     pendExtra: new Set(), prontoDia: { ped: false, leit: false }, erro: '', segmento: 'dia', filtro: 'todos', busca: '', anteriores: null, carregandoAnteriores: false,
-    vista: { tipo: 'lista' }, retorno: null, senhaErros: 0, senhaEsperaAte: 0 });
+    vista: { tipo: 'lista' }, retorno: null, senhaErros: 0, senhaEsperaAte: lerEsperaSenha() });
+  Object.assign(DIF, { de: null, ate: null, consulta: null, consultadoEm: 0, pedidos: new Map(), leituras: new Map(), carregando: false, erro: '', filtro: 'pendentes', busca: '', abertos: new Set(), pend: new Set() });
 }
 // Pedidos não entregues de dias anteriores (sob demanda): data >= hoje − N, filtrados no aparelho.
 async function buscarAnteriores() {
@@ -5189,12 +5291,12 @@ function avisoListaPedidosHtml() {
   return h;
 }
 function kpisPedidosHtml(todos) {
-  let vend = 0, ent = 0, falta = 0;
-  for (const x of todos) { vend += x.est.vendido; ent += x.est.entregue; falta += x.est.falta; }
+  let vend = 0, ent = 0, falta = 0, extra = 0;
+  for (const x of todos) { vend += x.est.vendido; ent += x.est.entregueNoVendido; falta += x.est.falta; extra += x.est.aMais + x.est.semItemQtd; }
   return '<div class="kpis k4">' +
     kpi('Pedidos', inteiro(todos.length), fmtData(PED.dia)) +
     kpi('Volumes vendidos', volume(vend), 'no arquivo de vendas') +
-    kpi('Entregues', volume(ent), 'leituras confirmadas', { destaque: true }) +
+    kpi('Entregues', volume(ent), extra > 0 ? '+' + volume(extra) + ' além do vendido ou sem item' : 'leituras confirmadas', { destaque: true }) +
     kpi('Faltando', volume(falta), falta > 0 ? 'ainda sem leitura' : 'nada faltando', { cls: falta > 0 ? 'aten' : 'pos' }) + '</div>';
 }
 function filtrosPedidosHtml(todos) {
@@ -5212,8 +5314,8 @@ function cartaoPedidoHtml(p, est, anterior) {
   return '<button class="ped-card" type="button" data-ped-abrir="' + esc(p.numero) + '">' +
     '<span class="ped-card-topo"><span class="cli">' + esc(p.cliente) + '</span><span class="num">nº ' + esc(p.numero) + (anterior ? ' · ' + fmtData(p.data) : '') + '</span></span>' +
     '<span class="selos">' + selosPedido(p, est) + '</span>' +
-    barraProgresso(est.entregue, est.vendido) +
-    '<span class="ped-card-vol"><b>' + volume(est.entregue) + '</b> de ' + volume(est.vendido) + ' volumes' + (est.falta > 0 ? ' · faltam ' + volume(est.falta) : '') + '</span></button>';
+    barraProgresso(est.entregueNoVendido, est.vendido, est.aMais + est.semItemQtd) +
+    '<span class="ped-card-vol">' + textoVolumesPedido(est) + '</span></button>';
 }
 function listaPedidosHtml(todos) {
   if (!PED.prontoDia.ped && !PED.erro) return '<div class="aviso ok" role="status"><span class="giro mini"></span><div>Carregando os pedidos do dia…</div></div>';
@@ -5282,7 +5384,7 @@ function lerDoCampo() {
   if (String(v).trim()) processarCodigo(v);
 }
 function cabConferenciaHtml(p, est) {
-  return '<h2>' + esc(p.cliente) + '</h2><p>Pedido nº ' + esc(p.numero) + ' · ' + fmtData(p.data) + ' · ' + volume(est.entregue) + ' de ' + volume(est.vendido) + ' volumes</p>' +
+  return '<h2>' + esc(p.cliente) + '</h2><p>Pedido nº ' + esc(p.numero) + ' · ' + fmtData(p.data) + ' · ' + textoVolumesPedido(est) + '</p>' +
     '<div class="selos">' + selosPedido(p, est) + '</div>';
 }
 function itensConferenciaHtml(p, est) {
@@ -5293,13 +5395,13 @@ function itensConferenciaHtml(p, est) {
       (it.excedido > 0 ? '<span class="selo selo-revisar">passou ' + volume(it.excedido) + '</span>' : it.falta <= 0 ? '<span class="selo selo-entregue">' + icone('i-check') + 'completo</span>' : '') + '</div>' +
       (it.forn || it.cid ? '<div class="item-ped-orig">' + esc([it.forn, it.cid].filter(Boolean).join(' · ')) + '</div>' : '') +
       '<div class="item-ped-num"><span><small>Vendido</small><b>' + volume(it.qtVendida) + '</b></span><span><small>Entregue</small><b>' + volume(it.entregue) + '</b></span><span><small>Falta</small><b' + (it.falta > 0 ? ' class="aten"' : '') + '>' + volume(it.falta) + '</b></span></div>' +
-      barraProgresso(it.entregue, Number(it.qtVendida) || 0) + '</div>';
+      barraProgresso(Math.min(it.entregue, Number(it.qtVendida) || 0), Number(it.qtVendida) || 0, it.excedido) + '</div>';
   }
-  if (est.removidas.length) {
+  if (est.semItem.length) {
     const porProd = new Map();
-    for (const l of est.removidas) porProd.set(l.itemProd || l.itemChave, (porProd.get(l.itemProd || l.itemChave) || 0) + (Number(l.quantidade) || 0));
+    for (const l of est.semItem) { const k = l.loteProdutoNome || l.itemProd || l.lote; porProd.set(k, (porProd.get(k) || 0) + (Number(l.quantidade) || 0)); }
     for (const [prod, q] of porProd) {
-      h += '<div class="item-ped excedido"><div class="item-ped-topo"><span class="prod">' + esc(prod) + '</span><span class="selo selo-fora">item removido na A2</span></div>' +
+      h += '<div class="item-ped excedido"><div class="item-ped-topo"><span class="prod">' + esc(prod) + '</span><span class="selo selo-fora">entregue sem item no pedido</span></div>' +
         '<div class="item-ped-num"><span><small>Vendido</small><b>0</b></span><span><small>Entregue</small><b>' + volume(q) + '</b></span><span><small>Falta</small><b>0</b></span></div></div>';
     }
   }
@@ -5315,12 +5417,15 @@ function leiturasConferenciaHtml(p, est) {
     const selos = [];
     if (l.desfeita) selos.push('<span class="selo selo-neutro">desfeita</span>');
     if (l.semEtiqueta) selos.push('<span class="selo selo-neutro">sem etiqueta</span>');
-    if (l.substituicao) selos.push('<span class="selo selo-revisar">substituição</span>');
+    const itEf = l.desfeita ? undefined : itemEfetivo(est, l);
+    const subst = l.desfeita ? !!l.substituicao : substituicaoEfetiva(est, l);
+    if (subst) selos.push('<span class="selo selo-revisar">substituição</span>');
+    if (itEf === null) selos.push('<span class="selo selo-fora">sem item no pedido</span>');
     if (l.liberado) selos.push('<span class="selo selo-neutro">' + icone('i-lock-simple') + 'liberado</span>');
     if (leituraPendente(l)) selos.push('<span class="selo selo-neutro">' + icone('i-clock') + 'aguardando envio</span>');
     const pode = !l.desfeita && est.situacao !== 'entregue' && (l.por === eu || admin);
     h += '<tr' + (l.desfeita ? ' class="inativo"' : '') + ' data-leitura="' + esc(l.id) + '"><td data-rot="Lote" class="cel-titulo"><span class="codigo-lote">' + esc(l.lote) + '</span> ' + selos.join(' ') + '</td>' +
-      '<td data-rot="Produto" class="quebra">' + esc(l.loteProdutoNome) + (l.substituicao ? ' <small class="fornecedores">no lugar de ' + esc(l.itemProd) + '</small>' : '') + '</td>' +
+      '<td data-rot="Produto" class="quebra">' + esc(l.loteProdutoNome) + (subst ? ' <small class="fornecedores">no lugar de ' + esc(itEf ? itEf.prod : l.itemProd) + '</small>' : '') + '</td>' +
       '<td data-rot="Qtd." class="n"><b>' + inteiro(l.quantidade) + '</b> ' + esc(l.unidade || '') + '</td>' +
       '<td data-rot="Hora">' + horaCurta(Number(l.emAparelho)) + '</td>' +
       '<td data-rot="Quem" class="quebra"><small>' + esc(l.por || '—') + '</small></td>' +
@@ -5490,6 +5595,7 @@ async function confirmarLeitura() {
   if (arred3(it.entregue + q - (Number(it.qtVendida) || 0)) > 0) {
     const lib = cfgEntregas().liberacao;
     if (!lib) { f.msg = { tipo: 'erro', texto: 'Passar do vendido está bloqueado. Peça ao gerente para definir a senha de liberação em Configurações.' }; vibrar([90, 60, 90]); return renderFolha(); }
+    PED.senhaEsperaAte = Math.max(PED.senhaEsperaAte, lerEsperaSenha());
     if (Date.now() < PED.senhaEsperaAte) { f.msg = { tipo: 'erro', texto: 'Muitas tentativas erradas. Aguarde ' + Math.ceil((PED.senhaEsperaAte - Date.now()) / 1000) + ' s.' }; return renderFolha(); }
     if (!f.senha) { f.msg = { tipo: 'erro', texto: 'Digite a senha de liberação para passar do vendido.' }; renderFolha(); const s = document.getElementById('ped-senha'); if (s) s.focus(); return; }
     f.salvando = true; renderFolha();
@@ -5499,7 +5605,7 @@ async function confirmarLeitura() {
     if (ENTD.folha !== f) return;
     if (!certa) {
       PED.senhaErros++;
-      if (PED.senhaErros >= SENHA_MAX_ERROS) { PED.senhaErros = 0; PED.senhaEsperaAte = Date.now() + SENHA_ESPERA_MS; }
+      if (PED.senhaErros >= SENHA_MAX_ERROS) { PED.senhaErros = 0; PED.senhaEsperaAte = Date.now() + SENHA_ESPERA_MS; gravarEsperaSenha(PED.senhaEsperaAte); }
       f.senha = '';
       f.msg = { tipo: 'erro', texto: Date.now() < PED.senhaEsperaAte ? 'Senha incorreta. Muitas tentativas: aguarde 30 s.' : 'Senha incorreta.' };
       vibrar([90, 60, 90]);
@@ -5607,8 +5713,9 @@ function folhaFecharPedido(f) {
   const est = estadoPedido(p);
   if (est.falta <= 0) {
     return cabFolha('Fechar pedido', 'Pedido nº ' + esc(p.numero) + ' · ' + esc(p.cliente)) +
-      '<p class="ajuda">Todos os itens foram entregues (' + volume(est.entregue) + ' volumes). O pedido será fechado como <b>entregue</b>.</p>' +
-      (est.revisar ? '<div class="aviso">' + icone('i-warning') + '<div>Há itens que passaram do vendido: o pedido continua com o selo "revisar".</div></div>' : '') +
+      '<p class="ajuda">Todos os itens foram entregues (' + volume(est.entregueNoVendido) + ' volumes). O pedido será fechado como <b>entregue</b>.</p>' +
+      (est.excessoSemLiberacao ? '<div class="aviso">' + icone('i-warning') + '<div>Há itens que passaram do vendido: o pedido continua com o selo "revisar".</div></div>' : '') +
+      (est.semItemQtd > 0 ? '<div class="aviso">' + icone('i-warning') + '<div>' + volume(est.semItemQtd) + ' volume(s) entregue(s) sem item correspondente no pedido: aparecem na lista de diferenças.</div></div>' : '') +
       '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Continuar conferindo</button><button class="btn" type="button" data-ped-ok data-ped-fechar-tipo="entregue">' + icone('i-check-circle') + 'Fechar como entregue</button></div>';
   }
   return cabFolha('Entrega parcial?', 'Pedido nº ' + esc(p.numero) + ' · ' + esc(p.cliente)) +
@@ -5898,6 +6005,380 @@ function ligarEventosPedidos() {
 }
 
 /* =========================================================================
+   Módulo Entregas — etapa 4: lista de diferenças vendido × entregue ("corrigido na A2")
+   Só admin e usuário. Consulta sob demanda (get, sem escuta) num período de/até (no máximo
+   config.entregas.diasDiferencasMax dias): pedidos where data >= de e <= ate, leituras where
+   dataPedido >= de e <= ate (uma faixa num campo só, sem índice composto). O cálculo é o mesmo da
+   conferência (calcularEstadoPedido, com a associação efetiva das leituras).
+   Entra na lista o pedido FECHADO (entregue ou parcial) com pelo menos uma diferença: item com
+   entregue ≠ vendido, substituição efetiva (produto entregue ≠ produto do item) ou leitura sem item.
+   "Marcar corrigido na A2" grava no pedido corrigido, corrigidoEm, corrigidoPor e corrigidoResumo
+   (hash das diferenças naquele momento): se as diferenças mudarem depois, o resumo deixa de bater e o
+   pedido volta para Pendentes com o selo "mudou depois da correção".
+   ========================================================================= */
+const FILTROS_DIFERENCA = [
+  { id: 'corrigidos', nome: 'Corrigidos' },
+  { id: 'pendentes', nome: 'Pendentes' },
+  { id: 'todos', nome: 'Todos' }
+];
+const DIF = {
+  de: null, ate: null,       // período da consulta (AAAA-MM-DD); null = hoje
+  consulta: null,            // {de, ate} da última consulta feita
+  consultadoEm: 0,           // quando (ms) a última consulta terminou; reabrir a tela depois de 60 s consulta de novo
+  pedidos: new Map(),        // numero → pedido
+  leituras: new Map(),       // id → leitura
+  carregando: false,
+  erro: '',
+  filtro: 'pendentes',
+  busca: '',
+  abertos: new Set(),        // pedidos com "itens sem diferença" à mostra
+  pend: new Set()            // pedidos com marcação de corrigido aguardando o banco
+};
+
+// Diferenças de um pedido a partir do estado calculado (mesma fonte da conferência).
+function agruparQtd(ls, chave) {
+  const m = new Map();
+  for (const l of ls) {
+    const k = chave(l);
+    const g = m.get(k.id) || Object.assign({ q: 0 }, k);
+    g.q = arred3(g.q + (Number(l.quantidade) || 0));
+    m.set(k.id, g);
+  }
+  return Array.from(m.values());
+}
+function diferencasPedido(p, est) {
+  const linhas = est.itens.map((it) => {
+    const v = Number(it.qtVendida) || 0;
+    const dif = arred3(it.entregue - v);
+    const subs = agruparQtd(it.leituras.filter((l) => normalizarTexto(l.loteProdutoNome) !== it.nProd),
+      (l) => ({ id: normalizarTexto(l.loteProdutoNome) + '|' + normalizarTexto(l.unidade), prod: l.loteProdutoNome || '—', un: l.unidade || '' }))
+      .sort((a, b) => String(a.prod).localeCompare(String(b.prod), 'pt-BR'));
+    return { it, vendido: v, entregue: it.entregue, dif, subs, tem: dif !== 0 || subs.length > 0 };
+  });
+  const semItem = agruparQtd(est.semItem, (l) => ({ id: normalizarTexto(l.loteProdutoNome) + '|' + normalizarTexto(l.unidade), prod: l.loteProdutoNome || l.itemProd || '—', un: l.unidade || '' }))
+    .sort((a, b) => String(a.prod).localeCompare(String(b.prod), 'pt-BR'));
+  // De quais produtores/origens saiu cada produto (o escritório corrige o fornecedor na A2 com isso).
+  const origens = agruparQtd(est.validas, (l) => ({ id: [l.loteProdutoNome, l.produtorNome, l.origemNome].map(normalizarTexto).join('|'), prod: l.loteProdutoNome || '—', produtor: l.produtorNome || '—', origem: l.origemNome || '' }))
+    .sort((a, b) => String(a.prod).localeCompare(String(b.prod), 'pt-BR') || String(a.produtor).localeCompare(String(b.produtor), 'pt-BR'));
+  let menos = 0, mais = 0;
+  for (const x of linhas) { if (x.dif < 0) menos -= x.dif; else mais += x.dif; }
+  for (const s of semItem) mais += s.q;
+  const tem = linhas.some((x) => x.tem) || semItem.length > 0;
+  // Resumo determinístico das diferenças (produto, unidade, vendido, entregue, substituições, sem item).
+  const base = [
+    linhas.filter((x) => x.tem).map((x) => [x.it.nProd, x.it.nUn, x.vendido, x.entregue, x.subs.map((s) => [normalizarTexto(s.prod), normalizarTexto(s.un), s.q])])
+      .map((x) => JSON.stringify(x)).sort(),
+    semItem.map((s) => JSON.stringify([normalizarTexto(s.prod), normalizarTexto(s.un), s.q])).sort()
+  ];
+  const resumo = tem ? hashCurto(JSON.stringify(base)) : '';
+  const corrigido = !!(p.corrigido && tem && p.corrigidoResumo === resumo);
+  return { linhas, semItem, origens, menos: arred3(menos), mais: arred3(mais), tem, resumo, corrigido, mudou: !!(p.corrigido && tem && !corrigido) };
+}
+// Selo da lista de Pedidos (admin/usuário): pedido fechado com diferença pendente ou corrigida.
+function seloDiferencaHtml(p, est) {
+  if (!p.fechado || !podeGerirPedidos()) return '';
+  const d = diferencasPedido(p, est);
+  if (!d.tem) return '';
+  return d.corrigido ? '<span class="selo selo-neutro" title="Diferença corrigida na A2">' + icone('i-seal-check') + 'corrigido</span>'
+    : '<span class="selo selo-neutro" title="Diferença vendido × entregue ainda não corrigida na A2">' + icone('i-scales') + 'diferença</span>';
+}
+
+/* ---------- consulta ---------- */
+function diasNoPeriodo(de, ate) {
+  return Math.round((utcDe(ate) - utcDe(de)) / DIA) + 1;
+}
+function validarPeriodoDif(de, ate) {
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  if (!re.test(de || '') || !re.test(ate || '')) return 'Escolha as duas datas do período.';
+  if (de > ate) return 'A data inicial tem que ser igual ou anterior à final.';
+  if (ate > hojeSP()) return 'O período não pode passar de hoje.';
+  const max = cfgEntregas().diasDiferencasMax;
+  if (diasNoPeriodo(de, ate) > max) return 'Período longo demais: no máximo ' + max + ' dias por consulta (ajustável em Configurações › Entregas).';
+  return '';
+}
+async function buscarDiferencas() {
+  if (!ENT.fb || DIF.carregando) return;
+  const msg = validarPeriodoDif(DIF.de, DIF.ate);
+  if (msg) { DIF.erro = msg; return renderDiferencas(true); }
+  DIF.carregando = true; DIF.erro = '';
+  renderDiferencas(true);
+  const { F, db } = ENT.fb;
+  const de = DIF.de, ate = DIF.ate;
+  try {
+    const [sp, sl] = await Promise.all([
+      F.getDocs(F.query(F.collection(db, 'pedidos'), F.where('data', '>=', de), F.where('data', '<=', ate))),
+      F.getDocs(F.query(F.collection(db, 'leituras'), F.where('dataPedido', '>=', de), F.where('dataPedido', '<=', ate)))
+    ]);
+    DIF.pedidos = new Map(sp.docs.map((d) => [d.id, docComId(d)]));
+    DIF.leituras = new Map(sl.docs.map((d) => [d.id, docComId(d)]));
+    DIF.consulta = { de, ate };
+    DIF.consultadoEm = Date.now();
+    DIF.pend = new Set();
+  } catch (e) {
+    DIF.erro = codigoErroFs(e) === 'permission-denied'
+      ? 'O banco recusou a leitura: as regras de segurança da etapa 4 ainda não foram publicadas no console do Firebase.'
+      : 'Não foi possível buscar as diferenças: ' + mensagemGravacao(e);
+  } finally {
+    DIF.carregando = false;
+    renderDiferencas(true);
+  }
+}
+function pedidosDiferencas() {
+  const porPedido = new Map();
+  for (const l of DIF.leituras.values()) { const a = porPedido.get(l.pedido); if (a) a.push(l); else porPedido.set(l.pedido, [l]); }
+  const lista = [];
+  let abertosComLeitura = 0;
+  for (const p of DIF.pedidos.values()) {
+    const est = calcularEstadoPedido(p, porPedido.get(p.numero) || []);
+    if (!p.fechado) { if (est.validas.length) abertosComLeitura++; continue; }
+    const d = diferencasPedido(p, est);
+    if (d.tem) lista.push({ p, est, d });
+  }
+  lista.sort((a, b) => (a.p.data < b.p.data ? 1 : a.p.data > b.p.data ? -1 : 0) || String(a.p.cliente).localeCompare(String(b.p.cliente), 'pt-BR') || String(a.p.numero).localeCompare(String(b.p.numero)));
+  return { lista, abertosComLeitura };
+}
+function combinaBuscaDif(x, q) {
+  if (!q) return true;
+  if (chaveNome(x.p.cliente).includes(q) || String(x.p.numero).includes(q)) return true;
+  return x.est.itens.some((i) => i.nProd.includes(q)) || x.est.validas.some((l) => chaveNome(l.loteProdutoNome).includes(q));
+}
+
+/* ---------- render ---------- */
+function renderDiferencasSeAtivo() {
+  if (document.getElementById('app').hidden || E.aba !== 'entregas-diferencas') return;
+  renderDiferencas(false);
+}
+function renderDiferencas(forcar) {
+  const box = document.getElementById('painel-entregas-diferencas');
+  if (!DIF.de) { DIF.de = hojeSP(); DIF.ate = DIF.de; }
+  if (!forcar && box.querySelector('[data-dif-sec]') && (DIF.carregando || DIF.erro || DIF.consulta)) { atualizarFaixaConexao(); return preencherDiferencas(box); }
+  if (telaSemDados(box, 'Diferenças', 'Vendido × entregue dos pedidos fechados, para corrigir na A2.')) return;
+  const hoje = hojeSP();
+  const ctrl = '<div class="controles"><button class="btn sec" type="button" data-dif-copiar-todas>' + icone('i-copy') + 'Copiar todas as pendentes</button>' +
+    '<button class="btn sec" type="button" data-dif-atualizar title="Buscar de novo no banco" aria-label="Atualizar"' + (DIF.carregando ? ' disabled' : '') + '>' + icone('i-arrows-clockwise') + '<span class="so-largo">Atualizar</span></button></div>';
+  let h = cabecalhoTela(box, 'Diferenças', 'Vendido × entregue dos pedidos fechados, pronto para corrigir na A2.', ctrl);
+  h += '<div class="barra-busca dif-filtros-topo"><label class="campo campo-dia"><span>De</span><input type="date" id="dif-de" value="' + esc(DIF.de) + '" max="' + hoje + '"></label>' +
+    '<label class="campo campo-dia"><span>Até</span><input type="date" id="dif-ate" value="' + esc(DIF.ate) + '" max="' + hoje + '"></label>' +
+    '<div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass"/></svg><input type="search" id="dif-busca" placeholder="Cliente, nº do pedido ou produto" value="' + esc(DIF.busca) + '" aria-label="Buscar diferenças" autocomplete="off"></div></div>';
+  h += '<div data-dif-sec="aviso"></div><div data-dif-sec="kpis"></div><div data-dif-sec="filtros"></div><div data-dif-sec="lista"></div>';
+  box.innerHTML = h;
+  preencherDiferencas(box);
+  const c = DIF.consulta;
+  if (!DIF.carregando && !DIF.erro && (!c || c.de !== DIF.de || c.ate !== DIF.ate)) buscarDiferencas();
+}
+function preencherDiferencas(box) {
+  const pon = (k, h) => { const el = box.querySelector('[data-dif-sec="' + k + '"]'); if (el) el.innerHTML = h; };
+  const bt = box.querySelector('[data-dif-atualizar]');
+  if (bt) bt.disabled = DIF.carregando;
+  if (DIF.carregando) { pon('aviso', '<div class="aviso ok" role="status"><span class="giro mini"></span><div>Buscando os pedidos e as leituras do período…</div></div>'); pon('kpis', ''); pon('filtros', ''); pon('lista', ''); return; }
+  if (DIF.erro) { pon('aviso', '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(DIF.erro) + '</div></div>'); pon('kpis', ''); pon('filtros', ''); pon('lista', ''); return; }
+  if (!DIF.consulta) { pon('aviso', ''); pon('lista', ''); return; }
+  const { lista, abertosComLeitura } = pedidosDiferencas();
+  let av = '';
+  if (abertosComLeitura) {
+    av += '<div class="aviso" role="status">' + icone('i-clock') + '<div><b>' + abertosComLeitura + ' pedido' + (abertosComLeitura === 1 ? '' : 's') + ' do período ainda aberto' + (abertosComLeitura === 1 ? '' : 's') + ' com leitura.</b> ' +
+      'Só entram aqui depois de fechados na conferência.<div class="botoes-inline"><button class="btn sec btn-sm" type="button" data-dif-ir-pedidos>' + icone('i-list-checks') + 'Abrir Pedidos</button></div></div></div>';
+  }
+  if (DIF.pend.size) av += '<div class="aviso" role="status">' + icone('i-clock') + '<div>' + DIF.pend.size + ' marcação(ões) aguardando envio ao banco.</div></div>';
+  pon('aviso', av);
+  const pend = lista.filter((x) => !x.d.corrigido), corr = lista.filter((x) => x.d.corrigido);
+  let menos = 0, mais = 0;
+  for (const x of pend) { menos += x.d.menos; mais += x.d.mais; }
+  const periodo = DIF.consulta.de === DIF.consulta.ate ? fmtData(DIF.consulta.de) : fmtData(DIF.consulta.de) + ' a ' + fmtData(DIF.consulta.ate);
+  pon('kpis', '<div class="kpis k4">' +
+    kpi('Pendentes', inteiro(pend.length), 'pedidos com diferença · ' + periodo + ' · consulta das ' + horaCurta(DIF.consultadoEm), { destaque: true, cls: pend.length ? 'aten' : 'pos' }) +
+    kpi('Corrigidos', inteiro(corr.length), 'marcados como corrigidos na A2') +
+    kpi('Entregues a menos', volume(menos), 'volumes, nos pendentes', { cls: menos > 0 ? 'neg' : '' }) +
+    kpi('Entregues a mais', volume(mais), 'volumes, nos pendentes (inclui sem item)', { cls: mais > 0 ? 'aten' : '' }) + '</div>');
+  const cont = { corrigidos: corr.length, pendentes: pend.length, todos: lista.length };
+  pon('filtros', '<div class="filtros-ped" role="group" aria-label="Filtrar diferenças">' + FILTROS_DIFERENCA.map((f) =>
+    '<button class="filtro-chip' + (DIF.filtro === f.id ? ' active' : '') + '" type="button" aria-pressed="' + (DIF.filtro === f.id) + '" data-dif-filtro="' + f.id + '">' + f.nome + ' <b>' + cont[f.id] + '</b></button>').join('') + '</div>');
+  pon('lista', listaDiferencasHtml(lista));
+}
+function filtrarDiferencas(lista) {
+  const q = chaveNome(DIF.busca);
+  return lista.filter((x) => (DIF.filtro === 'todos' || (DIF.filtro === 'corrigidos') === x.d.corrigido) && combinaBuscaDif(x, q));
+}
+function listaDiferencasHtml(lista) {
+  if (!lista.length) {
+    return '<div class="vazio"><div class="icone">' + icone('i-check-circle') + '</div><h3>Nenhuma diferença no período</h3><p>Os pedidos fechados do período foram entregues exatamente como vendidos.</p></div>';
+  }
+  const vis = filtrarDiferencas(lista);
+  if (!vis.length) {
+    return '<div class="vazio"><div class="icone">' + icone(DIF.filtro === 'pendentes' && !DIF.busca ? 'i-seal-check' : 'i-magnifying-glass') + '</div><h3>' +
+      (DIF.filtro === 'pendentes' && !DIF.busca ? 'Nenhuma diferença pendente' : 'Nada encontrado') + '</h3><p>' +
+      (DIF.filtro === 'pendentes' && !DIF.busca ? 'Todas as diferenças do período foram marcadas como corrigidas na A2.' : 'Nenhum pedido combina com o filtro e a busca.') + '</p></div>';
+  }
+  return '<div class="dif-lista">' + vis.map(cartaoDiferencaHtml).join('') + '</div>';
+}
+function quandoCorrigido(p) {
+  const ms = msDe(p.corrigidoEm);
+  return ms ? fmtDataHora(new Date(ms).toISOString()) : 'agora (aguardando o banco)';
+}
+function difHtml(v) {
+  if (!v) return '<span class="dif-zero">0</span>';
+  return '<b class="' + (v < 0 ? 'neg' : 'aten') + '">' + (v > 0 ? '+' : '') + volume(v) + '</b>';
+}
+function cartaoDiferencaHtml(x) {
+  const { p, d } = x;
+  const num = esc(p.numero);
+  const selos = [];
+  selos.push('<span class="selo ' + (p.fechadoTipo === 'entregue' ? 'selo-entregue' : 'selo-parcial') + '">fechado ' + (p.fechadoTipo === 'entregue' ? 'entregue' : 'parcial') + '</span>');
+  if (d.corrigido) selos.push('<span class="selo selo-entregue">' + icone('i-seal-check') + 'corrigido na A2</span>');
+  else if (d.mudou) selos.push('<span class="selo selo-revisar">' + icone('i-warning') + 'mudou depois da correção</span>');
+  if (DIF.pend.has(p.numero)) selos.push('<span class="selo selo-neutro">' + icone('i-clock') + 'aguardando envio</span>');
+  let h = '<article class="cartao dif-card' + (d.corrigido ? ' corrigido' : '') + '" data-dif-pedido="' + num + '"><div class="dif-topo"><div class="dif-id"><h3>' + esc(p.cliente) + '</h3>' +
+    '<small>Pedido nº ' + num + ' · ' + fmtData(p.data) + '</small></div><div class="selos">' + selos.join('') + '</div></div>';
+  const comDif = d.linhas.filter((l) => l.tem), iguais = d.linhas.filter((l) => !l.tem);
+  const aberto = DIF.abertos.has(p.numero);
+  h += '<div class="tabela-wrap wrap-cartoes"><table class="tabela tabela-cartoes dif-tab"><thead><tr><th>Produto</th><th>Un.</th><th>Fornecedor · cidade (venda)</th><th class="n">Vendido</th><th class="n">Entregue</th><th class="n">Diferença</th></tr></thead><tbody>';
+  const linha = (l, discreta) => {
+    let r = '<tr class="' + (discreta ? 'dif-igual' : 'dif-com') + '"><td data-rot="Produto" class="cel-titulo"><b>' + esc(l.it.prod) + '</b></td><td data-rot="Un.">' + esc(l.it.un || '—') + '</td>' +
+      '<td data-rot="Fornecedor · cidade (venda)" class="quebra">' + esc([l.it.forn, l.it.cid].filter(Boolean).join(' · ') || '—') + '</td>' +
+      '<td data-rot="Vendido" class="n">' + volume(l.vendido) + '</td><td data-rot="Entregue" class="n">' + volume(l.entregue) + '</td><td data-rot="Diferença" class="n">' + difHtml(l.dif) + '</td></tr>';
+    for (const s of l.subs) {
+      r += '<tr class="dif-sub"><td colspan="6" class="quebra">' + icone('i-arrows-split') + '<span>vendido <b>' + esc(l.it.prod) + '</b> ' + icone('i-arrow-right') + ' entregue <b>' + esc(s.prod) + '</b>' + (s.un ? ' (' + esc(s.un) + ')' : '') + ': <b>' + volume(s.q) + '</b></span></td></tr>';
+    }
+    return r;
+  };
+  for (const l of comDif) h += linha(l, false);
+  for (const s of d.semItem) {
+    h += '<tr class="dif-sub dif-sem-item"><td colspan="6" class="quebra">' + icone('i-warning') + '<span>entregue sem item no pedido: <b>' + esc(s.prod) + '</b>' + (s.un ? ' (' + esc(s.un) + ')' : '') + ': <b>' + volume(s.q) + '</b></span></td></tr>';
+  }
+  if (aberto) for (const l of iguais) h += linha(l, true);
+  h += '</tbody></table></div>';
+  if (iguais.length) h += '<button class="link-btn dif-iguais" type="button" data-dif-iguais="' + num + '" aria-expanded="' + aberto + '">' + (aberto ? 'Esconder' : 'Mostrar') + ' ' + iguais.length + ' ' + (iguais.length === 1 ? 'item sem diferença' : 'itens sem diferença') + '</button>';
+  if (d.origens.length) {
+    h += '<p class="dif-origem"><span class="rot-mini">Saiu de</span> ' + d.origens.map((o) => esc(o.prod) + ': ' + esc(o.produtor) + (o.origem ? ' (' + esc(o.origem) + ')' : '') + ' <b>' + volume(o.q) + '</b>').join(' · ') + '</p>';
+  }
+  if (p.corrigido) h += '<p class="dif-corrigido">' + (d.corrigido ? 'Corrigido' : 'Marcado como corrigido') + ' por ' + esc(p.corrigidoPor || '—') + ' em ' + quandoCorrigido(p) + (d.mudou ? '; as diferenças mudaram depois disso.' : '.') + '</p>';
+  h += '<div class="botoes-inline dif-acoes">' +
+    (d.corrigido ? '<button class="btn sec" type="button" data-dif-desmarcar="' + num + '">' + icone('i-arrow-counter-clockwise') + 'Desmarcar</button>'
+      : '<button class="btn" type="button" data-dif-marcar="' + num + '">' + icone('i-seal-check') + 'Marcar corrigido na A2</button>') +
+    '<button class="btn sec" type="button" data-dif-abrir="' + num + '">' + icone('i-list-checks') + 'Abrir pedido</button>' +
+    '<button class="btn sec" type="button" data-dif-copiar="' + num + '">' + icone('i-copy') + 'Copiar</button></div>';
+  return h + '</article>';
+}
+
+/* ---------- texto para copiar ---------- */
+function textoDiferenca(x) {
+  const { p, d } = x;
+  const t = ['Pedido nº ' + p.numero + ' · ' + p.cliente + ' · ' + fmtData(p.data) + ' · fechado ' + (p.fechadoTipo === 'entregue' ? 'entregue' : 'parcial')];
+  for (const l of d.linhas.filter((y) => y.tem)) {
+    const orig = [l.it.forn, l.it.cid].filter(Boolean).join(' · ');
+    if (l.dif) t.push('- ' + l.it.prod + ' (' + (l.it.un || '—') + ')' + (orig ? ' [' + orig + ']' : '') + ': vendido ' + volume(l.vendido) + ', entregue ' + volume(l.entregue) + ', diferença ' + (l.dif > 0 ? '+' : '') + volume(l.dif));
+    for (const s of l.subs) t.push('- vendido ' + l.it.prod + ' → entregue ' + s.prod + (s.un ? ' (' + s.un + ')' : '') + ': ' + volume(s.q));
+  }
+  for (const s of d.semItem) t.push('- entregue sem item no pedido: ' + s.prod + (s.un ? ' (' + s.un + ')' : '') + ': ' + volume(s.q));
+  if (d.origens.length) t.push('Saiu de: ' + d.origens.map((o) => o.prod + ': ' + o.produtor + (o.origem ? ' (' + o.origem + ')' : '') + ' ' + volume(o.q)).join('; '));
+  return t.join('\n');
+}
+async function copiarTexto(texto, ok) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    avisoEntregas('ok', ok);
+  } catch (_) {
+    // Sem permissão de área de transferência: copia por um campo temporário.
+    const t = document.createElement('textarea');
+    t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    let feito = false;
+    try { feito = document.execCommand('copy'); } catch (_) {}
+    t.remove();
+    avisoEntregas(feito ? 'ok' : 'erro', feito ? ok : 'Não foi possível copiar automaticamente neste navegador.');
+  }
+}
+
+/* ---------- marcar/desmarcar corrigido na A2 (um update no pedido) ---------- */
+function marcarCorrigido(numero, marcar) {
+  const p = DIF.pedidos.get(numero);
+  if (!p || !ENT.fb) return;
+  const x = pedidosDiferencas().lista.find((y) => y.p.numero === numero);
+  if (marcar && !x) return;
+  const { F } = ENT.fb;
+  const quem = E.sessao.email;
+  const corpo = marcar
+    ? { corrigido: true, corrigidoEm: F.serverTimestamp(), corrigidoPor: quem, corrigidoResumo: x.d.resumo, atualizadoEm: F.serverTimestamp(), atualizadoPor: quem }
+    : { corrigido: false, corrigidoEm: null, corrigidoPor: null, corrigidoResumo: null, atualizadoEm: F.serverTimestamp(), atualizadoPor: quem };
+  const local = marcar ? { corrigido: true, corrigidoEm: null, corrigidoPor: quem, corrigidoResumo: x.d.resumo } : { corrigido: false, corrigidoEm: null, corrigidoPor: null, corrigidoResumo: null };
+  const copias = [p, PED.pedidos.get(numero), PED.extraPedidos.get(numero)].filter(Boolean);
+  const antes = copias.map((c) => ({ c, v: { corrigido: c.corrigido, corrigidoEm: c.corrigidoEm, corrigidoPor: c.corrigidoPor, corrigidoResumo: c.corrigidoResumo } }));
+  for (const c of copias) Object.assign(c, local);
+  DIF.pend.add(numero);
+  const prom = F.updateDoc(refDoc('pedidos', numero), corpo);
+  prom.then(() => { if (marcar) p.corrigidoEm = { toMillis: () => Date.now() }; DIF.pend.delete(numero); renderDiferencasSeAtivo(); }, () => {});
+  acompanharGravacao(prom).catch((e) => {
+    for (const a of antes) Object.assign(a.c, a.v);
+    DIF.pend.delete(numero);
+    avisoEntregas('erro', 'O banco recusou a marcação do pedido nº ' + numero + ': ' + mensagemGravacao(e));
+    renderDiferencasSeAtivo();
+  });
+  avisoEntregas('ok', marcar ? 'Pedido nº ' + numero + ' marcado como corrigido na A2.' : 'Pedido nº ' + numero + ' voltou para as pendentes.');
+  renderDiferencasSeAtivo();
+}
+// Abre a conferência do pedido na tela Pedidos (mesmo dia do pedido).
+function abrirPedidoDaDiferenca(numero) {
+  const p = DIF.pedidos.get(numero);
+  if (!p) return;
+  PED.extraPedidos.set(numero, p);
+  for (const l of DIF.leituras.values()) if (l.pedido === numero && !PED.extraLeituras.has(l.id)) PED.extraLeituras.set(l.id, l);
+  PED.dia = p.data;
+  PED.segmento = 'dia';
+  PED.vista = { tipo: 'pedido', numero };
+  PED.retorno = null;
+  ENTD.aviso = null;
+  irPara('entregas/pedidos');
+}
+
+function ligarEventosDiferencas() {
+  const box = document.getElementById('painel-entregas-diferencas');
+  box.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.entFecharAviso !== undefined) return avisoEntregas(null, '');
+    if (d.entReconectar !== undefined) return conectarEntregas(true);
+    if (d.entRecarregar !== undefined) { ENTD.aviso = null; recarregarEntregas(); return renderDiferencas(true); }
+    if (d.difAtualizar !== undefined) { ENTD.aviso = null; return buscarDiferencas(); }
+    if (d.difFiltro) { DIF.filtro = d.difFiltro; return preencherDiferencas(box); }
+    if (d.difIguais) { if (DIF.abertos.has(d.difIguais)) DIF.abertos.delete(d.difIguais); else DIF.abertos.add(d.difIguais); return preencherDiferencas(box); }
+    if (d.difMarcar) return marcarCorrigido(d.difMarcar, true);
+    if (d.difDesmarcar) return marcarCorrigido(d.difDesmarcar, false);
+    if (d.difAbrir) return abrirPedidoDaDiferenca(d.difAbrir);
+    if (d.difCopiar) {
+      const x = pedidosDiferencas().lista.find((y) => y.p.numero === d.difCopiar);
+      if (x) copiarTexto(textoDiferenca(x), 'Diferenças do pedido nº ' + x.p.numero + ' copiadas.');
+      return;
+    }
+    if (d.difCopiarTodas !== undefined) {
+      const pend = DIF.consulta ? pedidosDiferencas().lista.filter((x) => !x.d.corrigido) : [];
+      if (!pend.length) return avisoEntregas('erro', 'Não há diferenças pendentes no período para copiar.');
+      return copiarTexto(pend.map(textoDiferenca).join('\n\n'), pend.length + ' pedido(s) com diferença pendente copiados.');
+    }
+    if (d.difIrPedidos !== undefined) {
+      PED.dia = DIF.consulta && DIF.consulta.ate ? DIF.consulta.ate : hojeSP();
+      PED.segmento = 'dia'; PED.vista = { tipo: 'lista' }; PED.filtro = 'parcial';
+      return irPara('entregas/pedidos');
+    }
+  });
+  box.addEventListener('input', (ev) => {
+    if (ev.target.id === 'dif-busca') {
+      DIF.busca = ev.target.value;
+      const el = box.querySelector('[data-dif-sec="lista"]');
+      if (el && DIF.consulta && !DIF.carregando && !DIF.erro) el.innerHTML = listaDiferencasHtml(pedidosDiferencas().lista);
+    }
+  });
+  box.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if ((t.id === 'dif-de' || t.id === 'dif-ate') && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) {
+      if (t.id === 'dif-de') DIF.de = t.value; else DIF.ate = t.value;
+      DIF.erro = '';
+      buscarDiferencas();
+    }
+  });
+}
+
+/* =========================================================================
    Navegação entre abas
    ========================================================================= */
 /* Registro de módulos: fonte única do menu lateral, da subnavegação, das rotas e dos títulos.
@@ -5932,6 +6413,7 @@ const MODULOS = [
     id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, banco: true, telaPadrao: 'cargas',
     telas: [
       { id: 'cargas', nome: 'Cargas', icone: 'i-package', painel: 'entregas-cargas', papeis: ['admin', 'usuario'] },
+      { id: 'diferencas', nome: 'Diferenças', icone: 'i-scales', painel: 'entregas-diferencas', papeis: ['admin', 'usuario'] },
       { id: 'pedidos', nome: 'Pedidos', icone: 'i-list-checks', painel: 'entregas-pedidos' },
       { id: 'situacao', nome: 'Situação', icone: 'i-database', painel: 'entregas-situacao' }
     ]
@@ -6036,6 +6518,8 @@ function atualizarTelasPermitidas() {
 
 function irPara(rota) {
   const r = resolverRota(rota);
+  // Diferenças: voltar à tela depois de 60 s consulta o banco de novo (pode ter havido leitura ou fechamento).
+  if (r.painel === 'entregas-diferencas' && E.aba !== r.painel && DIF.consultadoEm && Date.now() - DIF.consultadoEm > 60000) DIF.consulta = null;
   E.modulo = r.modulo.id;
   E.aba = r.painel;
   if (r.tela) E.ultimaTela[r.modulo.id] = r.tela;
@@ -6451,6 +6935,7 @@ async function iniciar() {
   ligarEventosConfig();
   ligarEventosEntregas();
   ligarEventosPedidos();
+  ligarEventosDiferencas();
   ligarLogin();
   await carregarPastas();
   if (typeof window.__MELLPE_PREVIEW__ === 'string') {

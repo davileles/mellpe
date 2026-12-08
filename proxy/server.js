@@ -103,11 +103,13 @@ const CUSTO_POR_VOLUME_PADRAO = 10;
 // Mudou aqui, mude lá (e vice-versa). Etiqueta do lote, unidades das linhas da carga, janela (em dias)
 // da lista de cargas recentes, janela dos pedidos pendentes de dias anteriores, o que fazer quando a
 // conferência passa do saldo do lote e o derivado da senha de liberação (null = não definida).
+// diasDiferencasMax = maior período (em dias) de uma consulta da lista de diferenças (etapa 4).
 const ENTREGAS_PADRAO = {
   etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
   unidades: ['CX', 'KG', 'SC'],
   diasCargasRecentes: 30,
   diasPedidosAnteriores: 7,
+  diasDiferencasMax: 31,
   saldoNegativo: 'avisar',
   liberacao: null,
 };
@@ -476,6 +478,7 @@ function completarEntregas(e) {
     unidades: unidades.length ? unidades : p.unidades,
     diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes,
     diasPedidosAnteriores: Number.isInteger(e.diasPedidosAnteriores) && e.diasPedidosAnteriores >= 1 && e.diasPedidosAnteriores <= 60 ? e.diasPedidosAnteriores : p.diasPedidosAnteriores,
+    diasDiferencasMax: Number.isInteger(e.diasDiferencasMax) && e.diasDiferencasMax >= 1 && e.diasDiferencasMax <= 92 ? e.diasDiferencasMax : p.diasDiferencasMax,
     saldoNegativo: MODOS_SALDO_NEGATIVO.includes(e.saldoNegativo) ? e.saldoNegativo : p.saldoNegativo,
     liberacao: liberacaoValida(e.liberacao) ? { sal: e.liberacao.sal, hash: e.liberacao.hash, iter: e.liberacao.iter } : null,
   };
@@ -511,6 +514,11 @@ function validarEntregas(e, atual) {
     diasPed = e.diasPedidosAnteriores;
     if (!Number.isInteger(diasPed) || diasPed < 1 || diasPed > 60) throw erro(400, 'Pedidos de dias anteriores: informe de 1 a 60 dias.');
   }
+  let diasDif = atual.diasDiferencasMax;
+  if (e.diasDiferencasMax !== undefined) {
+    diasDif = e.diasDiferencasMax;
+    if (!Number.isInteger(diasDif) || diasDif < 1 || diasDif > 92) throw erro(400, 'Diferenças: informe de 1 a 92 dias por consulta.');
+  }
   let saldoNeg = atual.saldoNegativo;
   if (e.saldoNegativo !== undefined) {
     saldoNeg = e.saldoNegativo;
@@ -528,6 +536,7 @@ function validarEntregas(e, atual) {
     unidades: Array.from(vistas).sort(),
     diasCargasRecentes: dias,
     diasPedidosAnteriores: diasPed,
+    diasDiferencasMax: diasDif,
     saldoNegativo: saldoNeg,
     liberacao,
   };

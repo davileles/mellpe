@@ -11,6 +11,8 @@ rules_version = '2';
 // Etapa 1: diagnostico/{uid} (botão "Testar conexão").
 // Etapa 2: cadastros (produtos, produtores, origens), cargas, lotes (id = código do lote) e movimentos.
 // Etapa 3: pedidos (id = número do pedido na A2) e leituras (conferência por bipagem; só acrescenta).
+// Etapa 4: pedidos ganham os campos opcionais corrigido/corrigidoEm/corrigidoPor/corrigidoResumo
+// ("corrigido na A2" da lista de diferenças), alterados só pelo editor e por um caminho próprio.
 // Nada é excluído pelo painel: exclusão negada em todas as coleções.
 // ATENÇÃO: gravação feita sem internet e recusada aqui é PERDIDA (o aparelho descarta). Tudo o que o
 // aparelho grava em uso normal (leitura, desfazer, fechar, reabrir) tem que passar nestas regras.
@@ -175,11 +177,17 @@ service cloud.firestore {
           && d.totalVendido is number && d.totalVendido >= 0
           && d.foraDoArquivo is bool && d.revisar is bool
           && d.fechado is bool && d.fechadoTipo in [null, 'entregue', 'parcial'] && d.fechado == (d.fechadoTipo != null)
-          && (d.fechadoPor == null || d.fechadoPor is string);
+          && (d.fechadoPor == null || d.fechadoPor is string)
+          // Etapa 4 (opcionais: pedidos antigos não têm): corrigido na A2.
+          && d.get('corrigido', false) is bool
+          && (d.get('corrigidoEm', null) == null || d.get('corrigidoEm', null) is timestamp)
+          && (d.get('corrigidoPor', null) == null || d.get('corrigidoPor', null) is string)
+          && (d.get('corrigidoResumo', null) == null || (d.get('corrigidoResumo', null) is string && d.get('corrigidoResumo', null).size() <= 40));
       }
       function camposOk(d) {
         return d.keys().hasOnly(['numero', 'data', 'cliente', 'itens', 'totalVendido', 'importadoEm', 'importadoPor', 'foraDoArquivo', 'revisar',
-          'fechado', 'fechadoTipo', 'fechadoEm', 'fechadoPor', 'atualizadoEm', 'atualizadoPor']);
+          'fechado', 'fechadoTipo', 'fechadoEm', 'fechadoPor', 'atualizadoEm', 'atualizadoPor',
+          'corrigido', 'corrigidoEm', 'corrigidoPor', 'corrigidoResumo']);
       }
       function atualizacaoOk(d) {
         return d.atualizadoEm == request.time && d.atualizadoPor == email();
@@ -187,7 +195,9 @@ service cloud.firestore {
       allow read: if leitor();
       allow create: if editor() && docOk(request.resource.data) && camposOk(request.resource.data) && atualizacaoOk(request.resource.data)
         && request.resource.data.importadoEm == request.time && request.resource.data.importadoPor == email()
-        && request.resource.data.fechado == false && request.resource.data.fechadoEm == null && request.resource.data.fechadoPor == null;
+        && request.resource.data.fechado == false && request.resource.data.fechadoEm == null && request.resource.data.fechadoPor == null
+        && request.resource.data.get('corrigido', false) == false && request.resource.data.get('corrigidoEm', null) == null
+        && request.resource.data.get('corrigidoPor', null) == null && request.resource.data.get('corrigidoResumo', null) == null;
       // Importação de novo / "fora do arquivo" / "marcar revisado" (editor).
       allow update: if editor() && docOk(request.resource.data) && camposOk(request.resource.data) && atualizacaoOk(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'cliente', 'itens', 'totalVendido', 'importadoEm', 'importadoPor',
@@ -200,7 +210,17 @@ service cloud.firestore {
           && (request.resource.data.fechado
               ? (request.resource.data.fechadoEm == request.time && request.resource.data.fechadoPor == email())
               : (request.resource.data.fechadoEm == null && request.resource.data.fechadoPor == null
-                 && (resource.data.fechadoTipo != 'entregue' || editor()))));
+                 && (resource.data.fechadoTipo != 'entregue' || editor()))))
+        // Etapa 4 — marcar/desmarcar "corrigido na A2": só o editor, mexendo SOMENTE nesses campos.
+        // Marcar: corrigidoEm = horário do servidor, corrigidoPor = e-mail do token e o resumo (até 40).
+        // Desmarcar: os três voltam a nulo. O conferente nunca altera esses campos.
+        || (editor() && docOk(request.resource.data) && camposOk(request.resource.data) && atualizacaoOk(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['corrigido', 'corrigidoEm', 'corrigidoPor', 'corrigidoResumo', 'atualizadoEm', 'atualizadoPor'])
+          && (request.resource.data.get('corrigido', false) == true
+              ? (request.resource.data.corrigidoEm == request.time && request.resource.data.corrigidoPor == email()
+                 && request.resource.data.corrigidoResumo is string && request.resource.data.corrigidoResumo.size() > 0 && request.resource.data.corrigidoResumo.size() <= 40)
+              : (request.resource.data.get('corrigidoEm', null) == null && request.resource.data.get('corrigidoPor', null) == null
+                 && request.resource.data.get('corrigidoResumo', null) == null)));
       allow delete: if false;
     }
 
