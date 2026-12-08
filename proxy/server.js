@@ -684,9 +684,34 @@ function montarContaFirebase(emailBruto, chaveBruta) {
   }
 }
 
+// E-mail de conta de serviço e bloco PEM da chave (usados no último recurso e no diagnóstico).
+const RE_EMAIL_CONTA_SERVICO = /[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.iam\.gserviceaccount\.com/;
+const RE_BLOCO_PEM = /-----BEGIN (RSA )?PRIVATE KEY-----([\s\S]*?)-----END \1PRIVATE KEY-----/;
+
+// Último recurso, independente da estrutura do JSON: acha o bloco PEM e o e-mail da conta de
+// serviço em qualquer lugar do texto. Dentro do bloco, "\n", "\\n" (uma ou mais barras + n) e
+// "\r" viram quebras; barras e aspas que sobraram saem; o PEM é remontado em linhas de 64.
+// Devolve {conta} ou {etapa}.
+function contaPorPem(t) {
+  const mb = RE_BLOCO_PEM.exec(t);
+  const me = RE_EMAIL_CONTA_SERVICO.exec(t);
+  if (!mb || !me) return { etapa: 'campos' };
+  const rotulo = (mb[1] || '') + 'PRIVATE KEY';
+  const corpo = mb[2]
+    .replace(/\\+[nr]/g, '\n')
+    .replace(/[\\"']/g, '')
+    .split(/\r?\n|\r/).map((l) => l.trim()).join('')
+    .replace(/\s+/g, '');
+  if (!corpo || !/^[A-Za-z0-9+/]+={0,2}$/.test(corpo)) return { etapa: 'chave' };
+  const linhas = corpo.match(/.{1,64}/g).join('\n');
+  const pem = '-----BEGIN ' + rotulo + '-----\n' + linhas + '\n-----END ' + rotulo + '-----\n';
+  return montarContaFirebase(me[0], pem);
+}
+
 // Lê FIREBASE_SERVICE_ACCOUNT de forma tolerante. Tenta, nesta ordem: JSON direto (já sem BOM,
-// espaços e aspas em volta), base64 (padrão ou url-safe) e extração por expressão regular
-// (JSON com quebras de linha reais dentro das strings, que o JSON.parse recusa).
+// espaços e aspas em volta), base64 (padrão ou url-safe), extração por expressão regular
+// (JSON com quebras de linha reais dentro das strings, que o JSON.parse recusa) e, por último,
+// o bloco PEM + e-mail da conta de serviço achados em qualquer lugar do texto (caminho 'pem').
 // Devolve {conta, caminho} ou {etapa} = até onde chegou ('json' | 'campos' | 'chave').
 function lerContaFirebase(bruto) {
   const ORDEM = { json: 0, campos: 1, chave: 2 };
@@ -754,6 +779,14 @@ function lerContaFirebase(bruto) {
   // 3) Expressão regular sobre o texto (quebras de linha reais dentro das strings).
   const ok = porRegex(v, 'regex');
   if (ok) return ok;
+
+  // 4) Último recurso: bloco PEM + e-mail da conta de serviço, sem depender do JSON
+  //    (no valor original e no desembrulhado).
+  for (const t of [v, tirarBom(bruto)]) {
+    const r = contaPorPem(t);
+    if (r.conta) return { conta: r.conta, caminho: 'pem' };
+    anotar(r.etapa);
+  }
   return { etapa };
 }
 
@@ -773,6 +806,10 @@ function obterContaFirebase() {
   // Diagnóstico só com metadados: nunca o conteúdo, trechos, e-mail ou chave.
   const v = FIREBASE_SERVICE_ACCOUNT;
   const sv = v.replace(/^﻿/, '').trim();
+  const c0 = sv.charAt(0);
+  const tipoPrimeiroCaractere = c0 === '{' ? 'chave' : c0 === '"' ? 'aspasDuplas' : c0 === "'" ? 'aspasSimples'
+    : /[A-Za-z]/.test(c0) ? 'letra' : /[0-9]/.test(c0) ? 'digito' : 'outro';
+  const bloco = RE_BLOCO_PEM.exec(v);
   console.error('[mellpe] FIREBASE_SERVICE_ACCOUNT inválida: /auth/firebase-token indisponível. Diagnóstico: ' +
     JSON.stringify({
       tamanho: v.length,
@@ -782,6 +819,11 @@ function obterContaFirebase() {
       temClientEmail: v.includes('"client_email"'),
       quebrasDeLinha: (v.match(/\n/g) || []).length,
       etapa: r.etapa,
+      temEndPrivateKey: /-----END (RSA )?PRIVATE KEY-----/.test(v),
+      temEmailContaServico: RE_EMAIL_CONTA_SERVICO.test(v),
+      temAspasEscapadas: v.includes('\\"'),
+      tipoPrimeiroCaractere,
+      tamanhoBlocoPem: bloco ? bloco[2].length : 0,
     }));
   return null;
 }
