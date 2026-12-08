@@ -154,6 +154,8 @@ label.campo>span,.rot-campo{display:block;font-size:10px;font-weight:700;color:v
 .kpi .rot{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
 .kpi .val{font-size:24px;font-weight:800;margin:5px 0 2px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .val.longo{font-size:19px}
+.kpi .val .nq{white-space:nowrap}
+.kpi .val .v-curto{display:none}
 .kpi .det{font-size:11px;color:var(--muted);font-weight:500}
 .kpi.destaque{border-left:4px solid var(--accent)}
 .pos{color:var(--green)}.neg{color:var(--red)}.aten{color:var(--amber-txt)}
@@ -371,8 +373,10 @@ select.mini-sel{padding-right:28px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kpi{padding:12px}
   /* Valor só quebra em espaço (nunca no meio do número); valores longos um pouco menores. */
-  .kpi .val{font-size:17px;white-space:normal;overflow-wrap:normal}
+  .kpi .val{font-size:17px;white-space:normal;overflow-wrap:normal;word-break:keep-all}
   .kpi .val.longo{font-size:15px}
+  .kpi .val .v-cheio{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .kpi .val .v-curto{display:inline;white-space:nowrap}
   .cab-painel h2{font-size:18px}
   .cab-modulo h1{font-size:19px}
   .cartao{padding:14px}
@@ -518,6 +522,11 @@ body.com-folha{overflow:hidden}
   .tabela-cartoes tbody tr:hover td{background:none}
   .tabela-cartoes .acoes-lote .btn{flex:1 1 auto;min-height:44px;border-radius:10px}
   .tabela-cartoes .vbar{justify-content:flex-start}
+  .tab-usuarios tr{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .tab-usuarios td.cel-papel{grid-column:1}
+  .tab-usuarios td.cel-papel select{width:100%;min-height:44px;font-size:16px}
+  .tab-usuarios td.cel-acoes{grid-column:2;align-self:end}
+  .tab-usuarios td.cel-acoes .link-btn{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -624,6 +633,13 @@ body.com-folha{overflow:hidden}
     <main id="shell-main">
       <div class="wrap conteudo">
         <!-- Um <section class="modulo"> por entrada de MODULOS. Módulo com telas: cabeçalho + subnavegação + um painel por tela. -->
+        <section class="modulo" data-modulo="cadastros" data-banco aria-labelledby="titulo-modulo-cadastros" hidden>
+          <div class="cab-modulo"><h1 id="titulo-modulo-cadastros">Cadastros</h1><p>Origens, produtores e produtos usados nas cargas e nos demais módulos.</p></div>
+          <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas de Cadastros" data-subnav="cadastros"></div></div>
+          <section id="painel-cadastros-origens" class="painel" data-painel="cadastros-origens" role="tabpanel" hidden></section>
+          <section id="painel-cadastros-produtores" class="painel" data-painel="cadastros-produtores" role="tabpanel" hidden></section>
+          <section id="painel-cadastros-produtos" class="painel" data-painel="cadastros-produtos" role="tabpanel" hidden></section>
+        </section>
         <section class="modulo" data-modulo="dashboard" aria-labelledby="titulo-modulo-dashboard">
           <div class="cab-modulo"><h1 id="titulo-modulo-dashboard">Dashboard</h1><p>Compra × venda da semana, mix de produtos e clientes.</p></div>
           <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas do Dashboard" data-subnav="dashboard"></div></div>
@@ -633,10 +649,9 @@ body.com-folha{overflow:hidden}
           <section id="painel-boletos" class="painel" data-painel="boletos" role="tabpanel" hidden></section>
           <section id="painel-custos" class="painel" data-painel="custos" role="tabpanel" hidden></section>
         </section>
-        <section class="modulo" data-modulo="entregas" aria-labelledby="titulo-modulo-entregas" hidden>
-          <div class="cab-modulo"><h1 id="titulo-modulo-entregas">Entregas</h1><p>Cargas recebidas, lotes, etiquetas e cadastros.</p></div>
+        <section class="modulo" data-modulo="entregas" data-banco aria-labelledby="titulo-modulo-entregas" hidden>
+          <div class="cab-modulo"><h1 id="titulo-modulo-entregas">Entregas</h1><p>Cargas recebidas, lotes e etiquetas.</p></div>
           <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas de Entregas" data-subnav="entregas"></div></div>
-          <section id="painel-entregas-cadastros" class="painel" data-painel="entregas-cadastros" role="tabpanel" hidden></section>
           <section id="painel-entregas-cargas" class="painel" data-painel="entregas-cargas" role="tabpanel" hidden></section>
           <section id="painel-entregas-situacao" class="painel" data-painel="entregas-situacao" role="tabpanel"></section>
         </section>
@@ -1109,11 +1124,24 @@ function contarPedidos(lista) {
 function icone(id, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
 }
+// Valor do KPI: cada trecho entre espaços comuns fica inteiro (nunca quebra no meio do número; o espaço
+// depois de "R$" é não separável). Moeda longa (> 13 caracteres) ganha a forma curta (moedaCurta) que
+// aparece no celular (≤600 px), com o valor completo para leitores de tela e no título.
+const RE_MOEDA_KPI = /^(−?)R\$\s([\d.]+),(\d{2})$/;
+function valorKpi(valor) {
+  const s = String(valor);
+  if (/[<>]/.test(s)) return s;
+  const pedacos = s.split(' ').map((p) => '<span class="nq">' + p + '</span>').join(' ');
+  const m = s.length > 13 ? s.replace(/&nbsp;/g, '\u00a0').match(RE_MOEDA_KPI) : null;
+  if (!m) return pedacos;
+  const v = (m[1] ? -1 : 1) * Number(m[2].replace(/\./g, '') + '.' + m[3]);
+  return '<span class="v-cheio">' + pedacos + '</span><span class="v-curto" aria-hidden="true" title="' + s + '">' + moedaCurta(v).replace(/ /g, '\u00a0') + '</span>';
+}
 function kpi(rotulo, valor, detalhe, opcoes) {
   const o = opcoes || {};
   return '<div class="kpi' + (o.destaque ? ' destaque' : '') + '"' + (o.id ? ' data-kpi="' + o.id + '"' : '') + '>' +
     '<div class="rot">' + rotulo + '</div>' +
-    '<div class="val num' + (o.cls ? ' ' + o.cls : '') + (String(valor).replace(/<[^>]*>/g, '').length > 13 ? ' longo' : '') + '">' + valor + '</div>' +
+    '<div class="val num' + (o.cls ? ' ' + o.cls : '') + (String(valor).replace(/<[^>]*>/g, '').length > 13 ? ' longo' : '') + '">' + valorKpi(valor) + '</div>' +
     (o.tend ? '<div class="kpi-tend">' + o.tend + '</div>' : '') +
     (detalhe ? '<div class="det">' + detalhe + '</div>' : '') +
     (o.spark || '') + '</div>';
@@ -2551,14 +2579,14 @@ function cartaoAcesso() {
     h += '<div class="aviso confirmar" data-confirmar-desligar>' + icone('i-warning') + '<div><b>Desligar o código?</b> Sem o código, qualquer pessoa que digitar um e-mail autorizado entra e vê os dados da empresa. Use só enquanto fizer sentido.' +
       '<div class="botoes-inline"><button class="btn sec" type="button" data-manter-ligado>Manter ligado</button><button class="btn perigo" type="button" data-desligar>Desligar mesmo assim</button></div></div></div>';
   }
-  h += '<h4 class="sub-cfg">Usuários autorizados</h4><div class="tabela-wrap"><table class="tabela" id="cfg-usuarios"><thead><tr><th>E-mail</th><th>Papel</th><th></th></tr></thead><tbody>';
+  h += '<h4 class="sub-cfg">Usuários autorizados</h4><div class="tabela-wrap wrap-cartoes"><table class="tabela tabela-cartoes tab-usuarios" id="cfg-usuarios"><thead><tr><th>E-mail</th><th>Papel</th><th></th></tr></thead><tbody>';
   for (const e of E.emailsServidor) {
-    h += '<tr class="fixo">' + td(esc(e), 'quebra') + td('Administrador') + td('<span class="etiqueta">definido no servidor</span>') + '</tr>';
+    h += '<tr class="fixo"><td class="cel-titulo quebra">' + esc(e) + '</td><td data-rot="Papel">Administrador</td><td class="cel-acoes"><span class="etiqueta">definido no servidor</span></td></tr>';
   }
   a.usuarios.forEach((u, i) => {
-    h += '<tr data-usuario="' + esc(u.email) + '">' + td(esc(u.email), 'quebra') +
-      td('<select class="sel mini-sel" data-papel="' + i + '"' + dis + '>' + PAPEIS.map((p) => '<option value="' + p + '"' + (u.papel === p ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select>') +
-      td(podeEditarConfig() ? '<button class="link-btn" type="button" data-remover-usuario="' + i + '">Remover</button>' : '') + '</tr>';
+    h += '<tr data-usuario="' + esc(u.email) + '"><td class="cel-titulo quebra">' + esc(u.email) + '</td>' +
+      '<td data-rot="Papel" class="cel-papel"><select class="sel mini-sel" data-papel="' + i + '"' + dis + ' aria-label="Papel de ' + esc(u.email) + '">' + PAPEIS.map((p) => '<option value="' + p + '"' + (u.papel === p ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select></td>' +
+      '<td class="cel-acoes">' + (podeEditarConfig() ? '<button class="link-btn" type="button" data-remover-usuario="' + i + '">Remover</button>' : '') + '</td></tr>';
   });
   if (!E.emailsServidor.length && !a.usuarios.length) h += '<tr><td colspan="3" style="color:var(--muted)">Nenhum usuário.</td></tr>';
   h += '</tbody></table></div>';
@@ -3021,7 +3049,7 @@ function conectadoEntregas(uid, guardada) {
   ENT.uid = uid;
   ENT.sessaoGuardada = guardada;
   vigiarPendentes();
-  if (E.modulo === 'entregas' && E.aba !== 'entregas-situacao') garantirDadosEntregas();
+  if (noModuloBanco() && E.aba !== 'entregas-situacao') garantirDadosEntregas();
 }
 
 // Conecta ao banco de entregas: carrega o SDK, pede o custom token ao proxy e entra no Firebase.
@@ -3136,7 +3164,7 @@ function sairEntregas() {
   try { localStorage.removeItem(CHAVE_FB_UID); } catch (_) {}
   ENT.idTeste++;
   Object.assign(ENT, { estado: 'inicial', erro: '', uid: '', sessaoGuardada: false, renovado: false, pendentes: false, tentouNaAbertura: false, implantacao: '', teste: { estado: '', msg: '' } });
-  Object.assign(ENTD, { carregado: false, erro: '', cad: { produtos: [], produtores: [], origens: [] }, cargas: [], lotes: new Map(), limite: null, vista: { tipo: 'lista' }, busca: '', form: null, cadBusca: '', aviso: null, salvando: false });
+  Object.assign(ENTD, { carregado: false, erro: '', cad: { produtos: [], produtores: [], origens: [] }, cargas: [], lotes: new Map(), limite: null, vista: { tipo: 'lista' }, busca: '', form: null, cadAba: 'origens', cadBusca: '', aviso: null, salvando: false });
   ENTD.folha = null;
   renderFolha();
   if (ENT.fb) ENT.fb.A.signOut(ENT.fb.auth).catch(() => {});
@@ -3145,7 +3173,7 @@ function sairEntregas() {
 // Mudou a conexão: Situação é redesenhada; em Cargas e Cadastros, com os dados já carregados, só a faixa
 // de conexão muda (não apaga formulário em edição).
 function renderEntregasSeAtivo() {
-  if (document.getElementById('app').hidden || E.modulo !== 'entregas') return;
+  if (document.getElementById('app').hidden || !noModuloBanco()) return;
   if (E.aba === 'entregas-situacao') return renderEntregas();
   if (!ENTD.carregado) return renderTelaEntregas();
   atualizarFaixaConexao();
@@ -3201,7 +3229,7 @@ function ligarEventosEntregas() {
   window.addEventListener('pageshow', (ev) => {
     if (!ev.persisted || E.preview) return;
     ENT.tentouNaAbertura = false;
-    if (E.modulo === 'entregas' && !document.getElementById('app').hidden && localStorage.getItem(CHAVE_TOKEN)) conectarEntregas(true);
+    if (noModuloBanco() && !document.getElementById('app').hidden && localStorage.getItem(CHAVE_TOKEN)) conectarEntregas(true);
   });
   ligarEventosEntregasTelas();
   window.addEventListener('online', () => {
@@ -3461,7 +3489,7 @@ async function acompanharGravacao(p) {
   const r = await Promise.race([p.then(() => 'ok'), esperar(navigator.onLine ? 8000 : 400).then(() => 'pendente')]);
   if (r === 'pendente') {
     ENT.pendentes = true;
-    p.then(() => { if (E.modulo === 'entregas') renderEntregasSeAtivo(); }, (e) => {
+    p.then(() => { if (noModuloBanco()) renderEntregasSeAtivo(); }, (e) => {
       avisoEntregas('erro', 'Uma gravação feita sem internet foi recusada pelo banco: ' + mensagemGravacao(e) + ' Os dados foram recarregados.');
       recarregarEntregas();
     });
@@ -3552,7 +3580,7 @@ function garantirDadosEntregas(forcar) {
         : 'Não foi possível carregar os dados de entregas: ' + mensagemGravacao(e);
     } finally {
       ENTD.carregando = null;
-      if (E.modulo === 'entregas') renderTelaEntregas();
+      if (noModuloBanco()) renderTelaEntregas();
     }
   })();
   return ENTD.carregando;
@@ -3622,7 +3650,7 @@ function acharCadastro(campo, nome) {
 /* ---------- avisos, faixa de conexão e folha (janela sobreposta) ---------- */
 function avisoEntregas(tipo, texto) {
   ENTD.aviso = texto ? { tipo, texto } : null;
-  const el = document.querySelector('.modulo[data-modulo="entregas"] .painel:not([hidden]) [data-ent-aviso]');
+  const el = document.querySelector('.modulo[data-banco]:not([hidden]) .painel:not([hidden]) [data-ent-aviso]');
   if (el) el.innerHTML = avisoEntregasHtml();
 }
 function avisoEntregasHtml() {
@@ -3646,7 +3674,7 @@ function faixaConexaoHtml() {
   return h;
 }
 function atualizarFaixaConexao() {
-  for (const el of document.querySelectorAll('.modulo[data-modulo="entregas"] [data-ent-faixa]')) el.innerHTML = faixaConexaoHtml();
+  for (const el of document.querySelectorAll('.modulo[data-banco] [data-ent-faixa]')) el.innerHTML = faixaConexaoHtml();
 }
 function abrirFolha(f) {
   ENTD.folha = f;
@@ -3692,10 +3720,10 @@ function msgFolha(f) {
 
 /* ---------- render das telas ---------- */
 function renderTelaEntregas() {
-  if (document.getElementById('app').hidden || E.modulo !== 'entregas') return;
+  if (document.getElementById('app').hidden || !noModuloBanco()) return;
   if (E.aba === 'entregas-situacao') return renderEntregas();
   if (E.aba === 'entregas-cargas') return renderCargas();
-  if (E.aba === 'entregas-cadastros') return renderCadastros();
+  if (E.aba.indexOf('cadastros-') === 0) return renderCadastros();
 }
 function cabecalhoTela(box, titulo, sub, extra) {
   return '<div class="cab-painel"><div><h2>' + titulo + '</h2><p>' + sub + '</p></div>' + (extra || '') + '</div>' +
@@ -3704,8 +3732,9 @@ function cabecalhoTela(box, titulo, sub, extra) {
 function telaSemDados(box, titulo, sub) {
   // Preview, sem conexão ou carregando: devolve true quando já desenhou o estado no lugar da tela.
   if (E.preview) {
+    const nomeMod = (moduloPorId(E.modulo) || { nome: 'Entregas' }).nome;
     box.innerHTML = '<div class="cab-painel"><div><h2>' + titulo + '</h2><p>' + sub + '</p></div></div>' +
-      '<div class="aviso">' + icone('i-warning') + '<div><b>Entregas não está disponível no preview.</b> O banco de entregas só é usado no painel publicado, com login.</div></div>';
+      '<div class="aviso">' + icone('i-warning') + '<div><b>' + esc(nomeMod) + ' não está disponível no preview.</b> O banco de entregas só é usado no painel publicado, com login.</div></div>';
     return true;
   }
   // Dados já carregados nesta abertura: a tela continua utilizável mesmo reconectando (a faixa mostra a situação).
@@ -4238,13 +4267,19 @@ async function copiarZpl() {
 }
 
 /* ----- Cadastros ----- */
+// Módulo Cadastros: a tela (origens, produtores, produtos) vem da rota (#cadastros/<coleção>).
 function renderCadastros() {
-  const box = document.getElementById('painel-entregas-cadastros');
-  if (telaSemDados(box, 'Cadastros', 'Origens, produtores e produtos usados nas cargas.')) return;
-  const col = COLECOES_CADASTRO.find((c) => c.id === ENTD.cadAba) || COLECOES_CADASTRO[0];
-  let h = cabecalhoTela(box, 'Cadastros', 'Origens, produtores e produtos usados nas cargas. Não há exclusão: desative o que não for mais usado.');
-  h += '<div class="segmentos" role="tablist" aria-label="Tipo de cadastro">' + COLECOES_CADASTRO.map((c) =>
-    '<button class="segmento' + (c.id === col.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (c.id === col.id) + '" data-ent-cad-aba="' + c.id + '">' + icone(c.icone) + '<span>' + c.nome + '</span><span class="cont">' + ENTD.cad[c.id].length + '</span></button>').join('') + '</div>';
+  const colId = E.aba.slice('cadastros-'.length);
+  const col = COLECOES_CADASTRO.find((c) => c.id === colId) || COLECOES_CADASTRO[0];
+  if (ENTD.cadAba !== col.id) { ENTD.cadAba = col.id; ENTD.cadBusca = ''; }
+  // Só o painel aberto tem conteúdo (evita ids repetidos entre as três telas).
+  for (const c of COLECOES_CADASTRO) if (c.id !== col.id) document.getElementById('painel-cadastros-' + c.id).innerHTML = '';
+  const box = document.getElementById('painel-cadastros-' + col.id);
+  if (telaSemDados(box, col.nome, 'Cadastro de ' + col.nome.toLowerCase() + '.')) return;
+  const lista = ENTD.cad[col.id];
+  const ativos = lista.filter((x) => x.ativo !== false).length;
+  const cont = lista.length + ' ' + (lista.length === 1 ? col.singular : col.nome.toLowerCase()) + (lista.length ? ' (' + ativos + ' ativ' + col.artigo + (ativos === 1 ? '' : 's') + ')' : '');
+  let h = cabecalhoTela(box, col.nome, '<span data-cad-contagem>' + esc(cont) + '</span>. ' + (col.apelido ? 'O apelido vai na referência da etiqueta. ' : '') + 'Não há exclusão: desative o que não for mais usado.');
   h += '<div class="barra-busca"><div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass"/></svg><input type="search" id="ent-cad-busca" placeholder="Buscar ' + col.nome.toLowerCase() + '" value="' + esc(ENTD.cadBusca) + '" aria-label="Buscar ' + col.nome.toLowerCase() + '" autocomplete="off"></div>' +
     '<button class="btn" type="button" data-ent-cad-novo>' + icone('i-plus') + 'Nov' + col.artigo + ' ' + col.singular + '</button></div>';
   h += '<div id="ent-cad-lista">' + listaCadastroHtml(col) + '</div>';
@@ -4334,7 +4369,7 @@ async function alternarAtivoCadastro(id) {
 /* ----- Eventos (delegação, registrados uma vez) ----- */
 function ligarEventosEntregasTelas() {
   const cargas = document.getElementById('painel-entregas-cargas');
-  const cads = document.getElementById('painel-entregas-cadastros');
+  const cads = document.querySelector('.modulo[data-modulo="cadastros"]');
   const comuns = (b) => {
     const d = b.dataset;
     if (d.entFecharAviso !== undefined) { avisoEntregas(null, ''); return true; }
@@ -4421,8 +4456,7 @@ function ligarEventosEntregasTelas() {
     const b = ev.target.closest('button');
     if (!b || b.disabled || comuns(b)) return;
     const d = b.dataset;
-    if (d.entCadAba) { ENTD.cadAba = d.entCadAba; ENTD.cadBusca = ''; renderTelaEntregas(); }
-    else if (d.entCadNovo !== undefined) {
+    if (d.entCadNovo !== undefined) {
       const un = cfgEntregas().unidades;
       abrirFolha({ tipo: 'cadastro', col: ENTD.cadAba, id: null, nome: '', apelido: '', unidade: un.includes('CX') ? 'CX' : un[0], ativo: true });
     } else if (d.entCadEditar) {
@@ -4495,10 +4529,20 @@ function abrirCarga(id) {
    Tela: {id, nome, icone, painel?, papeis?}. painel = id do painel (padrão: o próprio id);
    papeis = papéis que veem a tela (ausente = todos os que veem o módulo). telaPadrao = tela aberta
    pela rota do módulo sozinha (se permitida; senão a 1ª permitida). Telas em ordem alfabética do nome
-   quando não houver ordem de uso (Entregas). */
+   quando não houver ordem de uso (Entregas). Módulos do grupo em ordem alfabética.
+   inicial:true = módulo da rota padrão (rota vazia, desconhecida ou sem permissão), se permitido.
+   banco:true = módulo que usa o banco de entregas (Firestore): abrir conecta e carrega os dados. */
 const MODULOS = [
   {
-    id: 'dashboard', nome: 'Dashboard', grupo: 'Módulos', icone: 'i-chart-bar',
+    id: 'cadastros', nome: 'Cadastros', grupo: 'Módulos', icone: 'i-address-book', banco: true, telaPadrao: 'origens',
+    telas: [
+      { id: 'origens', nome: 'Origens', icone: 'i-map-pin', painel: 'cadastros-origens' },
+      { id: 'produtores', nome: 'Produtores', icone: 'i-plant', painel: 'cadastros-produtores' },
+      { id: 'produtos', nome: 'Produtos', icone: 'i-package', painel: 'cadastros-produtos' }
+    ]
+  },
+  {
+    id: 'dashboard', nome: 'Dashboard', grupo: 'Módulos', icone: 'i-chart-bar', inicial: true,
     telas: [
       { id: 'semana', nome: 'Semana', icone: 'i-calendar-blank' },
       { id: 'produtos', nome: 'Produtos', icone: 'i-package' },
@@ -4508,9 +4552,8 @@ const MODULOS = [
     ]
   },
   {
-    id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, telaPadrao: 'cargas',
+    id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, banco: true, telaPadrao: 'cargas',
     telas: [
-      { id: 'cadastros', nome: 'Cadastros', icone: 'i-address-book', painel: 'entregas-cadastros', papeis: ['admin', 'usuario'] },
       { id: 'cargas', nome: 'Cargas', icone: 'i-package', painel: 'entregas-cargas', papeis: ['admin', 'usuario'] },
       { id: 'situacao', nome: 'Situação', icone: 'i-database', painel: 'entregas-situacao' }
     ]
@@ -4519,10 +4562,16 @@ const MODULOS = [
   { id: 'config', nome: 'Configurações', grupo: 'Sistema', icone: 'i-gear', painel: 'config', soAdmin: true }
 ];
 // Hashes da versão anterior (uma aba por hash) → rota nova.
-const ROTAS_ANTIGAS = { semana: 'dashboard/semana', produtos: 'dashboard/produtos', clientes: 'dashboard/clientes', boletos: 'dashboard/boletos', custos: 'dashboard/custos', dados: 'importar' };
+// Também rotas de dois níveis que mudaram de módulo (Cadastros saiu de Entregas e virou módulo próprio).
+const ROTAS_ANTIGAS = { semana: 'dashboard/semana', produtos: 'dashboard/produtos', clientes: 'dashboard/clientes', boletos: 'dashboard/boletos', custos: 'dashboard/custos', dados: 'importar', 'entregas/cadastros': 'cadastros/origens' };
 
 function moduloPorId(id) {
   return MODULOS.find((m) => m.id === id) || null;
+}
+// O módulo aberto usa o banco de entregas (Firestore)? Hoje: Cadastros e Entregas.
+function noModuloBanco() {
+  const m = moduloPorId(E.modulo);
+  return !!(m && m.banco);
 }
 function ehConferente() {
   return !E.preview && E.sessao.papel === 'conferente';
@@ -4560,10 +4609,10 @@ function resolverRota(rota) {
   const [idMod, idTela] = r.split('/');
   let mod = moduloPorId(idMod);
   if (!mod || !moduloPermitido(mod)) {
-    // Rota desconhecida ou sem permissão (ex.: usuário comum em #config) → primeira tela do 1º módulo
-    // permitido (Dashboard › Semana; para o conferente, Entregas).
-    // Para o conferente, Entregas › Situação.
-    const m0 = MODULOS.find(moduloPermitido) || MODULOS[0];
+    // Rota desconhecida ou sem permissão (ex.: usuário comum em #config) → tela inicial do módulo
+    // marcado inicial:true (Dashboard › Semana) ou, se ele não for permitido, do 1º módulo permitido
+    // (para o conferente, Entregas).
+    const m0 = MODULOS.find((m) => m.inicial && moduloPermitido(m)) || MODULOS.find(moduloPermitido) || MODULOS[0];
     if (!m0.telas) return { modulo: m0, tela: null, painel: m0.painel, hash: m0.id };
     const t0 = m0.telas.find((t) => t.id === telaInicial(m0));
     return { modulo: m0, tela: t0.id, painel: painelDaTela(t0), hash: m0.id + '/' + t0.id };
@@ -4641,7 +4690,7 @@ function renderAbaAtiva() {
   else if (a === 'boletos') renderAguardando('painel-boletos', 'Boletos');
   else if (a === 'custos') renderAguardando('painel-custos', 'Custos');
   else if (a === 'config') renderConfig();
-  else if (a === 'entregas-situacao' || a === 'entregas-cargas' || a === 'entregas-cadastros') {
+  else if (noModuloBanco()) {
     renderTelaEntregas();
     // Toda abertura/recarregamento da página faz uma tentativa nova, inclusive depois de "não configurado";
     // dentro da mesma abertura, "não configurado" só tenta de novo pelo Reconectar.
