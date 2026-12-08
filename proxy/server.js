@@ -100,15 +100,33 @@ const GRUPOS_PADRAO = [
 const CUSTO_POR_VOLUME_PADRAO = 10;
 
 // SEMENTE DE ENTREGAS — cópia idêntica de ENTREGAS_PADRAO no index.html.
-// Mudou aqui, mude lá (e vice-versa). Etiqueta do lote, unidades das linhas da carga e janela
-// (em dias) da lista de cargas recentes.
+// Mudou aqui, mude lá (e vice-versa). Etiqueta do lote, unidades das linhas da carga, janela (em dias)
+// da lista de cargas recentes, janela dos pedidos pendentes de dias anteriores, o que fazer quando a
+// conferência passa do saldo do lote e o derivado da senha de liberação (null = não definida).
 const ENTREGAS_PADRAO = {
   etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
   unidades: ['CX', 'KG', 'SC'],
   diasCargasRecentes: 30,
+  diasPedidosAnteriores: 7,
+  saldoNegativo: 'avisar',
+  liberacao: null,
 };
 const DPIS_ETIQUETA = [203, 300];
 const RE_UNIDADE = /^[A-Z0-9]{1,6}$/;
+const MODOS_SALDO_NEGATIVO = ['avisar', 'bloquear'];
+// Senha de liberação (passar do vendido na conferência): o texto NUNCA é gravado nem devolvido.
+// Guarda-se só o derivado PBKDF2-HMAC-SHA256 (sal aleatório de 16 bytes, 150.000 iterações, 32 bytes),
+// que vai ao aparelho para conferir a senha sem internet. É uma trava operacional, não um segredo forte.
+const LIBERACAO_ITER = 150000;
+function liberacaoValida(l) {
+  return !!(l && typeof l === 'object' && typeof l.sal === 'string' && /^[0-9a-f]{32}$/.test(l.sal) &&
+    typeof l.hash === 'string' && /^[0-9a-f]{64}$/.test(l.hash) && Number.isInteger(l.iter) && l.iter >= 1000 && l.iter <= 10000000);
+}
+function derivarLiberacao(senha) {
+  const sal = crypto.randomBytes(16);
+  const hash = crypto.pbkdf2Sync(Buffer.from(senha, 'utf8'), sal, LIBERACAO_ITER, 32, 'sha256');
+  return { sal: sal.toString('hex'), hash: hash.toString('hex'), iter: LIBERACAO_ITER };
+}
 
 function configPadrao() {
   return {
@@ -457,11 +475,18 @@ function completarEntregas(e) {
     },
     unidades: unidades.length ? unidades : p.unidades,
     diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes,
+    diasPedidosAnteriores: Number.isInteger(e.diasPedidosAnteriores) && e.diasPedidosAnteriores >= 1 && e.diasPedidosAnteriores <= 60 ? e.diasPedidosAnteriores : p.diasPedidosAnteriores,
+    saldoNegativo: MODOS_SALDO_NEGATIVO.includes(e.saldoNegativo) ? e.saldoNegativo : p.saldoNegativo,
+    liberacao: liberacaoValida(e.liberacao) ? { sal: e.liberacao.sal, hash: e.liberacao.hash, iter: e.liberacao.iter } : null,
   };
 }
 
 // Validação estrita da seção "entregas" no PUT /config (mensagens para a tela).
-function validarEntregas(e) {
+// atual = seção já salva (completa). Campos novos ausentes no corpo (front antigo em cache) mantêm o
+// valor salvo. "liberacao" do corpo é ignorada: o derivado só muda por "senhaLiberacao" (ausente = mantém;
+// "" = remove; 4 a 32 caracteres = nova senha, derivada aqui).
+function validarEntregas(e, atual) {
+  atual = atual || completarEntregas(null);
   if (!e || typeof e !== 'object') throw erro(400, '"entregas" inválido.');
   const et = e.etiqueta;
   if (!et || typeof et !== 'object') throw erro(400, 'Falta o bloco "entregas.etiqueta".');
@@ -481,10 +506,30 @@ function validarEntregas(e) {
   }
   const dias = e.diasCargasRecentes;
   if (!Number.isInteger(dias) || dias < 1 || dias > 365) throw erro(400, 'Cargas recentes: informe de 1 a 365 dias.');
+  let diasPed = atual.diasPedidosAnteriores;
+  if (e.diasPedidosAnteriores !== undefined) {
+    diasPed = e.diasPedidosAnteriores;
+    if (!Number.isInteger(diasPed) || diasPed < 1 || diasPed > 60) throw erro(400, 'Pedidos de dias anteriores: informe de 1 a 60 dias.');
+  }
+  let saldoNeg = atual.saldoNegativo;
+  if (e.saldoNegativo !== undefined) {
+    saldoNeg = e.saldoNegativo;
+    if (!MODOS_SALDO_NEGATIVO.includes(saldoNeg)) throw erro(400, 'Saldo do lote excedido: escolha "avisar" ou "bloquear".');
+  }
+  let liberacao = liberacaoValida(atual.liberacao) ? atual.liberacao : null;
+  if (e.senhaLiberacao !== undefined) {
+    if (typeof e.senhaLiberacao !== 'string') throw erro(400, 'Senha de liberação inválida.');
+    if (e.senhaLiberacao === '') liberacao = null;
+    else if (e.senhaLiberacao.length < 4 || e.senhaLiberacao.length > 32) throw erro(400, 'Senha de liberação: de 4 a 32 caracteres.');
+    else liberacao = derivarLiberacao(e.senhaLiberacao);
+  }
   return {
     etiqueta: { marca, larguraMm: et.larguraMm, alturaMm: et.alturaMm, dpi: et.dpi, mostrarReferencia: et.mostrarReferencia },
     unidades: Array.from(vistas).sort(),
     diasCargasRecentes: dias,
+    diasPedidosAnteriores: diasPed,
+    saldoNegativo: saldoNeg,
+    liberacao,
   };
 }
 
@@ -496,7 +541,7 @@ function papelDe(config, email) {
   return u ? u.papel : null;
 }
 
-function validarConfig(corpo) {
+function validarConfig(corpo, entregasAtual) {
   if (!corpo || typeof corpo !== 'object') throw erro(400, 'Configuração inválida.');
   const acesso = corpo.acesso;
   if (!acesso || typeof acesso !== 'object') throw erro(400, 'Falta o bloco "acesso".');
@@ -546,7 +591,7 @@ function validarConfig(corpo) {
   });
 
   // "entregas" é opcional no corpo (front antigo não manda): ausente = mantém a seção já salva.
-  const entregas = corpo.entregas === undefined ? undefined : validarEntregas(corpo.entregas);
+  const entregas = corpo.entregas === undefined ? undefined : validarEntregas(corpo.entregas, entregasAtual);
 
   return { v: 1, acesso: { validacaoEmail: acesso.validacaoEmail, usuarios }, parametros: { custoPorVolume: custo }, grupos, entregas };
 }
@@ -942,8 +987,9 @@ async function rotaGravarConfig(req, res, s) {
   if (!s.validado) return responder(req, res, 403, { erro: 'precisa_codigo' });
   if (!repoConfigurado()) throw erro(500, 'Repositório de dados não configurado.');
   const corpo = await lerCorpo(req, LIMITE_CORPO_CONFIG);
-  const valida = validarConfig(corpo);
-  if (valida.entregas === undefined) valida.entregas = (await obterConfig()).entregas;
+  const entregasAtual = completarEntregas((await obterConfig()).entregas);
+  const valida = validarConfig(corpo, entregasAtual);
+  if (valida.entregas === undefined) valida.entregas = entregasAtual;
   valida.atualizadoEm = new Date().toISOString();
   valida.por = s.email;
   let gravada;

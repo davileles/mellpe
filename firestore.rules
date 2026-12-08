@@ -10,7 +10,10 @@ rules_version = '2';
 //
 // Etapa 1: diagnostico/{uid} (botão "Testar conexão").
 // Etapa 2: cadastros (produtos, produtores, origens), cargas, lotes (id = código do lote) e movimentos.
+// Etapa 3: pedidos (id = número do pedido na A2) e leituras (conferência por bipagem; só acrescenta).
 // Nada é excluído pelo painel: exclusão negada em todas as coleções.
+// ATENÇÃO: gravação feita sem internet e recusada aqui é PERDIDA (o aparelho descarta). Tudo o que o
+// aparelho grava em uso normal (leitura, desfazer, fechar, reabrir) tem que passar nestas regras.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -48,6 +51,12 @@ service cloud.firestore {
     }
     function codigoLote(v) {
       return v is string && v.matches('^[2-9A-HJ-NP-Z]{6}R?$');
+    }
+    function email() {
+      return request.auth.token.email;
+    }
+    function numeroPedido(v) {
+      return v is string && v.matches('^[0-9]{1,12}$');
     }
     // Criação registra quem e quando (horário do servidor).
     function criacaoOk(d) {
@@ -120,7 +129,9 @@ service cloud.firestore {
     }
 
     // ---------------- Lotes (id do documento = código do lote) ----------------
-    // Saldo = qtdEntrada − qtdEntregue − qtdReclassificada (nunca negativo).
+    // Saldo = qtdEntrada − qtdEntregue − qtdReclassificada. Na conferência (etapa 3) o saldo PODE ficar
+    // negativo (o físico manda): qtdEntregue não tem teto. Correção e reclassificação continuam exigindo
+    // entregue + reclassificado ≤ entrada (só consomem saldo que existe).
     match /lotes/{codigo} {
       function saldoOk(d) {
         return inteiroNaoNegativo(d.qtdEntrada) && inteiroNaoNegativo(d.qtdEntregue) && inteiroNaoNegativo(d.qtdReclassificada)
@@ -141,11 +152,80 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['codigo', 'cargaId', 'dataChegada', 'produtorId', 'produtorNome', 'produtorApelido',
              'origemId', 'origemNome', 'origemApelido', 'produtoId', 'produtoNome', 'unidade',
              'qtdEntrada', 'qtdEntregue', 'qtdReclassificada', 'loteOrigem', 'reclassificado', 'criadoEm', 'criadoPor']);
-      // Alteração: só as quantidades (correção da entrada e reclassificação), com saldo nunca negativo.
-      // Etapa 2: qtdEntregue não muda (a bipagem vem na etapa 3).
-      allow update: if editor()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdEntrada', 'qtdReclassificada'])
-        && saldoOk(request.resource.data);
+      // Alteração (editor): correção da entrada e reclassificação, com entregue + reclassificado ≤ entrada.
+      // Conferência (os três papéis): só qtdEntregue (increment da leitura / −q ao desfazer), inteiro ≥ 0,
+      // sem teto (lote excedido é permitido e aparece como "excedido em N").
+      allow update: if (editor()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdEntrada', 'qtdReclassificada'])
+          && saldoOk(request.resource.data))
+        || (leitor()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdEntregue'])
+          && inteiroNaoNegativo(request.resource.data.qtdEntregue));
+      allow delete: if false;
+    }
+
+    // ---------------- Pedidos (id = número do pedido na A2) ----------------
+    // Criados e alterados pela importação do arquivo de vendas (admin e usuário). Fechar/reabrir: os três
+    // papéis (o conferente não reabre um pedido fechado como entregue). Valor/preço não entra.
+    match /pedidos/{numero} {
+      function docOk(d) {
+        return numeroPedido(numero) && d.numero == numero && data(d.data)
+          && d.cliente is string && d.cliente.size() <= 120
+          && d.itens is list && d.itens.size() >= 1 && d.itens.size() <= 200
+          && d.totalVendido is number && d.totalVendido >= 0
+          && d.foraDoArquivo is bool && d.revisar is bool
+          && d.fechado is bool && d.fechadoTipo in [null, 'entregue', 'parcial'] && d.fechado == (d.fechadoTipo != null)
+          && (d.fechadoPor == null || d.fechadoPor is string);
+      }
+      function camposOk(d) {
+        return d.keys().hasOnly(['numero', 'data', 'cliente', 'itens', 'totalVendido', 'importadoEm', 'importadoPor', 'foraDoArquivo', 'revisar',
+          'fechado', 'fechadoTipo', 'fechadoEm', 'fechadoPor', 'atualizadoEm', 'atualizadoPor']);
+      }
+      function atualizacaoOk(d) {
+        return d.atualizadoEm == request.time && d.atualizadoPor == email();
+      }
+      allow read: if leitor();
+      allow create: if editor() && docOk(request.resource.data) && camposOk(request.resource.data) && atualizacaoOk(request.resource.data)
+        && request.resource.data.importadoEm == request.time && request.resource.data.importadoPor == email()
+        && request.resource.data.fechado == false && request.resource.data.fechadoEm == null && request.resource.data.fechadoPor == null;
+      // Importação de novo / "fora do arquivo" / "marcar revisado" (editor).
+      allow update: if editor() && docOk(request.resource.data) && camposOk(request.resource.data) && atualizacaoOk(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'cliente', 'itens', 'totalVendido', 'importadoEm', 'importadoPor',
+               'foraDoArquivo', 'revisar', 'atualizadoEm', 'atualizadoPor'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['data', 'cliente', 'itens', 'totalVendido', 'importadoEm', 'importadoPor'])
+              || (request.resource.data.importadoEm == request.time && request.resource.data.importadoPor == email()))
+        // Fechar (entregue/parcial) e reabrir: os três papéis; reabrir um "entregue" só o editor.
+        || (leitor() && docOk(request.resource.data) && atualizacaoOk(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fechado', 'fechadoTipo', 'fechadoEm', 'fechadoPor', 'atualizadoEm', 'atualizadoPor'])
+          && (request.resource.data.fechado
+              ? (request.resource.data.fechadoEm == request.time && request.resource.data.fechadoPor == email())
+              : (request.resource.data.fechadoEm == null && request.resource.data.fechadoPor == null
+                 && (resource.data.fechadoTipo != 'entregue' || editor()))));
+      allow delete: if false;
+    }
+
+    // ---------------- Leituras (conferência por bipagem: só acrescenta) ----------------
+    // Criação: os três papéis, sempre em nome de quem grava. Alteração: só "desfazer" (desfeita false→true),
+    // pelo autor da leitura ou por administrador. Exclusão nunca.
+    match /leituras/{id} {
+      allow read: if leitor();
+      allow create: if leitor()
+        && request.resource.data.por == email() && request.resource.data.em == request.time
+        && numeroPedido(request.resource.data.pedido) && data(request.resource.data.dataPedido)
+        && texto(request.resource.data.itemChave, 40) && textoOpcional(request.resource.data.itemProd, 120)
+        && codigoLote(request.resource.data.lote)
+        && textoOpcional(request.resource.data.loteProdutoNome, 80) && textoOpcional(request.resource.data.produtorNome, 80) && textoOpcional(request.resource.data.origemNome, 80)
+        && unidade(request.resource.data.unidade)
+        && request.resource.data.quantidade is int && request.resource.data.quantidade > 0 && request.resource.data.quantidade <= 100000
+        && request.resource.data.semEtiqueta is bool && request.resource.data.substituicao is bool && request.resource.data.liberado is bool
+        && texto(request.resource.data.aparelho, 40) && request.resource.data.emAparelho is int
+        && request.resource.data.desfeita == false && request.resource.data.desfeitaEm == null && request.resource.data.desfeitaPor == null
+        && request.resource.data.keys().hasOnly(['pedido', 'dataPedido', 'itemChave', 'itemProd', 'lote', 'loteProdutoNome', 'produtorNome', 'origemNome', 'unidade',
+             'quantidade', 'semEtiqueta', 'substituicao', 'liberado', 'aparelho', 'emAparelho', 'em', 'por', 'desfeita', 'desfeitaEm', 'desfeitaPor']);
+      allow update: if leitor() && (resource.data.por == email() || papel() == 'admin')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desfeita', 'desfeitaEm', 'desfeitaPor'])
+        && resource.data.desfeita == false && request.resource.data.desfeita == true
+        && request.resource.data.desfeitaEm == request.time && request.resource.data.desfeitaPor == email();
       allow delete: if false;
     }
 

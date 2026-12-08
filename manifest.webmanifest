@@ -1,0 +1,16 @@
+{
+  "name": "Mellpe — Painel de Gestão",
+  "short_name": "Mellpe",
+  "description": "Painel de Gestão da Mellpe Alimentos: pedidos e conferência da entrega, também sem internet.",
+  "lang": "pt-BR",
+  "start_url": "./index.html#entregas",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F2E8",
+  "theme_color": "#2F6B3A",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

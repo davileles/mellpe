@@ -7,6 +7,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Painel de Gestão — Mellpe Alimentos</title>
 <link rel="icon" href="logo.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mellpe">
 <script>
 /* Tema antes do primeiro paint (mesmo comportamento do Tica Promos e do Gestão CDV).
    Sem escolha salva, segue o claro. */
@@ -117,7 +122,7 @@ a{color:var(--accent)}
 .ajuda-custo{margin:-8px 0 16px;font-size:11.5px;color:var(--muted);font-weight:500}
 
 /* ══ CAMPOS ══ */
-input[type=text],input[type=number],input[type=email],input[type=search],input:not([type]),select,textarea,.sel,.entrada{
+input[type=text],input[type=number],input[type=email],input[type=search],input[type=date],input[type=password],input:not([type]),select,textarea,.sel,.entrada{
   background:var(--card);border:1px solid var(--border-ctrl);color:var(--text);padding:10px 12px;border-radius:10px;font-size:13px;font-weight:500;outline:none;transition:border-color .2s;min-height:38px}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 input::placeholder{color:var(--muted2)}
@@ -528,6 +533,105 @@ body.com-folha{overflow:hidden}
   .tab-usuarios td.cel-acoes{grid-column:2;align-self:end}
   .tab-usuarios td.cel-acoes .link-btn{min-height:44px}
 }
+/* ══ ENTREGAS — etapa 3: Pedidos e conferência (celular primeiro) ══ */
+@media (min-width:1201px){.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tag-neg{background:var(--red-dim);color:var(--red);border-color:transparent}
+.selos{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.selo{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-radius:20px;padding:3px 9px;line-height:1.3;white-space:nowrap;background:var(--card-deep);color:var(--muted);border:1px solid var(--border)}
+.selo .ic{width:12px;height:12px}
+.selo-entregue{background:var(--green-dim);color:var(--green);border-color:var(--accent-borda)}
+.selo-parcial,.selo-revisar{background:var(--amber-dim);color:var(--amber-txt);border-color:var(--amber)}
+.selo-pendente,.selo-neutro{background:var(--card-deep);color:var(--muted)}
+.selo-fora{background:var(--red-dim);color:var(--red);border-color:var(--red)}
+.ped-filtros-topo .campo-dia{margin:0;flex:0 0 170px}
+.ped-filtros-topo .campo-dia input{width:100%}
+.ped-filtros-topo{align-items:flex-end}
+.filtros-ped{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.filtro-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--border-ctrl);background:var(--card);color:var(--muted);font-size:12px;font-weight:700;border-radius:20px;cursor:pointer}
+.filtro-chip b{font-weight:800;color:var(--text)}
+.filtro-chip.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.filtro-chip.active b{color:var(--on-accent)}
+.ped-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:16px}
+.ped-card{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;min-height:44px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;box-shadow:var(--sombra);font:inherit;color:inherit}
+.ped-card:hover{border-color:var(--accent-borda)}
+.ped-card-topo{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-width:0}
+.ped-card .cli{font-size:14px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.ped-card .num{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+.ped-card .selos{margin-top:0}
+.ped-card-vol{font-size:12px;color:var(--muted);font-weight:600}
+.ped-card-vol b{color:var(--text);font-weight:800}
+.progresso{height:8px;border-radius:6px;background:var(--card-deep);overflow:hidden;border:1px solid var(--border)}
+.progresso span{display:block;height:100%;background:var(--amber);border-radius:6px}
+.progresso.completo span{background:var(--green)}
+.progresso.excedido span{background:var(--red)}
+.leitor{border-left:4px solid var(--accent)}
+.leitor .campo{margin-bottom:6px}
+.leitor-linha{display:flex;gap:8px;align-items:stretch}
+.leitor .entrada-leitura{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:800;letter-spacing:3px;text-transform:uppercase;min-height:52px;padding:8px 12px;border-radius:10px;border:2px solid var(--accent-borda);background:var(--card);color:var(--text)}
+.leitor .entrada-leitura::placeholder{font-size:15px;letter-spacing:.3px;text-transform:none;font-family:'Montserrat',sans-serif;font-weight:600}
+.leitor .entrada-leitura:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.leitor-linha .btn{min-height:52px}
+.leitor-botoes{margin-top:10px}
+.leitor-botoes .btn{min-height:44px}
+.retorno{display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;border:2px solid;animation:retorno-pisca .45s ease-out}
+.retorno .ic{width:22px;height:22px;flex:none;margin-top:1px}
+.retorno-ok{background:var(--green-dim);color:var(--green);border-color:var(--green)}
+.retorno-erro{background:var(--red-dim);color:var(--red);border-color:var(--red)}
+.retorno-info{background:var(--card-deep);color:var(--text);border-color:var(--border-ctrl)}
+.retorno .botoes-inline{margin-top:8px}
+@keyframes retorno-pisca{0%{transform:scale(1.02);filter:brightness(1.15)}100%{transform:none;filter:none}}
+.itens-ped{display:flex;flex-direction:column;gap:10px}
+.item-ped{border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:10px;padding:10px 12px;background:var(--card)}
+.item-ped.completo{border-left-color:var(--green)}
+.item-ped.excedido{border-left-color:var(--red)}
+.item-ped-topo{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.item-ped .prod{font-weight:800;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.item-ped-orig{font-size:11.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.item-ped-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 6px}
+.item-ped-num small{display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.item-ped-num b{font-size:18px;font-weight:800}
+.lote-lido{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.lote-lido-prod{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.lote-lido-det{font-size:12.5px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.lote-lido-det b{color:var(--text)}
+.conta-item .link-btn{min-height:32px}
+.qtd-ctrl{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:stretch;margin-top:4px}
+.qtd-ctrl .btn{min-height:56px;padding:0;justify-content:center;font-size:20px}
+.qtd-ctrl .btn .ic{width:22px;height:22px;margin:0}
+.folha .qtd-ctrl input{min-height:56px;text-align:center;font-size:24px;font-weight:800}
+.tudo-falta{margin:2px 0 10px}
+.escolha-itens{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.escolha-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border-ctrl);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;min-height:44px}
+.escolha-item.active{border-color:var(--accent);background:var(--accent-dim)}
+.escolha-item input{width:20px!important;height:20px;min-height:0!important;margin-top:2px;flex:none;accent-color:var(--accent)}
+.escolha-item span{min-width:0;overflow-wrap:anywhere}
+.escolha-item small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.lista-lotes{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto}
+.lote-opcao{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;min-height:44px;border:1px solid var(--border-ctrl);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;font:inherit;color:inherit}
+.lote-opcao:hover{border-color:var(--accent)}
+.lote-opcao .prod{font-weight:800}
+.lote-opcao small{color:var(--muted);font-size:11.5px}
+.camera-caixa{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+.camera-caixa video{width:100%;height:100%;object-fit:cover;display:block}
+.camera-mira{position:absolute;left:8%;right:8%;top:38%;bottom:38%;border:3px solid rgba(255,255,255,.85);border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.resumo-imp{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--card)}
+.resumo-imp h4{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px}
+#imp-arquivo{width:100%;font-size:14px;margin:0 0 10px}
+.senha-lib{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.senha-lib input{flex:1 1 200px;max-width:280px;min-height:40px}
+.cartao-app .botoes-inline{margin-top:8px}
+@media (max-width:900px){
+  .leitor .entrada-leitura{font-size:20px}
+  .filtro-chip{min-height:44px}
+  .senha-lib input{font-size:16px;min-height:44px}
+}
+@media (max-width:640px){
+  .ped-cards{grid-template-columns:minmax(0,1fr)}
+  .ped-filtros-topo .campo-dia{flex:1 1 100%}
+  .leitor-botoes .btn{flex:1 1 140px}
+  .item-ped-num b{font-size:16px}
+  #tab-leituras td.cel-acoes .btn{width:100%}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -578,6 +682,16 @@ body.com-folha{overflow:hidden}
 <symbol id="i-wifi-slash" viewBox="0 0 256 256"><path d="M213.92,210.62a8,8,0,1,1-11.84,10.76l-52-57.15a60,60,0,0,0-57.41,7.24,8,8,0,1,1-9.42-12.93A75.43,75.43,0,0,1,128,144c1.28,0,2.55,0,3.82.1L104.9,114.49A108,108,0,0,0,61,135.31,8,8,0,0,1,49.73,134,8,8,0,0,1,51,122.77a124.27,124.27,0,0,1,41.71-21.66L69.37,75.4a155.43,155.43,0,0,0-40.29,24A8,8,0,0,1,18.92,87,171.87,171.87,0,0,1,58,62.86L42.08,45.38A8,8,0,1,1,53.92,34.62ZM128,192a12,12,0,1,0,12,12A12,12,0,0,0,128,192ZM237.08,87A172.3,172.3,0,0,0,106,49.4a8,8,0,1,0,2,15.87A158.33,158.33,0,0,1,128,64a156.25,156.25,0,0,1,98.92,35.37A8,8,0,0,0,237.08,87ZM195,135.31a8,8,0,0,0,11.24-1.3,8,8,0,0,0-1.3-11.24,124.25,124.25,0,0,0-51.73-24.2A8,8,0,1,0,150,114.24,108.12,108.12,0,0,1,195,135.31Z"/></symbol>
 <symbol id="i-eye" viewBox="0 0 256 256"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></symbol>
 <symbol id="i-eye-slash" viewBox="0 0 256 256"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></symbol>
+<symbol id="i-list-checks" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 256 256"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 256 256"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/></symbol>
+<symbol id="i-minus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-lock-simple" viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="i-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol>
+<symbol id="i-device-mobile" viewBox="0 0 256 256"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></symbol>
+<symbol id="i-seal-check" viewBox="0 0 256 256"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></symbol>
+<symbol id="i-tag-simple" viewBox="0 0 256 256"><path d="M246.66,123.56,201,55.13A15.94,15.94,0,0,0,187.72,48H40A16,16,0,0,0,24,64V192a16,16,0,0,0,16,16H187.72A16,16,0,0,0,201,200.88l45.63-68.44A8,8,0,0,0,246.66,123.56ZM187.72,192H40V64H187.72l42.66,64Z"/></symbol>
 </defs></svg>
 
 <!-- Tela de login -->
@@ -650,9 +764,10 @@ body.com-folha{overflow:hidden}
           <section id="painel-custos" class="painel" data-painel="custos" role="tabpanel" hidden></section>
         </section>
         <section class="modulo" data-modulo="entregas" data-banco aria-labelledby="titulo-modulo-entregas" hidden>
-          <div class="cab-modulo"><h1 id="titulo-modulo-entregas">Entregas</h1><p>Cargas recebidas, lotes e etiquetas.</p></div>
+          <div class="cab-modulo"><h1 id="titulo-modulo-entregas">Entregas</h1><p>Cargas recebidas, lotes, etiquetas, pedidos e conferência da entrega.</p></div>
           <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas de Entregas" data-subnav="entregas"></div></div>
           <section id="painel-entregas-cargas" class="painel" data-painel="entregas-cargas" role="tabpanel" hidden></section>
+          <section id="painel-entregas-pedidos" class="painel" data-painel="entregas-pedidos" role="tabpanel" hidden></section>
           <section id="painel-entregas-situacao" class="painel" data-painel="entregas-situacao" role="tabpanel"></section>
         </section>
         <section class="modulo" data-modulo="importar" hidden>
@@ -688,6 +803,8 @@ const CHAVE_TOKEN = 'mellpe.token';
 const CHAVE_EMAIL = 'mellpe.email';
 const CHAVE_PAPEL = 'mellpe.papel';
 const CHAVE_VALIDADO = 'mellpe.validado';
+// Última sessão e última seção "entregas" (só isso; nunca a lista de usuários): abrir sem internet.
+const CHAVE_OFFLINE = 'mellpe.offline';
 const DIA = 86400000;
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const COLUNAS = {
@@ -721,14 +838,25 @@ const GRUPOS_PADRAO = [
 ];
 const CUSTO_POR_VOLUME_PADRAO = 10;
 // SEMENTE DE ENTREGAS — cópia idêntica de ENTREGAS_PADRAO em proxy/server.js. Mudou aqui, mude lá.
-// Etiqueta do lote, unidades das linhas da carga (ordem alfabética) e janela da lista de cargas recentes.
+// Etiqueta do lote, unidades das linhas da carga (ordem alfabética), janela da lista de cargas recentes,
+// janela dos pedidos pendentes de dias anteriores, o que fazer quando a conferência passa do saldo do
+// lote e o derivado da senha de liberação (null = não definida; o texto da senha nunca chega aqui).
 const ENTREGAS_PADRAO = {
   etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
   unidades: ['CX', 'KG', 'SC'],
-  diasCargasRecentes: 30
+  diasCargasRecentes: 30,
+  diasPedidosAnteriores: 7,
+  saldoNegativo: 'avisar',
+  liberacao: null
 };
 const DPIS_ETIQUETA = [203, 300];
 const RE_UNIDADE = /^[A-Z0-9]{1,6}$/;
+const MODOS_SALDO_NEGATIVO = ['avisar', 'bloquear'];
+// Derivado PBKDF2 da senha de liberação (mesma regra do proxy).
+function liberacaoValida(l) {
+  return !!(l && typeof l === 'object' && typeof l.sal === 'string' && /^[0-9a-f]{32}$/.test(l.sal) &&
+    typeof l.hash === 'string' && /^[0-9a-f]{64}$/.test(l.hash) && Number.isInteger(l.iter) && l.iter >= 1000 && l.iter <= 10000000);
+}
 function configPadrao() {
   return {
     v: 1,
@@ -756,7 +884,10 @@ function completarEntregas(e) {
       mostrarReferencia: typeof et.mostrarReferencia === 'boolean' ? et.mostrarReferencia : p.etiqueta.mostrarReferencia
     },
     unidades: unidades.length ? unidades : p.unidades,
-    diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes
+    diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes,
+    diasPedidosAnteriores: Number.isInteger(e.diasPedidosAnteriores) && e.diasPedidosAnteriores >= 1 && e.diasPedidosAnteriores <= 60 ? e.diasPedidosAnteriores : p.diasPedidosAnteriores,
+    saldoNegativo: MODOS_SALDO_NEGATIVO.includes(e.saldoNegativo) ? e.saldoNegativo : p.saldoNegativo,
+    liberacao: liberacaoValida(e.liberacao) ? { sal: e.liberacao.sal, hash: e.liberacao.hash, iter: e.liberacao.iter } : null
   };
 }
 // Cores fixas fora da configuração.
@@ -2627,7 +2758,21 @@ function cartaoEntregas() {
   if (ed) h += '<div class="add-usuario" style="margin-top:0"><input class="sel" id="cfg-ent-nova-unidade" maxlength="6" placeholder="Ex.: BDJ" autocapitalize="characters" style="max-width:160px;min-width:0"><button class="btn sec" type="button" data-add-unidade>' + icone('i-plus') + 'Adicionar unidade</button></div>';
   h += '<h4 class="sub-cfg">Lista de cargas</h4><label class="campo"><span>Cargas recentes (dias)</span><input type="number" id="cfg-ent-dias" min="1" max="365" step="1" inputmode="numeric" value="' + en.diasCargasRecentes + '"' + dis + ' style="width:160px"></label>' +
     '<p class="ajuda">A tela Cargas abre com as cargas desses últimos dias; "Carregar cargas anteriores" busca mais um período do mesmo tamanho.</p>';
+  h += '<h4 class="sub-cfg">Pedidos e conferência</h4><div class="grade-cfg">' +
+    '<label class="campo"><span>Pendentes de dias anteriores (dias)</span><input type="number" id="cfg-ent-dias-ped" min="1" max="60" step="1" inputmode="numeric" value="' + en.diasPedidosAnteriores + '"' + dis + '></label>' +
+    '<label class="campo"><span>Leitura que passa do saldo do lote</span><select id="cfg-ent-saldo-neg"' + dis + '>' +
+    [['avisar', 'Avisar e deixar seguir'], ['bloquear', 'Bloquear a leitura']].map((o) => '<option value="' + o[0] + '"' + (en.saldoNegativo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
+    '<p class="ajuda">"Dias anteriores" em Pedidos busca os pedidos não entregues desse período. O saldo do lote pode ficar negativo na conferência (o físico manda); com "Bloquear", a leitura que passa do saldo é recusada no aparelho.</p>';
+  h += '<h4 class="sub-cfg">Senha de liberação</h4><div class="senha-lib"><span class="selo ' + (en.senhaLiberacao === '' ? 'selo-revisar' : en.senhaLiberacao || en.liberacao ? 'selo-entregue' : 'selo-neutro') + '" data-senha-estado>' + estadoSenhaCfg(en) + '</span>' +
+    (ed ? '<input type="password" class="sel" id="cfg-ent-senha" autocomplete="off" maxlength="32" placeholder="' + (en.liberacao ? 'Nova senha (4 a 32)' : 'Definir senha (4 a 32)') + '" aria-label="Senha de liberação">' +
+      (en.liberacao && en.senhaLiberacao !== '' ? '<button class="btn sec btn-sm" type="button" data-remover-senha>' + icone('i-trash') + 'Remover senha</button>' : '') : '') + '</div>' +
+    '<p class="ajuda">Exigida no aparelho quando a conferência passa do vendido de um item. A senha nunca é mostrada nem gravada: o servidor guarda só um derivado (PBKDF2), que vai aos aparelhos para conferir sem internet. É uma trava operacional, não um segredo forte. Sem senha definida, passar do vendido fica bloqueado.</p>';
   return h + rodapeCfg('entregas') + '</div>';
+}
+function estadoSenhaCfg(en) {
+  if (en.senhaLiberacao === '') return 'Será removida ao salvar';
+  if (en.senhaLiberacao) return 'Nova senha: grava ao salvar';
+  return en.liberacao ? 'Definida' : 'Não definida';
 }
 function previaCfgEtiqueta() {
   const et = E.cfg.entregas.etiqueta;
@@ -2750,6 +2895,9 @@ function validarRascunho(cfg) {
     if (en.unidades.some((u) => !RE_UNIDADE.test(u))) return 'Unidade inválida: use de 1 a 6 letras maiúsculas ou números (ex.: CX).';
     if (new Set(en.unidades).size !== en.unidades.length) return 'Há unidade repetida.';
     if (!Number.isInteger(en.diasCargasRecentes) || en.diasCargasRecentes < 1 || en.diasCargasRecentes > 365) return 'Cargas recentes: informe de 1 a 365 dias.';
+    if (!Number.isInteger(en.diasPedidosAnteriores) || en.diasPedidosAnteriores < 1 || en.diasPedidosAnteriores > 60) return 'Pedidos de dias anteriores: informe de 1 a 60 dias.';
+    if (!MODOS_SALDO_NEGATIVO.includes(en.saldoNegativo)) return 'Escolha o que fazer quando a leitura passa do saldo do lote.';
+    if (typeof en.senhaLiberacao === 'string' && en.senhaLiberacao !== '' && (en.senhaLiberacao.length < 4 || en.senhaLiberacao.length > 32)) return 'Senha de liberação: de 4 a 32 caracteres.';
   }
   return null;
 }
@@ -2765,10 +2913,16 @@ async function salvarConfig(secao) {
   };
   const erroLocal = validarRascunho(novo);
   if (erroLocal) { E.cfg.msg[secao] = { tipo: 'erro', texto: erroLocal }; renderConfig(); return; }
+  // O derivado da senha só muda por "senhaLiberacao" (ausente = mantém; "" = remove); o proxy ignora "liberacao".
+  const liberacaoAtual = completarEntregas(base.entregas).liberacao;
+  delete novo.entregas.liberacao;
   E.cfg.salvando[secao] = true;
   renderConfig();
   try {
     if (E.preview) {
+      const en = novo.entregas;
+      en.liberacao = en.senhaLiberacao === undefined ? liberacaoAtual : en.senhaLiberacao ? await derivarLiberacaoLocal(en.senhaLiberacao) : null;
+      delete en.senhaLiberacao;
       aplicarConfigResposta(Object.assign(novo, { atualizadoEm: new Date().toISOString(), por: 'preview', emailsServidor: E.emailsServidor }));
     } else {
       const r = await api('/config', { method: 'PUT', body: novo });
@@ -2797,6 +2951,9 @@ function aplicarConfigResposta(r) {
     }
   }
   if (Array.isArray(cfg.emailsServidor)) E.emailsServidor = cfg.emailsServidor;
+  if (cfg.sessao && !E.preview) {
+    try { localStorage.setItem(CHAVE_OFFLINE, JSON.stringify({ sessao: E.sessao, entregas: completarEntregas(cfg.entregas) })); } catch (_) {}
+  }
   delete cfg.sessao;
   delete cfg.emailsServidor;
   aplicarConfig(cfg);
@@ -2901,6 +3058,7 @@ function ligarEventosConfig() {
       marcarSujo('entregas');
       return renderConfig();
     }
+    if (d.removerSenha !== undefined) { E.cfg.entregas.senhaLiberacao = ''; marcarSujo('entregas'); return renderConfig(); }
     if (d.addUnidade !== undefined) {
       const inp = document.getElementById('cfg-ent-nova-unidade');
       const u = String(inp ? inp.value : '').trim().toUpperCase();
@@ -2926,6 +3084,7 @@ function ligarEventosConfig() {
     if (t.dataset.papel !== undefined) { E.cfg.acesso.usuarios[+t.dataset.papel].papel = t.value; marcarSujo('acesso'); }
     if (t.id === 'cfg-ent-dpi') { E.cfg.entregas.etiqueta.dpi = Number(t.value); marcarSujo('entregas'); atualizarPreviaCfgEtiqueta(); }
     if (t.id === 'cfg-ent-ref') { E.cfg.entregas.etiqueta.mostrarReferencia = t.checked; marcarSujo('entregas'); atualizarPreviaCfgEtiqueta(); }
+    if (t.id === 'cfg-ent-saldo-neg') { E.cfg.entregas.saldoNegativo = t.value; marcarSujo('entregas'); }
   });
   box.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && ev.target.id === 'cfg-ent-nova-unidade') { ev.preventDefault(); const b = box.querySelector('[data-add-unidade]'); if (b) b.click(); }
@@ -2945,6 +3104,13 @@ function ligarEventosConfig() {
       return atualizarPreviaCfgEtiqueta();
     }
     if (t.id === 'cfg-ent-dias') { E.cfg.entregas.diasCargasRecentes = Number(t.value); return marcarSujo('entregas'); }
+    if (t.id === 'cfg-ent-dias-ped') { E.cfg.entregas.diasPedidosAnteriores = Number(t.value); return marcarSujo('entregas'); }
+    if (t.id === 'cfg-ent-senha') {
+      if (t.value) E.cfg.entregas.senhaLiberacao = t.value; else delete E.cfg.entregas.senhaLiberacao;
+      const st = box.querySelector('[data-senha-estado]');
+      if (st) st.textContent = estadoSenhaCfg(E.cfg.entregas);
+      return marcarSujo('entregas');
+    }
     if (t.id === 'cfg-ent-nova-unidade') { t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); return; }
     if (t.dataset.g !== undefined && t.dataset.campo) {
       const g = E.cfg.grupos[+t.dataset.g];
@@ -3049,6 +3215,7 @@ function conectadoEntregas(uid, guardada) {
   ENT.uid = uid;
   ENT.sessaoGuardada = guardada;
   vigiarPendentes();
+  if (!guardada) { precarregarParaOffline(); setTimeout(verificarAppPronto, 3000); }
   if (noModuloBanco() && E.aba !== 'entregas-situacao') garantirDadosEntregas();
 }
 
@@ -3167,6 +3334,7 @@ function sairEntregas() {
   Object.assign(ENTD, { carregado: false, erro: '', cad: { produtos: [], produtores: [], origens: [] }, cargas: [], lotes: new Map(), limite: null, vista: { tipo: 'lista' }, busca: '', form: null, cadAba: 'origens', cadBusca: '', aviso: null, salvando: false });
   ENTD.folha = null;
   renderFolha();
+  sairPedidos();
   if (ENT.fb) ENT.fb.A.signOut(ENT.fb.auth).catch(() => {});
 }
 
@@ -3175,6 +3343,7 @@ function sairEntregas() {
 function renderEntregasSeAtivo() {
   if (document.getElementById('app').hidden || !noModuloBanco()) return;
   if (E.aba === 'entregas-situacao') return renderEntregas();
+  if (E.aba === 'entregas-pedidos') return renderPedidos(false);
   if (!ENTD.carregado) return renderTelaEntregas();
   atualizarFaixaConexao();
 }
@@ -3194,11 +3363,12 @@ function renderEntregas() {
     : st === 'nao_configurado' ? ['Não configurado', 'neg longo', 'Falta configurar o servidor' + impl]
     : st === 'erro' ? ['Não conectado', 'neg longo', 'Veja o aviso abaixo']
     : ['Conectando…', 'aten', 'Abrindo o banco de entregas'];
-  h += '<div class="kpis k4">' +
+  h += '<div class="kpis k5">' +
     kpi('Banco de entregas', banco[0], banco[2], { cls: banco[1], destaque: st === 'conectado' }) +
     kpi('Usuário', esc(ROTULO_PAPEL[E.sessao.papel] || E.sessao.papel || '—'), esc(E.sessao.email || '—')) +
     kpi('Internet', online ? 'Online' : 'Offline', online ? 'Este navegador está com internet' : 'As gravações ficam guardadas no aparelho', { cls: online ? 'pos' : 'aten' }) +
     kpi('Gravações pendentes', ENT.pendentes ? 'Há pendentes' : 'Nenhuma', ENT.pendentes ? 'Serão enviadas quando a conexão voltar' : 'Tudo confirmado pelo banco', { cls: ENT.pendentes ? 'aten' : '' }) +
+    kpi('Aplicativo', appInstalado() ? 'Instalado' : 'No navegador', APP.pronto ? 'Pronto para uso sem internet' : 'Ainda não está pronto para uso sem internet', { cls: APP.pronto ? 'pos' : 'aten' }) +
     '</div>';
   if (st === 'nao_configurado' || st === 'erro') {
     h += '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(ENT.erro || 'Não foi possível conectar ao banco de entregas.') + '</div></div>';
@@ -3213,13 +3383,54 @@ function renderEntregas() {
   h += '<div class="botoes-inline"><button class="btn" type="button" data-ent-testar' + (pode ? '' : ' disabled') + '>' + icone('i-database') + 'Testar conexão</button>';
   if (st !== 'conectando') h += '<button class="btn sec" type="button" data-ent-reconectar>' + icone('i-arrows-clockwise') + 'Reconectar</button>';
   h += '</div></div>';
+  h += '<div class="cartao cartao-app"><div class="cab"><h3>Aplicativo</h3><small>Para abrir Entregas no galpão sem internet.</small></div>' +
+    '<p class="ajuda">' + (APP.pronto ? 'Este aparelho já guardou o painel e o banco de entregas: dá para abrir e conferir sem internet.' : 'Abra Pedidos uma vez com internet neste aparelho para guardar o que é preciso para usar sem conexão.') +
+    (appInstalado() ? '' : ' No iPhone: Compartilhar › Adicionar à Tela de Início.') + '</p>' +
+    (APP.prompt && !appInstalado() ? '<div class="botoes-inline"><button class="btn" type="button" data-app-instalar>' + icone('i-device-mobile') + 'Instalar aplicativo</button></div>' : '') + '</div>';
   box.innerHTML = h;
 }
+
+/* Aplicativo instalável e uso sem internet (service worker sw.js + manifest.webmanifest). */
+const APP = { prompt: null, pronto: false };
+function appInstalado() {
+  return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
+}
+function urlsSdkFirebase() {
+  const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSAO + '/';
+  return [base + 'firebase-app.js', base + 'firebase-auth.js', base + 'firebase-firestore.js'];
+}
+function registrarServiceWorker() {
+  if (E.preview || !('serviceWorker' in navigator)) return;
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (location.protocol !== 'https:' && !local) return;
+  navigator.serviceWorker.register('sw.js').then(() => verificarAppPronto()).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => verificarAppPronto());
+  navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.tipo === 'precarregado') verificarAppPronto(); });
+}
+// Pede ao service worker para guardar a página, a logo e os módulos do Firebase desta versão
+// (a primeira abertura sem internet precisa deles). Só online.
+function precarregarParaOffline() {
+  if (!navigator.onLine || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+  navigator.serviceWorker.controller.postMessage({ tipo: 'precarregar', urls: [new URL('index.html', location.href).href, new URL('logo.jpg', location.href).href].concat(urlsSdkFirebase()) });
+}
+async function verificarAppPronto() {
+  let pronto = false;
+  try {
+    if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) {
+      const r = await Promise.all([new URL('index.html', location.href).href].concat(urlsSdkFirebase()).map((u) => caches.match(u)));
+      pronto = r.every(Boolean);
+    }
+  } catch (_) { pronto = false; }
+  if (pronto !== APP.pronto) { APP.pronto = pronto; renderEntregasSeAtivo(); }
+}
+window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); APP.prompt = ev; renderEntregasSeAtivo(); });
+window.addEventListener('appinstalled', () => { APP.prompt = null; renderEntregasSeAtivo(); });
 
 function ligarEventosEntregas() {
   document.getElementById('painel-entregas-situacao').addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.appInstalar !== undefined && APP.prompt) { const p = APP.prompt; APP.prompt = null; p.prompt(); p.userChoice.finally(() => renderEntregasSeAtivo()); return; }
     if (b.dataset.entTestar !== undefined) testarConexaoEntregas();
     else if (b.dataset.entReconectar !== undefined) { ENT.teste = { estado: '', msg: '' }; conectarEntregas(true); }
   });
@@ -3233,6 +3444,7 @@ function ligarEventosEntregas() {
   });
   ligarEventosEntregasTelas();
   window.addEventListener('online', () => {
+    recarregarDepoisDeOffline();
     renderEntregasSeAtivo();
     // Voltou a internet: renova o login se estava com a sessão guardada ou sem conexão.
     if (!E.preview && ENT.fb && localStorage.getItem(CHAVE_TOKEN) && (ENT.estado === 'erro' || ENT.sessaoGuardada)) conectarEntregas(true);
@@ -3562,8 +3774,9 @@ async function carregarJanela(de, ate) {
   ordenarCargas();
   ENTD.limite = de;
 }
+// Todos os papéis carregam: o conferente precisa dos lotes recentes no aparelho para a conferência.
 function garantirDadosEntregas(forcar) {
-  if (E.preview || ehConferente() || ENT.estado !== 'conectado') return Promise.resolve();
+  if (E.preview || ENT.estado !== 'conectado') return Promise.resolve();
   if (ENTD.carregando) return ENTD.carregando;
   if (ENTD.carregado && !forcar) return Promise.resolve();
   ENTD.erro = '';
@@ -3576,7 +3789,7 @@ function garantirDadosEntregas(forcar) {
       ENTD.carregado = true;
     } catch (e) {
       ENTD.erro = codigoErroFs(e) === 'permission-denied'
-        ? 'O banco recusou a leitura: as regras de segurança da etapa 2 ainda não foram publicadas no console do Firebase.'
+        ? 'O banco recusou a leitura: as regras de segurança ainda não foram publicadas no console do Firebase.'
         : 'Não foi possível carregar os dados de entregas: ' + mensagemGravacao(e);
     } finally {
       ENTD.carregando = null;
@@ -3619,9 +3832,9 @@ function lotesDaCarga(cargaId) {
 }
 function resumoCarga(c) {
   const ls = lotesDaCarga(c.id);
-  let vol = 0, saldo = 0;
-  for (const l of ls) { if (!l.reclassificado) vol += Number(l.qtdEntrada) || 0; saldo += saldoLote(l); }
-  return { lotes: ls, qtd: ls.length, vol, saldo };
+  let vol = 0, saldo = 0, excedido = 0;
+  for (const l of ls) { if (!l.reclassificado) vol += Number(l.qtdEntrada) || 0; const s = saldoLote(l); if (s >= 0) saldo += s; else excedido -= s; }
+  return { lotes: ls, qtd: ls.length, vol, saldo, excedido };
 }
 
 /* ---------- sugestões (cadastros + nomes já usados nas vendas) ---------- */
@@ -3681,8 +3894,11 @@ function abrirFolha(f) {
   renderFolha();
 }
 function fecharFolha() {
+  const tipo = ENTD.folha && ENTD.folha.tipo;
   ENTD.folha = null;
   renderFolha();
+  if (tipo === 'camera') pararCamera();
+  if (E.aba === 'entregas-pedidos') focarLeitor();
 }
 function renderFolha() {
   const fundo = document.getElementById('folha');
@@ -3700,6 +3916,7 @@ function renderFolha() {
   else if (f.tipo === 'corrigir') corpo = folhaCorrigir(f);
   else if (f.tipo === 'cadastro') corpo = folhaCadastro(f);
   else if (f.tipo === 'novos') corpo = folhaNovos(f);
+  else corpo = folhaPedidos(f);
   const primeira = fundo.hidden;
   fundo.innerHTML = '<div class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">' + corpo + '</div>';
   fundo.hidden = false;
@@ -3723,6 +3940,7 @@ function renderTelaEntregas() {
   if (document.getElementById('app').hidden || !noModuloBanco()) return;
   if (E.aba === 'entregas-situacao') return renderEntregas();
   if (E.aba === 'entregas-cargas') return renderCargas();
+  if (E.aba === 'entregas-pedidos') return renderPedidos(false);
   if (E.aba.indexOf('cadastros-') === 0) return renderCadastros();
 }
 function cabecalhoTela(box, titulo, sub, extra) {
@@ -3789,7 +4007,7 @@ function listaCargasHtml() {
       '<td data-rot="Produtor" class="quebra">' + esc(c.produtorNome) + ' <span class="tag">' + esc(c.produtorApelido) + '</span></td>' +
       '<td data-rot="Origem" class="quebra">' + esc(c.origemNome) + ' <span class="tag">' + esc(c.origemApelido) + '</span></td>' +
       '<td data-rot="Lotes" class="n">' + inteiro(r.qtd) + '</td><td data-rot="Volumes" class="n">' + inteiro(r.vol) + '</td>' +
-      '<td data-rot="Saldo" class="n"><b>' + inteiro(r.saldo) + '</b></td></tr>';
+      '<td data-rot="Saldo" class="n"><b>' + inteiro(r.saldo) + '</b>' + (r.excedido ? ' <span class="tag tag-neg">excedido em ' + inteiro(r.excedido) + '</span>' : '') + '</td></tr>';
   }
   return h + '</tbody></table></div>';
 }
@@ -4010,7 +4228,7 @@ function renderDetalheCarga(box) {
     kpi('Produtor', esc(c.produtorApelido), esc(c.produtorNome)) +
     kpi('Origem', esc(c.origemApelido), esc(c.origemNome)) +
     kpi('Volumes na entrada', inteiro(r.vol), r.qtd + ' lote(s)') +
-    kpi('Saldo', inteiro(r.saldo), 'entrada − entregue − reclassificado', { destaque: true }) + '</div>';
+    kpi('Saldo', inteiro(r.saldo), r.excedido ? 'lotes excedidos em ' + inteiro(r.excedido) + ' (conferência)' : 'entrada − entregue − reclassificado', { destaque: true }) + '</div>';
   const det = [];
   if (c.numeroEntrada) det.push('<dt>Nº da entrada</dt><dd>' + esc(c.numeroEntrada) + '</dd>');
   if (c.observacao) det.push('<dt>Observação</dt><dd>' + esc(c.observacao) + '</dd>');
@@ -4025,7 +4243,7 @@ function renderDetalheCarga(box) {
       h += '<tr data-lote="' + esc(l.codigo) + '"><td data-rot="Código" class="cel-titulo"><span class="codigo-lote">' + esc(l.codigo) + '</span>' + (l.reclassificado ? ' <span class="tag" title="Reclassificado do lote ' + esc(l.loteOrigem || '') + '">de ' + esc(l.loteOrigem || '') + '</span>' : '') + '</td>' +
         '<td data-rot="Produto" class="quebra">' + esc(l.produtoNome) + '</td><td data-rot="Unidade">' + esc(l.unidade) + '</td>' +
         '<td data-rot="Entrada" class="n">' + inteiro(l.qtdEntrada) + '</td><td data-rot="Entregue" class="n">' + inteiro(l.qtdEntregue) + '</td>' +
-        '<td data-rot="Reclassificado" class="n">' + inteiro(l.qtdReclassificada) + '</td><td data-rot="Saldo" class="n"><b>' + inteiro(s) + '</b></td>' +
+        '<td data-rot="Reclassificado" class="n">' + inteiro(l.qtdReclassificada) + '</td><td data-rot="Saldo" class="n"><b>' + saldoHtml(s) + '</b></td>' +
         '<td class="cel-acoes"><div class="acoes-lote">' +
         '<button class="btn sec btn-sm" type="button" data-ent-etq="' + esc(l.codigo) + '">' + icone('i-barcode') + 'Etiquetas</button>' +
         '<button class="btn sec btn-sm" type="button" data-ent-reclass="' + esc(l.codigo) + '"' + (s > 0 ? '' : ' disabled') + '>' + icone('i-arrows-split') + 'Reclassificar</button>' +
@@ -4189,7 +4407,7 @@ function renderEtiquetas(box) {
   h += '<p class="ajuda">Etiqueta de ' + et.larguraMm + ' × ' + et.alturaMm + ' mm. A quantidade começa no saldo do lote. Para imprimir pelo navegador, escolha a impressora de etiquetas e o tamanho de papel ' + et.larguraMm + ' × ' + et.alturaMm + ' mm, sem margens.</p>';
   for (const x of itens) {
     const L = layoutEtiqueta(et, dadosEtiqueta(x.lote));
-    h += '<div class="cartao cartao-etq" data-etq="' + esc(x.lote.codigo) + '"><div class="cab"><h3>' + esc(x.lote.produtoNome) + ' <span class="codigo-lote">' + esc(x.lote.codigo) + '</span></h3><small>saldo ' + inteiro(saldoLote(x.lote)) + ' ' + esc(x.lote.unidade) + '</small></div>' +
+    h += '<div class="cartao cartao-etq" data-etq="' + esc(x.lote.codigo) + '"><div class="cab"><h3>' + esc(x.lote.produtoNome) + ' <span class="codigo-lote">' + esc(x.lote.codigo) + '</span></h3><small>saldo ' + inteiro(Math.max(0, saldoLote(x.lote))) + ' ' + esc(x.lote.unidade) + '</small></div>' +
       '<div class="etq-linha"><div class="etq-previa" style="--etq-proporcao:' + (et.larguraMm / et.alturaMm) + '">' + svgEtiqueta(et, dadosEtiqueta(x.lote)) + '</div>' +
       '<label class="campo etq-qtd"><span>Quantidade de etiquetas</span><input type="text" inputmode="numeric" pattern="[0-9]*" data-etq-qtd="' + esc(x.lote.codigo) + '" value="' + x.qtd + '"></label></div>' +
       (L.cabe ? '' : '<div class="aviso erro">' + icone('i-warning') + '<div>O código não cabe nesta largura de etiqueta. Aumente a largura em Configurações › Entregas.</div></div>') + '</div>';
@@ -4506,7 +4724,7 @@ function ligarEventosEntregasTelas() {
     if (ev.key === 'Escape') { ev.stopPropagation(); fecharFolha(); }
     else if (ev.key === 'Enter' && ev.target.matches('input:not([type=checkbox])')) {
       ev.preventDefault();
-      const ok = folha.querySelector('[data-ent-ok-reclass],[data-ent-ok-corrigir],[data-ent-ok-cad],[data-ent-confirmar-novos]');
+      const ok = folha.querySelector('[data-ent-ok-reclass],[data-ent-ok-corrigir],[data-ent-ok-cad],[data-ent-confirmar-novos],[data-ped-ok]');
       if (ok && !ok.disabled) ok.click();
     }
   });
@@ -4518,6 +4736,1165 @@ function abrirCarga(id) {
   renderTelaEntregas();
   window.scrollTo(0, 0);
   carregarLotesDaCarga(id);
+}
+
+/* =========================================================================
+   Módulo Entregas — etapa 3: pedidos do dia e conferência por bipagem (Firestore)
+   Coleções: pedidos/{numero} (importados do arquivo de vendas do sistema antigo, por produto) e
+   leituras/{auto} (só acrescenta; cada caixa bipada de um lote, com quantidade). A leitura soma
+   increment(q) em lotes/{código}.qtdEntregue; desfazer marca a leitura e soma increment(−q).
+   Escuta em tempo real só com a tela Pedidos aberta: pedidos do dia (data == dia) e leituras do dia
+   (dataPedido == dia). Nenhuma consulta com índice composto (o resto é filtrado no aparelho).
+   Funciona sem internet: as gravações ficam no aparelho e são enviadas quando a conexão volta.
+   Nenhuma leitura é apagada; o entregue por item é sempre a soma das leituras não desfeitas.
+   ========================================================================= */
+const CHAVE_APARELHO = 'mellpe.entregas.aparelho'; // id aleatório deste aparelho (vai em cada leitura)
+const RE_NUMERO_PEDIDO = /^\d{1,12}$/;
+const MAX_ITENS_PEDIDO = 200;
+const MAX_OPS_GRAVACAO = 400;      // operações por writeBatch na importação
+const MAX_QTD_LEITURA = 100000;
+const SENHA_MAX_ERROS = 5;         // tentativas erradas seguidas antes da espera
+const SENHA_ESPERA_MS = 30000;
+const FILTROS_PEDIDO = [
+  { id: 'todos', nome: 'Todos' },
+  { id: 'entregue', nome: 'Entregue' },
+  { id: 'parcial', nome: 'Parcial' },
+  { id: 'pendente', nome: 'Pendente' }
+];
+const PED = {
+  dia: null,                 // dia da lista (AAAA-MM-DD); null = hoje (America/Sao_Paulo) ao abrir
+  pedidos: new Map(),        // numero → pedido (escuta do dia)
+  leituras: new Map(),       // id → leitura (escuta do dia)
+  pendPed: new Set(),        // pedidos do dia com gravação local ainda não confirmada
+  pendLeit: new Set(),       // leituras do dia com gravação local ainda não confirmada
+  extraPedidos: new Map(),   // pedidos de dias anteriores (get sob demanda)
+  extraLeituras: new Map(),  // leituras desses pedidos (get ao abrir + gravadas neste aparelho)
+  pendExtra: new Set(),      // leituras de dias anteriores ainda não confirmadas
+  escuta: null,              // {dia, cancelar:[fn]}
+  diaDados: null,            // dia a que pertencem pedidos/leituras em memória
+  prontoDia: { ped: false, leit: false },
+  erro: '',
+  segmento: 'dia',           // dia | anteriores
+  filtro: 'todos',
+  busca: '',
+  anteriores: null,          // lista de pedidos não entregues de dias anteriores (null = não buscado)
+  carregandoAnteriores: false,
+  vista: { tipo: 'lista' },  // lista | pedido {numero}
+  retorno: null,             // {tipo: ok|erro|info, texto, semEtiqueta?}
+  teclado: false,            // teclado virtual ligado no campo de leitura (aparelhos de toque)
+  senhaErros: 0,
+  senhaEsperaAte: 0,
+  camera: null,              // {stream, ativo}
+  leitor: null               // <input> de leitura (persistente entre redesenhos)
+};
+
+/* ---------- utilidades ---------- */
+function arred3(v) {
+  return Math.round((Number(v) || 0) * 1000) / 1000;
+}
+function limitarTexto(s, max) {
+  return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').slice(0, max);
+}
+// Hash curto e estável (53 bits, em hex) — o mesmo em qualquer aparelho.
+function hashCurto(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+// Chave do item do pedido: produto, unidade, fornecedor e cidade normalizados.
+function chaveItemPedido(prod, un, forn, cid) {
+  return hashCurto([prod, un, forn, cid].map(normalizarTexto).join('|'));
+}
+function idAparelho() {
+  let a = '';
+  try { a = localStorage.getItem(CHAVE_APARELHO) || ''; } catch (_) {}
+  if (!/^ap[0-9a-f]{20}$/.test(a)) {
+    a = 'ap' + Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(CHAVE_APARELHO, a); } catch (_) {}
+  }
+  return a;
+}
+function hexParaBytes(h) {
+  const b = new Uint8Array(h.length / 2);
+  for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16);
+  return b;
+}
+// Confere a senha de liberação no aparelho (sem internet): PBKDF2-HMAC-SHA256 com o sal e as iterações
+// do derivado que veio na config; comparação em tempo constante.
+async function conferirSenhaLiberacao(senha, lib) {
+  if (!window.crypto || !window.crypto.subtle) throw new Error('Este navegador não consegue conferir a senha (a página precisa estar em https).');
+  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexParaBytes(lib.sal), iterations: lib.iter, hash: 'SHA-256' }, chave, 256));
+  const alvo = hexParaBytes(lib.hash);
+  if (alvo.length !== bits.length) return false;
+  let d = 0;
+  for (let i = 0; i < bits.length; i++) d |= bits[i] ^ alvo[i];
+  return d === 0;
+}
+// Mesmo derivado do proxy (usado só no preview, onde não há proxy).
+async function derivarLiberacaoLocal(senha) {
+  const sal = crypto.getRandomValues(new Uint8Array(16));
+  const iter = 150000;
+  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: sal, iterations: iter, hash: 'SHA-256' }, chave, 256));
+  const hex = (u) => Array.from(u, (b) => b.toString(16).padStart(2, '0')).join('');
+  return { sal: hex(sal), hash: hex(bits), iter };
+}
+function horaCurta(ms) {
+  if (!ms) return '—';
+  return new Date(ms).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+}
+function vibrar(padrao) {
+  try { if (navigator.vibrate) navigator.vibrate(padrao); } catch (_) {}
+}
+function podeGerirPedidos() {
+  const p = papelAtual();
+  return p === 'admin' || p === 'usuario';
+}
+// Saldo para exibir: negativo aparece como 0 com a etiqueta "excedido em N".
+function saldoHtml(s) {
+  return s >= 0 ? inteiro(s) : '0 <span class="tag tag-neg">excedido em ' + inteiro(-s) + '</span>';
+}
+
+/* ---------- importação: arquivo de vendas → pedidos do dia ---------- */
+// Agrega as linhas de vendas do dia por pedido e, dentro dele, por (produto, unidade, fornecedor, cidade).
+// Valor e preço não entram (o conferente não vê dinheiro).
+function montarPedidosDoDia(rows, dia) {
+  const mapa = new Map();
+  let linhas = 0, ignoradas = 0, cortados = 0;
+  for (const r of rows) {
+    if (!r || r[0] !== dia) continue;
+    linhas++;
+    const numero = String(r[1] == null ? '' : r[1]).trim().replace(/\.0+$/, '');
+    if (!RE_NUMERO_PEDIDO.test(numero)) { ignoradas++; continue; }
+    let p = mapa.get(numero);
+    if (!p) { p = { numero, data: dia, cliente: limitarTexto(r[9], 120), itens: new Map() }; mapa.set(numero, p); }
+    if (!p.cliente) p.cliente = limitarTexto(r[9], 120);
+    const prod = limitarTexto(r[2], 120), un = limitarTexto(r[3], 6).toUpperCase(), forn = limitarTexto(r[10], 120), cid = limitarTexto(r[11], 120);
+    const chave = chaveItemPedido(prod, un, forn, cid);
+    const it = p.itens.get(chave) || { chave, prod, un, qtVendida: 0, forn, cid };
+    it.qtVendida += Number(r[4]) || 0;
+    p.itens.set(chave, it);
+  }
+  const lista = [];
+  for (const p of mapa.values()) {
+    let itens = Array.from(p.itens.values()).map((it) => Object.assign(it, { qtVendida: arred3(it.qtVendida) })).filter((it) => it.qtVendida > 0)
+      .sort((a, b) => a.prod.localeCompare(b.prod, 'pt-BR') || (a.chave < b.chave ? -1 : 1));
+    if (!itens.length) { ignoradas++; continue; }
+    if (itens.length > MAX_ITENS_PEDIDO) { cortados++; itens = itens.slice(0, MAX_ITENS_PEDIDO); }
+    lista.push({ numero: p.numero, data: dia, cliente: p.cliente || 'Cliente sem nome', itens, totalVendido: arred3(itens.reduce((s, i) => s + i.qtVendida, 0)) });
+  }
+  lista.sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR') || a.numero.localeCompare(b.numero));
+  return { lista, linhas, ignoradas, cortados };
+}
+function assinaturaPedido(p) {
+  const itens = (p.itens || []).map((i) => [i.chave, i.prod, i.un, Number(i.qtVendida), i.forn, i.cid]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return JSON.stringify([p.data, p.cliente, itens]);
+}
+// Compara o arquivo com o que já está no banco (só leituras: pedidos do dia, os de outro dia com o mesmo
+// número e as leituras do dia) e devolve o plano de gravação.
+async function planejarImportacao(rows, dia) {
+  const { F, db } = ENT.fb;
+  const m = montarPedidosDoDia(rows, dia);
+  if (!m.lista.length) throw new Error('Não há vendas de ' + fmtData(dia) + ' com número de pedido nesta fonte. Nada foi alterado.');
+  const sDia = await F.getDocs(F.query(F.collection(db, 'pedidos'), F.where('data', '==', dia)));
+  const exist = new Map(sDia.docs.map((d) => [d.id, docComId(d)]));
+  const outros = m.lista.filter((p) => !exist.has(p.numero));
+  const so = await Promise.all(outros.map((p) => F.getDoc(refDoc('pedidos', p.numero))));
+  for (const s of so) if (s.exists()) exist.set(s.id, docComId(s));
+  const sl = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('dataPedido', '==', dia)));
+  const comLeitura = new Set(sl.docs.map((d) => d.data()).filter((l) => !l.desfeita).map((l) => l.pedido));
+  for (const p of m.lista) {
+    const e = exist.get(p.numero);
+    if (e && e.data !== dia && !comLeitura.has(p.numero)) {
+      const s = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('pedido', '==', p.numero)));
+      if (s.docs.some((d) => !d.data().desfeita)) comLeitura.add(p.numero);
+    }
+  }
+  const plano = { dia, linhas: m.linhas, ignoradas: m.ignoradas, cortados: m.cortados, total: m.lista.length, novos: [], alterados: [], iguais: [], voltaram: [], sumiram: [] };
+  const noArquivo = new Set();
+  for (const p of m.lista) {
+    noArquivo.add(p.numero);
+    const e = exist.get(p.numero);
+    if (!e) plano.novos.push(p);
+    else if (assinaturaPedido(e) !== assinaturaPedido(p)) plano.alterados.push({ p, revisar: comLeitura.has(p.numero) || !!e.revisar, comLeitura: comLeitura.has(p.numero) });
+    else if (e.foraDoArquivo) plano.voltaram.push(p);
+    else plano.iguais.push(p);
+  }
+  for (const e of exist.values()) if (e.data === dia && !noArquivo.has(e.id) && !e.foraDoArquivo) plano.sumiram.push(e);
+  return plano;
+}
+// Grava só o que mudou, em lotes de até 400 operações. Nunca apaga pedido nem leitura.
+async function gravarImportacao(plano) {
+  const { F, db } = ENT.fb;
+  const quem = E.sessao.email;
+  const ts = () => F.serverTimestamp();
+  const ops = [];
+  for (const p of plano.novos) {
+    ops.push({ tipo: 'set', ref: refDoc('pedidos', p.numero), dados: { numero: p.numero, data: p.data, cliente: p.cliente, itens: p.itens, totalVendido: p.totalVendido,
+      importadoEm: ts(), importadoPor: quem, foraDoArquivo: false, revisar: false, fechado: false, fechadoTipo: null, fechadoEm: null, fechadoPor: null, atualizadoEm: ts(), atualizadoPor: quem } });
+  }
+  for (const a of plano.alterados) {
+    ops.push({ tipo: 'update', ref: refDoc('pedidos', a.p.numero), dados: { data: a.p.data, cliente: a.p.cliente, itens: a.p.itens, totalVendido: a.p.totalVendido,
+      importadoEm: ts(), importadoPor: quem, foraDoArquivo: false, revisar: a.revisar, atualizadoEm: ts(), atualizadoPor: quem } });
+  }
+  for (const p of plano.voltaram) ops.push({ tipo: 'update', ref: refDoc('pedidos', p.numero), dados: { foraDoArquivo: false, atualizadoEm: ts(), atualizadoPor: quem } });
+  for (const e of plano.sumiram) ops.push({ tipo: 'update', ref: refDoc('pedidos', e.id), dados: { foraDoArquivo: true, atualizadoEm: ts(), atualizadoPor: quem } });
+  for (let i = 0; i < ops.length; i += MAX_OPS_GRAVACAO) {
+    const b = F.writeBatch(db);
+    for (const o of ops.slice(i, i + MAX_OPS_GRAVACAO)) { if (o.tipo === 'set') b.set(o.ref, o.dados); else b.update(o.ref, o.dados); }
+    const r = await acompanharGravacao(b.commit());
+    if (r === 'pendente') return { ops: ops.length, pendente: true };
+  }
+  return { ops: ops.length, pendente: false };
+}
+
+/* ---------- estado dos pedidos (tudo calculado no aparelho) ---------- */
+function pedidoPorNumero(n) {
+  return PED.pedidos.get(n) || PED.extraPedidos.get(n) || null;
+}
+function leiturasDoPedido(n) {
+  const m = new Map();
+  for (const l of PED.extraLeituras.values()) if (l.pedido === n) m.set(l.id, l);
+  for (const l of PED.leituras.values()) if (l.pedido === n) m.set(l.id, l);
+  return Array.from(m.values()).sort((a, b) => (Number(b.emAparelho) || 0) - (Number(a.emAparelho) || 0));
+}
+function leituraPendente(l) {
+  return PED.pendLeit.has(l.id) || PED.pendExtra.has(l.id);
+}
+// Entregue por item = soma das leituras não desfeitas; situação; selo "revisar".
+function estadoPedido(p) {
+  const ls = leiturasDoPedido(p.numero);
+  const validas = ls.filter((l) => !l.desfeita);
+  const porItem = new Map();
+  const liberados = new Set();
+  for (const l of validas) {
+    porItem.set(l.itemChave, (porItem.get(l.itemChave) || 0) + (Number(l.quantidade) || 0));
+    if (l.liberado) liberados.add(l.itemChave);
+  }
+  const itens = (p.itens || []).map((it) => {
+    const v = Number(it.qtVendida) || 0, ent = porItem.get(it.chave) || 0;
+    return Object.assign({}, it, { entregue: ent, falta: Math.max(0, arred3(v - ent)), excedido: Math.max(0, arred3(ent - v)) });
+  });
+  const chaves = new Set(itens.map((i) => i.chave));
+  const removidas = validas.filter((l) => !chaves.has(l.itemChave));
+  const vendido = arred3(itens.reduce((s, i) => s + (Number(i.qtVendida) || 0), 0));
+  const entregue = arred3(validas.reduce((s, l) => s + (Number(l.quantidade) || 0), 0));
+  const falta = arred3(itens.reduce((s, i) => s + i.falta, 0));
+  const situacao = p.fechado && p.fechadoTipo === 'entregue' ? 'entregue' : (validas.length || p.fechadoTipo === 'parcial') ? 'parcial' : 'pendente';
+  const excessoSemLiberacao = itens.some((i) => i.excedido > 0 && !liberados.has(i.chave));
+  return { itens, leituras: ls, validas, removidas, vendido, entregue, falta, situacao, revisar: !!p.revisar || excessoSemLiberacao, excessoSemLiberacao,
+    pendentes: ls.filter(leituraPendente).length };
+}
+const ROTULO_SITUACAO = { entregue: 'Entregue', parcial: 'Parcial', pendente: 'Pendente' };
+function seloSituacao(s) {
+  return '<span class="selo selo-' + s + '">' + ROTULO_SITUACAO[s] + '</span>';
+}
+function selosPedido(p, est) {
+  let h = seloSituacao(est.situacao);
+  if (p.fechado && p.fechadoTipo === 'parcial') h += '<span class="selo selo-neutro">fechado parcial</span>';
+  if (est.revisar) h += '<span class="selo selo-revisar" title="' + (est.excessoSemLiberacao ? 'Entregue passou do vendido sem liberação' : 'Os itens mudaram na A2 depois de haver leitura') + '">' + icone('i-warning') + 'revisar</span>';
+  if (p.foraDoArquivo) h += '<span class="selo selo-fora" title="Não veio na última importação que cobriu este dia">fora do arquivo</span>';
+  if (est.pendentes) h += '<span class="selo selo-neutro">' + icone('i-clock') + est.pendentes + ' aguardando envio</span>';
+  return h;
+}
+function barraProgresso(ent, vend) {
+  const fr = vend > 0 ? Math.min(1, ent / vend) : (ent > 0 ? 1 : 0);
+  const cls = ent > vend + 1e-9 ? ' excedido' : fr >= 1 ? ' completo' : '';
+  return '<div class="progresso' + cls + '" role="img" aria-label="' + volume(ent) + ' de ' + volume(vend) + '"><span style="width:' + Math.round(fr * 100) + '%"></span></div>';
+}
+
+/* ---------- escuta em tempo real (só com a tela Pedidos aberta) ---------- */
+function escutarDia(dia) {
+  if (!ENT.fb || ENT.estado !== 'conectado') return;
+  if (PED.escuta && PED.escuta.dia === dia) return;
+  pararEscutaPedidos();
+  const { F, db } = ENT.fb;
+  const esc = { dia, cancelar: [] };
+  PED.escuta = esc;
+  if (PED.diaDados !== dia) {
+    PED.pedidos = new Map(); PED.leituras = new Map(); PED.pendPed = new Set(); PED.pendLeit = new Set();
+    PED.prontoDia = { ped: false, leit: false };
+    PED.diaDados = dia;
+  }
+  PED.erro = '';
+  const falhou = (e) => {
+    if (PED.escuta !== esc) return;
+    PED.erro = codigoErroFs(e) === 'permission-denied'
+      ? 'O banco recusou a leitura dos pedidos: as regras de segurança da etapa 3 ainda não foram publicadas no console do Firebase.'
+      : 'Não foi possível acompanhar os pedidos: ' + mensagemGravacao(e);
+    renderPedidosSeAtivo();
+  };
+  esc.cancelar.push(F.onSnapshot(F.query(F.collection(db, 'pedidos'), F.where('data', '==', dia)), { includeMetadataChanges: true }, (s) => {
+    if (PED.escuta !== esc) return;
+    PED.pedidos = new Map(s.docs.map((d) => [d.id, docComId(d)]));
+    PED.pendPed = new Set(s.docs.filter((d) => d.metadata && d.metadata.hasPendingWrites).map((d) => d.id));
+    PED.prontoDia.ped = true;
+    renderPedidosSeAtivo();
+  }, falhou));
+  esc.cancelar.push(F.onSnapshot(F.query(F.collection(db, 'leituras'), F.where('dataPedido', '==', dia)), { includeMetadataChanges: true }, (s) => {
+    if (PED.escuta !== esc) return;
+    PED.leituras = new Map(s.docs.map((d) => [d.id, docComId(d)]));
+    PED.pendLeit = new Set(s.docs.filter((d) => d.metadata && d.metadata.hasPendingWrites).map((d) => d.id));
+    PED.prontoDia.leit = true;
+    renderPedidosSeAtivo();
+  }, falhou));
+}
+function pararEscutaPedidos() {
+  if (!PED.escuta) return;
+  for (const c of PED.escuta.cancelar) { try { c(); } catch (_) {} }
+  PED.escuta = null;
+}
+// Ao sair do sistema: esquece tudo de Pedidos.
+function sairPedidos() {
+  pararEscutaPedidos();
+  pararCamera();
+  Object.assign(PED, { dia: null, diaDados: null, pedidos: new Map(), leituras: new Map(), pendPed: new Set(), pendLeit: new Set(), extraPedidos: new Map(), extraLeituras: new Map(),
+    pendExtra: new Set(), prontoDia: { ped: false, leit: false }, erro: '', segmento: 'dia', filtro: 'todos', busca: '', anteriores: null, carregandoAnteriores: false,
+    vista: { tipo: 'lista' }, retorno: null, senhaErros: 0, senhaEsperaAte: 0 });
+}
+// Pedidos não entregues de dias anteriores (sob demanda): data >= hoje − N, filtrados no aparelho.
+async function buscarAnteriores() {
+  if (!ENT.fb || PED.carregandoAnteriores) return;
+  PED.carregandoAnteriores = true;
+  renderPedidos(true);
+  const { F, db } = ENT.fb;
+  const hoje = hojeSP();
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, 'pedidos'), F.where('data', '>=', somarDias(hoje, -cfgEntregas().diasPedidosAnteriores))));
+    PED.anteriores = s.docs.map(docComId).filter((p) => p.data < hoje && !(p.fechado && p.fechadoTipo === 'entregue'))
+      .sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : String(a.cliente).localeCompare(String(b.cliente), 'pt-BR')));
+    for (const p of PED.anteriores) PED.extraPedidos.set(p.id, p);
+  } catch (e) {
+    avisoEntregas('erro', 'Não foi possível buscar os pedidos anteriores: ' + mensagemGravacao(e));
+  } finally {
+    PED.carregandoAnteriores = false;
+    renderPedidos(true);
+  }
+}
+async function carregarLeiturasExtras(numero) {
+  const { F, db } = ENT.fb;
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('pedido', '==', numero)));
+    for (const d of s.docs) PED.extraLeituras.set(d.id, docComId(d));
+  } catch (e) {
+    avisoEntregas('erro', 'Não foi possível carregar as leituras deste pedido: ' + mensagemGravacao(e));
+  }
+  renderPedidosSeAtivo();
+}
+function abrirPedido(numero) {
+  const p = pedidoPorNumero(numero);
+  if (!p) return;
+  PED.vista = { tipo: 'pedido', numero };
+  PED.retorno = null;
+  ENTD.aviso = null;
+  renderPedidos(true);
+  window.scrollTo(0, 0);
+  if (!(PED.escuta && PED.escuta.dia === p.data)) carregarLeiturasExtras(numero);
+}
+
+/* ---------- render: lista do dia e conferência ---------- */
+function chaveVistaPedidos() {
+  return PED.vista.tipo === 'pedido' ? 'pedido:' + PED.vista.numero : 'lista:' + PED.segmento + ':' + PED.dia;
+}
+function renderPedidosSeAtivo() {
+  if (document.getElementById('app').hidden || E.aba !== 'entregas-pedidos') return;
+  renderPedidos(false);
+}
+// forcar = redesenha tudo; senão, com o esqueleto da mesma vista já na tela, só atualiza as partes que
+// mudam (o campo de leitura, a busca e o que estiver sendo digitado não são recriados).
+function renderPedidos(forcar) {
+  const box = document.getElementById('painel-entregas-pedidos');
+  if (!PED.dia) PED.dia = hojeSP();
+  if (!E.preview && ENT.estado === 'conectado') escutarDia(PED.dia);
+  const chave = chaveVistaPedidos();
+  if (!forcar && box.dataset.vista === chave && box.querySelector('[data-ped-sec]')) {
+    atualizarFaixaConexao();
+    return preencherPedidos(box);
+  }
+  box.dataset.vista = '';
+  if (telaSemDados(box, 'Pedidos', 'Pedidos do dia e conferência da entrega.')) return;
+  if (PED.vista.tipo === 'pedido' && !pedidoPorNumero(PED.vista.numero) && PED.prontoDia.ped) PED.vista = { tipo: 'lista' };
+  const tinhaFoco = PED.leitor && document.activeElement === PED.leitor;
+  box.innerHTML = PED.vista.tipo === 'pedido' ? esqueletoConferencia() : esqueletoListaPedidos();
+  box.dataset.vista = chaveVistaPedidos();
+  preencherPedidos(box);
+  if (PED.vista.tipo === 'pedido') montarLeitor(box, tinhaFoco || true);
+}
+function preencherPedidos(box) {
+  const sec = (k) => box.querySelector('[data-ped-sec="' + k + '"]');
+  const pon = (k, h) => { const el = sec(k); if (el) el.innerHTML = h; };
+  if (PED.vista.tipo === 'pedido') {
+    const p = pedidoPorNumero(PED.vista.numero);
+    if (!p) {
+      if (!PED.prontoDia.ped) return; // escuta ainda carregando
+      PED.vista = { tipo: 'lista' };
+      return renderPedidos(true);
+    }
+    const est = estadoPedido(p);
+    pon('cab', cabConferenciaHtml(p, est));
+    pon('itens', itensConferenciaHtml(p, est));
+    pon('leituras', leiturasConferenciaHtml(p, est));
+    pon('barra', barraConferenciaHtml(p, est));
+    const b = box.querySelector('[data-ped-sem-etiqueta]');
+    if (b) b.disabled = est.situacao === 'entregue';
+    return;
+  }
+  if (PED.segmento === 'anteriores') { pon('lista', listaAnterioresHtml()); return; }
+  const todos = pedidosDoDiaComEstado();
+  pon('aviso', avisoListaPedidosHtml(todos));
+  pon('kpis', kpisPedidosHtml(todos));
+  pon('filtros', filtrosPedidosHtml(todos));
+  pon('lista', listaPedidosHtml(todos));
+}
+function pedidosDoDiaComEstado() {
+  return Array.from(PED.pedidos.values()).map((p) => ({ p, est: estadoPedido(p) }))
+    .sort((a, b) => String(a.p.cliente).localeCompare(String(b.p.cliente), 'pt-BR') || String(a.p.numero).localeCompare(String(b.p.numero)));
+}
+function totalPendentesEnvio() {
+  return PED.pendLeit.size + PED.pendExtra.size;
+}
+function esqueletoListaPedidos() {
+  const hoje = hojeSP();
+  const ctrl = '<div class="controles">' + (podeGerirPedidos() ? '<button class="btn" type="button" data-ped-importar>' + icone('i-upload-simple') + 'Atualizar pedidos</button>' : '') +
+    '<button class="btn sec" type="button" data-ent-recarregar title="Recarregar do banco" aria-label="Atualizar">' + icone('i-arrows-clockwise') + '<span class="so-largo">Atualizar</span></button></div>';
+  let h = cabecalhoTela(null, 'Pedidos', 'Conferência da entrega: abra o pedido e bipe uma caixa de cada lote.', ctrl);
+  h += '<div class="segmentos" role="tablist" aria-label="Quais pedidos">' +
+    '<button class="segmento' + (PED.segmento === 'dia' ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (PED.segmento === 'dia') + '" data-ped-seg="dia">' + icone('i-calendar-blank') + '<span>Do dia</span></button>' +
+    '<button class="segmento' + (PED.segmento === 'anteriores' ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (PED.segmento === 'anteriores') + '" data-ped-seg="anteriores">' + icone('i-clock') + '<span>Dias anteriores</span></button></div>';
+  if (PED.segmento === 'anteriores') {
+    const n = cfgEntregas().diasPedidosAnteriores;
+    h += '<p class="ajuda">Pedidos não entregues dos últimos ' + n + ' dias (antes de hoje). A busca é feita só quando você pede.</p>' +
+      '<div class="botoes-inline" style="margin-bottom:14px"><button class="btn sec" type="button" data-ped-buscar-anteriores' + (PED.carregandoAnteriores ? ' disabled' : '') + '>' +
+      (PED.carregandoAnteriores ? '<span class="giro mini"></span>Buscando…' : icone('i-magnifying-glass') + (PED.anteriores ? 'Buscar de novo' : 'Buscar pendentes')) + '</button></div>' +
+      '<div data-ped-sec="lista"></div>';
+    return h;
+  }
+  h += '<div class="barra-busca ped-filtros-topo"><label class="campo campo-dia"><span>Dia</span><input type="date" id="ped-dia" value="' + esc(PED.dia) + '" max="' + hoje + '"></label>' +
+    '<div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass"/></svg><input type="search" id="ped-busca" placeholder="Cliente, nº do pedido ou produto" value="' + esc(PED.busca) + '" aria-label="Buscar pedidos" autocomplete="off"></div></div>';
+  h += '<div data-ped-sec="aviso"></div><div data-ped-sec="kpis"></div><div data-ped-sec="filtros"></div><div data-ped-sec="lista"></div>';
+  return h;
+}
+function avisoListaPedidosHtml() {
+  let h = '';
+  if (PED.erro) h += '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(PED.erro) + '</div></div>';
+  const n = totalPendentesEnvio();
+  if (n) h += '<div class="aviso" role="status">' + icone('i-clock') + '<div><b>' + n + ' leitura' + (n === 1 ? '' : 's') + ' aguardando envio.</b> Ficam guardadas neste aparelho e vão para o banco quando a conexão voltar.</div></div>';
+  return h;
+}
+function kpisPedidosHtml(todos) {
+  let vend = 0, ent = 0, falta = 0;
+  for (const x of todos) { vend += x.est.vendido; ent += x.est.entregue; falta += x.est.falta; }
+  return '<div class="kpis k4">' +
+    kpi('Pedidos', inteiro(todos.length), fmtData(PED.dia)) +
+    kpi('Volumes vendidos', volume(vend), 'no arquivo de vendas') +
+    kpi('Entregues', volume(ent), 'leituras confirmadas', { destaque: true }) +
+    kpi('Faltando', volume(falta), falta > 0 ? 'ainda sem leitura' : 'nada faltando', { cls: falta > 0 ? 'aten' : 'pos' }) + '</div>';
+}
+function filtrosPedidosHtml(todos) {
+  const cont = { todos: todos.length, entregue: 0, parcial: 0, pendente: 0 };
+  for (const x of todos) cont[x.est.situacao]++;
+  return '<div class="filtros-ped" role="group" aria-label="Filtrar por situação">' + FILTROS_PEDIDO.map((f) =>
+    '<button class="filtro-chip' + (PED.filtro === f.id ? ' active' : '') + '" type="button" aria-pressed="' + (PED.filtro === f.id) + '" data-ped-filtro="' + f.id + '">' + f.nome + ' <b>' + cont[f.id] + '</b></button>').join('') + '</div>';
+}
+function combinaBusca(p, q) {
+  if (!q) return true;
+  if (chaveNome(p.cliente).includes(q) || String(p.numero).includes(q)) return true;
+  return (p.itens || []).some((i) => chaveNome(i.prod).includes(q));
+}
+function cartaoPedidoHtml(p, est, anterior) {
+  return '<button class="ped-card" type="button" data-ped-abrir="' + esc(p.numero) + '">' +
+    '<span class="ped-card-topo"><span class="cli">' + esc(p.cliente) + '</span><span class="num">nº ' + esc(p.numero) + (anterior ? ' · ' + fmtData(p.data) : '') + '</span></span>' +
+    '<span class="selos">' + selosPedido(p, est) + '</span>' +
+    barraProgresso(est.entregue, est.vendido) +
+    '<span class="ped-card-vol"><b>' + volume(est.entregue) + '</b> de ' + volume(est.vendido) + ' volumes' + (est.falta > 0 ? ' · faltam ' + volume(est.falta) : '') + '</span></button>';
+}
+function listaPedidosHtml(todos) {
+  if (!PED.prontoDia.ped && !PED.erro) return '<div class="aviso ok" role="status"><span class="giro mini"></span><div>Carregando os pedidos do dia…</div></div>';
+  if (!todos.length) {
+    return '<div class="vazio"><div class="icone">' + icone('i-list-checks') + '</div><h3>Nenhum pedido em ' + fmtData(PED.dia) + '</h3><p>' +
+      (podeGerirPedidos() ? 'Use <b>Atualizar pedidos</b> para trazer os pedidos do arquivo de vendas.' : 'Os pedidos ainda não foram importados. Peça ao escritório para atualizar os pedidos do dia.') + '</p></div>';
+  }
+  const q = chaveNome(PED.busca);
+  const lista = todos.filter((x) => (PED.filtro === 'todos' || x.est.situacao === PED.filtro) && combinaBusca(x.p, q));
+  if (!lista.length) return '<div class="vazio"><div class="icone">' + icone('i-magnifying-glass') + '</div><h3>Nada encontrado</h3><p>Nenhum pedido combina com o filtro e a busca.</p></div>';
+  return '<div class="ped-cards">' + lista.map((x) => cartaoPedidoHtml(x.p, x.est, false)).join('') + '</div>';
+}
+function listaAnterioresHtml() {
+  if (PED.anteriores === null) return '';
+  if (!PED.anteriores.length) return '<div class="vazio"><div class="icone">' + icone('i-check-circle') + '</div><h3>Nenhum pedido pendente</h3><p>Todos os pedidos dos dias anteriores foram fechados como entregues.</p></div>';
+  return '<div class="ped-cards">' + PED.anteriores.map((p) => cartaoPedidoHtml(pedidoPorNumero(p.id) || p, estadoPedido(pedidoPorNumero(p.id) || p), true)).join('') + '</div>';
+}
+
+/* ----- Conferência (detalhe do pedido) ----- */
+function esqueletoConferencia() {
+  const toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  let h = '<div class="cab-painel"><div data-ped-sec="cab"></div><div class="controles"><button class="btn sec" type="button" data-ped-voltar>' + icone('i-arrow-left') + 'Pedidos</button></div></div>';
+  h += '<div data-ent-faixa>' + faixaConexaoHtml() + '</div><div data-ent-aviso>' + avisoEntregasHtml() + '</div>';
+  h += '<div class="cartao leitor"><label class="campo" for="ped-leitura"><span>Código do lote (leitor, câmera ou digitação)</span></label>' +
+    '<div class="leitor-linha"><span data-ped-leitor-slot></span>' +
+    '<button class="btn" type="button" data-ped-ler>' + icone('i-check') + '<span>Ler</span></button></div>' +
+    '<div class="botoes-inline leitor-botoes">' +
+    ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '<button class="btn sec" type="button" data-ped-camera>' + icone('i-camera') + 'Ler com a câmera</button>' : '') +
+    '<button class="btn sec" type="button" data-ped-sem-etiqueta>' + icone('i-tag-simple') + 'Sem etiqueta</button>' +
+    (toque ? '<button class="btn sec" type="button" data-ped-teclado aria-pressed="' + PED.teclado + '">' + icone('i-keyboard') + (PED.teclado ? 'Esconder teclado' : 'Digitar') + '</button>' : '') +
+    '</div><div data-ped-retorno aria-live="assertive">' + retornoHtml() + '</div></div>';
+  h += '<div data-ped-sec="itens"></div><div data-ped-sec="leituras"></div><div data-ped-sec="barra"></div>';
+  return h;
+}
+// O campo de leitura é sempre o mesmo elemento (não perde o que está sendo lido nos redesenhos).
+function montarLeitor(box, focar) {
+  if (!PED.leitor) {
+    const i = document.createElement('input');
+    i.id = 'ped-leitura';
+    i.className = 'entrada-leitura';
+    i.type = 'text';
+    i.autocomplete = 'off';
+    i.setAttribute('autocapitalize', 'characters');
+    i.setAttribute('autocorrect', 'off');
+    i.spellcheck = false;
+    i.maxLength = 32;
+    i.placeholder = 'Bipe ou digite o código';
+    i.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); lerDoCampo(); }
+    });
+    PED.leitor = i;
+  }
+  const toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  PED.leitor.setAttribute('inputmode', toque && !PED.teclado ? 'none' : 'text');
+  const slot = box.querySelector('[data-ped-leitor-slot]');
+  if (slot) slot.replaceWith(PED.leitor);
+  if (focar) focarLeitor();
+}
+function focarLeitor() {
+  if (!PED.leitor || !PED.leitor.isConnected || ENTD.folha) return;
+  setTimeout(() => { if (PED.leitor && PED.leitor.isConnected && !ENTD.folha) PED.leitor.focus({ preventScroll: true }); }, 30);
+}
+function lerDoCampo() {
+  const v = PED.leitor ? PED.leitor.value : '';
+  if (PED.leitor) PED.leitor.value = '';
+  if (String(v).trim()) processarCodigo(v);
+}
+function cabConferenciaHtml(p, est) {
+  return '<h2>' + esc(p.cliente) + '</h2><p>Pedido nº ' + esc(p.numero) + ' · ' + fmtData(p.data) + ' · ' + volume(est.entregue) + ' de ' + volume(est.vendido) + ' volumes</p>' +
+    '<div class="selos">' + selosPedido(p, est) + '</div>';
+}
+function itensConferenciaHtml(p, est) {
+  let h = '<div class="cartao"><div class="cab"><h3>Itens do pedido</h3><small>Vendido · entregue · falta</small></div><div class="itens-ped">';
+  for (const it of est.itens) {
+    const cls = it.excedido > 0 ? ' excedido' : it.falta <= 0 ? ' completo' : '';
+    h += '<div class="item-ped' + cls + '"><div class="item-ped-topo"><span class="prod">' + esc(it.prod) + ' <span class="tag">' + esc(it.un || '—') + '</span></span>' +
+      (it.excedido > 0 ? '<span class="selo selo-revisar">passou ' + volume(it.excedido) + '</span>' : it.falta <= 0 ? '<span class="selo selo-entregue">' + icone('i-check') + 'completo</span>' : '') + '</div>' +
+      (it.forn || it.cid ? '<div class="item-ped-orig">' + esc([it.forn, it.cid].filter(Boolean).join(' · ')) + '</div>' : '') +
+      '<div class="item-ped-num"><span><small>Vendido</small><b>' + volume(it.qtVendida) + '</b></span><span><small>Entregue</small><b>' + volume(it.entregue) + '</b></span><span><small>Falta</small><b' + (it.falta > 0 ? ' class="aten"' : '') + '>' + volume(it.falta) + '</b></span></div>' +
+      barraProgresso(it.entregue, Number(it.qtVendida) || 0) + '</div>';
+  }
+  if (est.removidas.length) {
+    const porProd = new Map();
+    for (const l of est.removidas) porProd.set(l.itemProd || l.itemChave, (porProd.get(l.itemProd || l.itemChave) || 0) + (Number(l.quantidade) || 0));
+    for (const [prod, q] of porProd) {
+      h += '<div class="item-ped excedido"><div class="item-ped-topo"><span class="prod">' + esc(prod) + '</span><span class="selo selo-fora">item removido na A2</span></div>' +
+        '<div class="item-ped-num"><span><small>Vendido</small><b>0</b></span><span><small>Entregue</small><b>' + volume(q) + '</b></span><span><small>Falta</small><b>0</b></span></div></div>';
+    }
+  }
+  return h + '</div></div>';
+}
+function leiturasConferenciaHtml(p, est) {
+  let h = '<div class="cartao"><div class="cab"><h3>Leituras deste pedido</h3><small>' + est.validas.length + ' válida' + (est.validas.length === 1 ? '' : 's') + (est.leituras.length > est.validas.length ? ' · ' + (est.leituras.length - est.validas.length) + ' desfeita(s)' : '') + '</small></div>';
+  if (!est.leituras.length) return h + '<p class="fornecedores">Nenhuma leitura ainda. Bipe a etiqueta de uma caixa de cada lote.</p></div>';
+  const eu = E.sessao.email;
+  const admin = papelAtual() === 'admin';
+  h += '<div class="tabela-wrap wrap-cartoes"><table class="tabela tabela-cartoes" id="tab-leituras"><thead><tr><th>Lote</th><th>Produto</th><th class="n">Qtd.</th><th>Hora</th><th>Quem</th><th>Ações</th></tr></thead><tbody>';
+  for (const l of est.leituras) {
+    const selos = [];
+    if (l.desfeita) selos.push('<span class="selo selo-neutro">desfeita</span>');
+    if (l.semEtiqueta) selos.push('<span class="selo selo-neutro">sem etiqueta</span>');
+    if (l.substituicao) selos.push('<span class="selo selo-revisar">substituição</span>');
+    if (l.liberado) selos.push('<span class="selo selo-neutro">' + icone('i-lock-simple') + 'liberado</span>');
+    if (leituraPendente(l)) selos.push('<span class="selo selo-neutro">' + icone('i-clock') + 'aguardando envio</span>');
+    const pode = !l.desfeita && est.situacao !== 'entregue' && (l.por === eu || admin);
+    h += '<tr' + (l.desfeita ? ' class="inativo"' : '') + ' data-leitura="' + esc(l.id) + '"><td data-rot="Lote" class="cel-titulo"><span class="codigo-lote">' + esc(l.lote) + '</span> ' + selos.join(' ') + '</td>' +
+      '<td data-rot="Produto" class="quebra">' + esc(l.loteProdutoNome) + (l.substituicao ? ' <small class="fornecedores">no lugar de ' + esc(l.itemProd) + '</small>' : '') + '</td>' +
+      '<td data-rot="Qtd." class="n"><b>' + inteiro(l.quantidade) + '</b> ' + esc(l.unidade || '') + '</td>' +
+      '<td data-rot="Hora">' + horaCurta(Number(l.emAparelho)) + '</td>' +
+      '<td data-rot="Quem" class="quebra"><small>' + esc(l.por || '—') + '</small></td>' +
+      '<td class="cel-acoes">' + (pode ? '<button class="btn sec btn-sm" type="button" data-ped-desfazer="' + esc(l.id) + '">' + icone('i-arrow-counter-clockwise') + 'Desfazer</button>' : '') + '</td></tr>';
+  }
+  return h + '</tbody></table></div></div>';
+}
+function barraConferenciaHtml(p, est) {
+  const pend = est.pendentes;
+  let h = '<div class="barra-acoes"><div class="barra-total">' + (pend ? icone('i-clock') + '<span><b>' + pend + '</b> leitura' + (pend === 1 ? '' : 's') + ' aguardando envio</span>' :
+    '<b>' + volume(est.falta) + '</b><span>faltando de ' + volume(est.vendido) + '</span>') + '</div><div class="botoes-inline">';
+  if (podeGerirPedidos() && p.revisar) h += '<button class="btn sec" type="button" data-ped-revisado>' + icone('i-seal-check') + 'Marcar revisado</button>';
+  if (est.situacao === 'entregue') h += podeGerirPedidos() ? '<button class="btn sec" type="button" data-ped-reabrir>' + icone('i-arrow-counter-clockwise') + 'Reabrir</button>' : '<span class="selo selo-entregue">' + icone('i-check') + 'Fechado como entregue</span>';
+  else h += '<button class="btn" type="button" data-ped-fechar>' + icone('i-check-circle') + 'Fechar pedido</button>';
+  return h + '</div></div>';
+}
+function retornoHtml() {
+  const r = PED.retorno;
+  if (!r) return '';
+  const ic = r.tipo === 'ok' ? 'i-check-circle' : r.tipo === 'erro' ? 'i-warning' : 'i-clock';
+  return '<div class="retorno retorno-' + r.tipo + '" role="' + (r.tipo === 'erro' ? 'alert' : 'status') + '">' + icone(ic) + '<div>' + esc(r.texto) +
+    (r.semEtiqueta ? '<div class="botoes-inline"><button class="btn sec btn-sm" type="button" data-ped-sem-etiqueta>' + icone('i-tag-simple') + 'Usar "Sem etiqueta"</button></div>' : '') + '</div></div>';
+}
+// Retorno forte da leitura: faixa colorida e vibração curta (quando o aparelho tiver).
+function retorno(tipo, texto, extra) {
+  PED.retorno = Object.assign({ tipo, texto }, extra || {});
+  const el = document.querySelector('#painel-entregas-pedidos [data-ped-retorno]');
+  if (el) el.innerHTML = retornoHtml();
+  if (tipo === 'ok') vibrar(60);
+  else if (tipo === 'erro') vibrar([90, 60, 90]);
+}
+
+/* ---------- leitura de um código ---------- */
+function normalizarCodigoLido(v) {
+  return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+async function processarCodigo(bruto) {
+  const p = PED.vista.tipo === 'pedido' ? pedidoPorNumero(PED.vista.numero) : null;
+  if (!p) return;
+  if (estadoPedido(p).situacao === 'entregue') return retorno('erro', 'Este pedido já foi fechado como entregue.' + (podeGerirPedidos() ? ' Use Reabrir para continuar conferindo.' : ' Peça ao escritório para reabrir.'));
+  const cod = normalizarCodigoLido(bruto);
+  if (!RE_CODIGO_LOTE.test(cod)) return retorno('erro', 'Código "' + cod.slice(0, 20) + '" não é de um lote: são 6 letras/números (7 no reclassificado, terminando em R).');
+  let l = ENTD.lotes.get(cod);
+  if (!l && navigator.onLine && ENT.fb) {
+    retorno('info', 'Procurando o lote ' + cod + '…');
+    try {
+      const s = await ENT.fb.F.getDoc(refDoc('lotes', cod));
+      if (s.exists()) { l = docComId(s); ENTD.lotes.set(cod, l); }
+    } catch (_) { /* segue como não encontrado */ }
+  }
+  if (!l) {
+    return retorno('erro', navigator.onLine ? 'Lote ' + cod + ' não encontrado no banco. Confira o código.' : 'Lote ' + cod + ' não está neste aparelho e não há internet para buscar. Se a caixa estiver sem etiqueta legível, use "Sem etiqueta".', { semEtiqueta: true });
+  }
+  PED.retorno = null;
+  const elR = document.querySelector('#painel-entregas-pedidos [data-ped-retorno]');
+  if (elR) elR.innerHTML = '';
+  abrirFolhaLeitura(p, l, false);
+}
+// Escolhe o item: mesmo produto com falta (prefere fornecedor/cidade iguais ao produtor/origem do lote);
+// produto diferente de todos os itens com falta → pergunta qual item a caixa substitui.
+function abrirFolhaLeitura(p, l, semEtiqueta) {
+  const est = estadoPedido(p);
+  const nl = normalizarTexto(l.produtoNome), np = normalizarTexto(l.produtorNome), no = normalizarTexto(l.origemNome);
+  const comFalta = est.itens.filter((i) => i.falta > 0 && normalizarTexto(i.prod) === nl);
+  let item = null;
+  if (comFalta.length) {
+    item = comFalta.find((i) => normalizarTexto(i.forn) === np && normalizarTexto(i.cid) === no) || comFalta.find((i) => normalizarTexto(i.forn) === np) ||
+      comFalta.find((i) => normalizarTexto(i.cid) === no) || comFalta[0];
+  }
+  abrirFolha({ tipo: 'leitura', numero: p.numero, codigo: l.codigo, semEtiqueta: !!semEtiqueta, itemChave: item ? item.chave : null, escolherItem: !item,
+    qtd: '1', senha: '', precisaSenha: false, salvando: false, msg: null });
+}
+function itemDaFolha(f, est) {
+  return f.itemChave ? est.itens.find((i) => i.chave === f.itemChave) || null : null;
+}
+// Avisos calculados enquanto a quantidade muda (sem redesenhar a folha inteira).
+function avisosLeituraHtml(f) {
+  const p = pedidoPorNumero(f.numero), l = ENTD.lotes.get(f.codigo);
+  if (!p || !l) return '';
+  const est = estadoPedido(p);
+  const it = itemDaFolha(f, est);
+  const q = inteiroValido(f.qtd);
+  let h = '';
+  if (it && q) {
+    const passa = arred3(it.entregue + q - (Number(it.qtVendida) || 0));
+    if (passa > 0) {
+      const lib = cfgEntregas().liberacao;
+      h += '<div class="aviso erro" role="alert">' + icone('i-lock-simple') + '<div>Passa do vendido em <b>' + volume(passa) + '</b>. ' +
+        (lib ? 'Para confirmar, digite a senha de liberação.' : 'Bloqueado: peça ao gerente para definir a senha de liberação em Configurações.') + '</div></div>';
+    }
+    const saldo = saldoLote(l);
+    if (q > saldo) {
+      const bloq = cfgEntregas().saldoNegativo === 'bloquear';
+      h += '<div class="aviso' + (bloq ? ' erro' : '') + '" role="status">' + icone('i-warning') + '<div>O saldo deste lote no aparelho é ' + inteiro(Math.max(0, saldo)) + '. ' +
+        (bloq ? 'A leitura está bloqueada: a quantidade passa do saldo do lote.' : 'A leitura deixa o lote excedido em ' + inteiro(q - Math.max(0, saldo)) + ' (você pode seguir).') + '</div></div>';
+    }
+  }
+  return h;
+}
+function precisaSenhaLeitura(f) {
+  const p = pedidoPorNumero(f.numero);
+  if (!p) return false;
+  const it = itemDaFolha(f, estadoPedido(p));
+  const q = inteiroValido(f.qtd);
+  return !!(it && q && arred3(it.entregue + q - (Number(it.qtVendida) || 0)) > 0 && cfgEntregas().liberacao);
+}
+function folhaLeitura(f) {
+  const p = pedidoPorNumero(f.numero), l = ENTD.lotes.get(f.codigo);
+  if (!p || !l) return cabFolha('Leitura', '') + '<p class="ajuda">Pedido ou lote não encontrado.</p>';
+  const est = estadoPedido(p);
+  const it = itemDaFolha(f, est);
+  const s = saldoLote(l);
+  let h = cabFolha('Confirmar leitura', 'Pedido nº ' + esc(p.numero) + ' · ' + esc(p.cliente));
+  h += '<div class="lote-lido"><div class="lote-lido-prod">' + esc(l.produtoNome) + ' <span class="tag">' + esc(l.unidade) + '</span></div>' +
+    '<div class="lote-lido-det"><span class="codigo-lote">' + esc(l.codigo) + '</span> ' + (f.semEtiqueta ? '<span class="selo selo-neutro">sem etiqueta</span> ' : '') + esc(l.produtorNome) + ' · ' + esc(l.origemNome) + '</div>' +
+    '<div class="lote-lido-det">Saldo do lote: <b>' + saldoHtml(s) + '</b> ' + esc(l.unidade) + '</div></div>';
+  if (f.escolherItem) {
+    const ord = est.itens.slice().sort((a, b) => (b.falta > 0) - (a.falta > 0));
+    h += '<p class="ajuda"><b>' + esc(l.produtoNome) + '</b> não está pendente neste pedido. Esta caixa entra no lugar de qual item?</p><div class="escolha-itens" role="radiogroup" aria-label="Item do pedido">';
+    for (const i of ord) {
+      h += '<label class="escolha-item' + (f.itemChave === i.chave ? ' active' : '') + '"><input type="radio" name="ped-item" data-ped-item="' + esc(i.chave) + '"' + (f.itemChave === i.chave ? ' checked' : '') + '>' +
+        '<span><b>' + esc(i.prod) + '</b> <span class="tag">' + esc(i.un || '—') + '</span><small>' + (i.falta > 0 ? 'falta ' + volume(i.falta) : 'completo') + (i.forn || i.cid ? ' · ' + esc([i.forn, i.cid].filter(Boolean).join(' · ')) : '') + '</small></span></label>';
+    }
+    h += '</div>';
+  } else if (it) {
+    h += '<p class="ajuda conta-item">Conta no item <b>' + esc(it.prod) + '</b> (' + esc(it.un || '—') + ') — falta ' + volume(it.falta) + '. <button class="link-btn" type="button" data-ped-trocar-item>Trocar item</button></p>';
+  }
+  const faltaIt = it ? Math.max(1, Math.floor(it.falta)) : 1;
+  h += '<div class="campo"><span class="rot-campo" id="rot-qtd-leitura">Quantidade de caixas deste lote</span><div class="qtd-ctrl" role="group" aria-labelledby="rot-qtd-leitura">' +
+    '<button class="btn sec" type="button" data-ped-menos aria-label="Diminuir">' + icone('i-minus') + '</button>' +
+    '<input type="text" inputmode="numeric" pattern="[0-9]*" data-fo="qtd" id="ped-qtd" value="' + esc(f.qtd) + '" aria-labelledby="rot-qtd-leitura" data-foco>' +
+    '<button class="btn sec" type="button" data-ped-mais aria-label="Aumentar">' + icone('i-plus') + '</button></div></div>';
+  if (it && it.falta > 0) h += '<button class="btn sec btn-sm tudo-falta" type="button" data-ped-tudo="' + faltaIt + '">Tudo que falta (' + inteiro(faltaIt) + ')</button>';
+  h += '<div data-leitura-avisos>' + avisosLeituraHtml(f) + '</div>';
+  const espera = Math.ceil((PED.senhaEsperaAte - Date.now()) / 1000);
+  h += '<label class="campo" data-campo-senha' + (precisaSenhaLeitura(f) ? '' : ' hidden') + '><span>Senha de liberação' + (espera > 0 ? ' (aguarde ' + espera + ' s)' : '') + '</span>' +
+    '<input type="password" data-fo="senha" id="ped-senha" autocomplete="off" value="' + esc(f.senha) + '" maxlength="32"></label>';
+  h += msgFolha(f) + '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button><button class="btn" type="button" data-ped-ok' + (f.salvando ? ' disabled' : '') + '>' +
+    (f.salvando ? '<span class="giro mini"></span>Conferindo…' : icone('i-check') + 'Confirmar leitura') + '</button></div>';
+  return h;
+}
+function atualizarAvisosLeitura() {
+  const f = ENTD.folha;
+  if (!f || f.tipo !== 'leitura') return;
+  const el = document.querySelector('#folha [data-leitura-avisos]');
+  if (el) el.innerHTML = avisosLeituraHtml(f);
+  const cs = document.querySelector('#folha [data-campo-senha]');
+  if (cs) cs.hidden = !precisaSenhaLeitura(f);
+}
+async function confirmarLeitura() {
+  const f = ENTD.folha;
+  if (!f || f.tipo !== 'leitura' || f.salvando) return;
+  const p = pedidoPorNumero(f.numero), l = ENTD.lotes.get(f.codigo);
+  if (!p || !l) return fecharFolha();
+  const est = estadoPedido(p);
+  if (est.situacao === 'entregue') { f.msg = { tipo: 'erro', texto: 'O pedido foi fechado como entregue.' }; return renderFolha(); }
+  const it = itemDaFolha(f, est);
+  const q = inteiroValido(f.qtd);
+  if (!it) { f.msg = { tipo: 'erro', texto: 'Escolha o item do pedido.' }; return renderFolha(); }
+  if (q === null || q < 1 || q > MAX_QTD_LEITURA) { f.msg = { tipo: 'erro', texto: 'Informe a quantidade (número inteiro, 1 ou mais).' }; return renderFolha(); }
+  if (q > saldoLote(l) && cfgEntregas().saldoNegativo === 'bloquear') {
+    f.msg = { tipo: 'erro', texto: 'A quantidade passa do saldo do lote (' + inteiro(Math.max(0, saldoLote(l))) + '). Confira a quantidade ou o lote.' };
+    vibrar([90, 60, 90]);
+    return renderFolha();
+  }
+  let liberado = false;
+  if (arred3(it.entregue + q - (Number(it.qtVendida) || 0)) > 0) {
+    const lib = cfgEntregas().liberacao;
+    if (!lib) { f.msg = { tipo: 'erro', texto: 'Passar do vendido está bloqueado. Peça ao gerente para definir a senha de liberação em Configurações.' }; vibrar([90, 60, 90]); return renderFolha(); }
+    if (Date.now() < PED.senhaEsperaAte) { f.msg = { tipo: 'erro', texto: 'Muitas tentativas erradas. Aguarde ' + Math.ceil((PED.senhaEsperaAte - Date.now()) / 1000) + ' s.' }; return renderFolha(); }
+    if (!f.senha) { f.msg = { tipo: 'erro', texto: 'Digite a senha de liberação para passar do vendido.' }; renderFolha(); const s = document.getElementById('ped-senha'); if (s) s.focus(); return; }
+    f.salvando = true; renderFolha();
+    let certa = false;
+    try { certa = await conferirSenhaLiberacao(f.senha, lib); } catch (e) { f.salvando = false; f.msg = { tipo: 'erro', texto: e.message }; return renderFolha(); }
+    f.salvando = false;
+    if (ENTD.folha !== f) return;
+    if (!certa) {
+      PED.senhaErros++;
+      if (PED.senhaErros >= SENHA_MAX_ERROS) { PED.senhaErros = 0; PED.senhaEsperaAte = Date.now() + SENHA_ESPERA_MS; }
+      f.senha = '';
+      f.msg = { tipo: 'erro', texto: Date.now() < PED.senhaEsperaAte ? 'Senha incorreta. Muitas tentativas: aguarde 30 s.' : 'Senha incorreta.' };
+      vibrar([90, 60, 90]);
+      renderFolha();
+      const s = document.getElementById('ped-senha'); if (s) s.focus();
+      return;
+    }
+    PED.senhaErros = 0;
+    liberado = true;
+  }
+  gravarLeitura(p, l, it, q, { liberado, semEtiqueta: f.semEtiqueta, substituicao: normalizarTexto(it.prod) !== normalizarTexto(l.produtoNome) });
+}
+// Uma leitura = UM writeBatch (igual online e sem internet): cria a leitura, soma no lote e, se o pedido
+// estava fechado como parcial, reabre. A tela se atualiza na hora (escuta do dia ou cópia local).
+function gravarLeitura(p, l, it, q, o) {
+  const { F, db } = ENT.fb;
+  const quem = E.sessao.email;
+  const ref = refDoc('leituras');
+  const dados = {
+    pedido: p.numero, dataPedido: p.data, itemChave: it.chave, itemProd: limitarTexto(it.prod, 120),
+    lote: l.codigo, loteProdutoNome: l.produtoNome, produtorNome: l.produtorNome, origemNome: l.origemNome, unidade: l.unidade,
+    quantidade: q, semEtiqueta: !!o.semEtiqueta, substituicao: !!o.substituicao, liberado: !!o.liberado,
+    aparelho: idAparelho(), emAparelho: Date.now(), em: F.serverTimestamp(), por: quem, desfeita: false, desfeitaEm: null, desfeitaPor: null
+  };
+  const b = F.writeBatch(db);
+  b.set(ref, dados);
+  b.update(refDoc('lotes', l.codigo), { qtdEntregue: F.increment(q) });
+  const reabre = !!p.fechado;
+  const reabertura = { fechado: false, fechadoTipo: null, fechadoEm: null, fechadoPor: null, atualizadoEm: F.serverTimestamp(), atualizadoPor: quem };
+  if (reabre) b.update(refDoc('pedidos', p.numero), reabertura);
+  const viaEscuta = !!(PED.escuta && PED.escuta.dia === p.data);
+  if (!viaEscuta) {
+    PED.extraLeituras.set(ref.id, Object.assign({ id: ref.id }, dados, { em: new Date() }));
+    PED.pendExtra.add(ref.id);
+    if (reabre) Object.assign(p, { fechado: false, fechadoTipo: null, fechadoEm: null, fechadoPor: null });
+  }
+  l.qtdEntregue = (Number(l.qtdEntregue) || 0) + q;
+  ENTD.folha = null;
+  renderFolha();
+  const prom = b.commit();
+  prom.then(() => { if (PED.pendExtra.delete(ref.id)) renderPedidosSeAtivo(); }, () => {});
+  acompanharGravacao(prom).catch((e) => {
+    // Recusa imediata (online): desfaz a cópia local.
+    l.qtdEntregue = (Number(l.qtdEntregue) || 0) - q;
+    PED.extraLeituras.delete(ref.id); PED.pendExtra.delete(ref.id);
+    retorno('erro', 'O banco recusou a leitura: ' + mensagemGravacao(e));
+    renderPedidosSeAtivo();
+  });
+  retorno('ok', '+' + inteiro(q) + ' ' + (l.unidade || '') + ' · ' + l.produtoNome + ' (lote ' + l.codigo + ')' + (o.substituicao ? ' no lugar de ' + it.prod : '') + (navigator.onLine ? '' : ' · guardada no aparelho'));
+  renderPedidosSeAtivo();
+  focarLeitor();
+}
+function desfazerLeitura(id) {
+  const p = pedidoPorNumero(PED.vista.numero);
+  const l = leiturasDoPedido(PED.vista.numero).find((x) => x.id === id);
+  if (!p || !l || l.desfeita) return;
+  const { F, db } = ENT.fb;
+  const quem = E.sessao.email;
+  const q = Number(l.quantidade) || 0;
+  const b = F.writeBatch(db);
+  b.update(refDoc('leituras', id), { desfeita: true, desfeitaEm: F.serverTimestamp(), desfeitaPor: quem });
+  b.update(refDoc('lotes', l.lote), { qtdEntregue: F.increment(-q) });
+  const lote = ENTD.lotes.get(l.lote);
+  if (lote) lote.qtdEntregue = (Number(lote.qtdEntregue) || 0) - q;
+  const extra = PED.extraLeituras.get(id);
+  if (extra && !(PED.escuta && PED.escuta.dia === p.data)) { Object.assign(extra, { desfeita: true, desfeitaPor: quem }); PED.pendExtra.add(id); }
+  ENTD.folha = null;
+  renderFolha();
+  const prom = b.commit();
+  prom.then(() => { if (PED.pendExtra.delete(id)) renderPedidosSeAtivo(); }, () => {});
+  acompanharGravacao(prom).catch((e) => {
+    if (lote) lote.qtdEntregue = (Number(lote.qtdEntregue) || 0) + q;
+    if (extra) Object.assign(extra, { desfeita: false, desfeitaPor: null });
+    PED.pendExtra.delete(id);
+    retorno('erro', 'O banco recusou desfazer a leitura: ' + mensagemGravacao(e));
+    renderPedidosSeAtivo();
+  });
+  retorno('info', 'Leitura do lote ' + l.lote + ' desfeita (−' + inteiro(q) + ').');
+  renderPedidosSeAtivo();
+  focarLeitor();
+}
+// Fecha como entregue/parcial, reabre ou marca como revisado (um update no pedido).
+function gravarPedido(p, dados, texto) {
+  const { F } = ENT.fb;
+  const quem = E.sessao.email;
+  const corpo = Object.assign({}, dados, { atualizadoEm: F.serverTimestamp(), atualizadoPor: quem });
+  if (dados.fechado === true) Object.assign(corpo, { fechadoEm: F.serverTimestamp(), fechadoPor: quem });
+  if (dados.fechado === false) Object.assign(corpo, { fechadoTipo: null, fechadoEm: null, fechadoPor: null });
+  const antes = { fechado: p.fechado, fechadoTipo: p.fechadoTipo, fechadoPor: p.fechadoPor, revisar: p.revisar };
+  if (!(PED.escuta && PED.escuta.dia === p.data)) Object.assign(p, dados, dados.fechado === true ? { fechadoPor: quem } : dados.fechado === false ? { fechadoTipo: null, fechadoPor: null } : {});
+  ENTD.folha = null;
+  renderFolha();
+  acompanharGravacao(F.updateDoc(refDoc('pedidos', p.numero), corpo)).catch((e) => {
+    Object.assign(p, antes);
+    retorno('erro', 'O banco recusou a alteração do pedido: ' + mensagemGravacao(e));
+    renderPedidosSeAtivo();
+  });
+  retorno('ok', texto + (navigator.onLine ? '' : ' Guardado neste aparelho; vai para o banco quando a conexão voltar.'));
+  renderPedidosSeAtivo();
+}
+
+/* ---------- folhas de Pedidos ---------- */
+function folhaFecharPedido(f) {
+  const p = pedidoPorNumero(f.numero);
+  const est = estadoPedido(p);
+  if (est.falta <= 0) {
+    return cabFolha('Fechar pedido', 'Pedido nº ' + esc(p.numero) + ' · ' + esc(p.cliente)) +
+      '<p class="ajuda">Todos os itens foram entregues (' + volume(est.entregue) + ' volumes). O pedido será fechado como <b>entregue</b>.</p>' +
+      (est.revisar ? '<div class="aviso">' + icone('i-warning') + '<div>Há itens que passaram do vendido: o pedido continua com o selo "revisar".</div></div>' : '') +
+      '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Continuar conferindo</button><button class="btn" type="button" data-ped-ok data-ped-fechar-tipo="entregue">' + icone('i-check-circle') + 'Fechar como entregue</button></div>';
+  }
+  return cabFolha('Entrega parcial?', 'Pedido nº ' + esc(p.numero) + ' · ' + esc(p.cliente)) +
+    '<p class="ajuda">Ainda faltam <b>' + volume(est.falta) + '</b> de ' + volume(est.vendido) + ' volumes. Fechar como <b>parcial</b>? O pedido pode ser retomado depois por qualquer conferente: bipar de novo reabre.</p>' +
+    '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Continuar conferindo</button><button class="btn" type="button" data-ped-ok data-ped-fechar-tipo="parcial">' + icone('i-check-circle') + 'Fechar como parcial</button></div>';
+}
+function folhaDesfazer(f) {
+  const l = leiturasDoPedido(PED.vista.numero).find((x) => x.id === f.id);
+  if (!l) return cabFolha('Desfazer leitura', '') + '<p class="ajuda">Leitura não encontrada.</p>';
+  return cabFolha('Desfazer leitura?', 'Lote ' + esc(l.lote) + ' · ' + esc(l.loteProdutoNome)) +
+    '<p class="ajuda">Tira ' + inteiro(l.quantidade) + ' ' + esc(l.unidade || '') + ' do entregue deste pedido e devolve ao saldo do lote. A leitura continua registrada como desfeita.</p>' +
+    '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button><button class="btn perigo" type="button" data-ped-ok data-ped-desfazer-ok="' + esc(l.id) + '">' + icone('i-arrow-counter-clockwise') + 'Desfazer</button></div>';
+}
+function folhaSemEtiqueta(f) {
+  const p = pedidoPorNumero(f.numero);
+  const est = p ? estadoPedido(p) : { itens: [] };
+  const comFalta = new Set(est.itens.filter((i) => i.falta > 0).map((i) => normalizarTexto(i.prod)));
+  const q = chaveNome(f.busca);
+  const lotes = Array.from(ENTD.lotes.values()).filter((l) => saldoLote(l) > 0 && (!q || chaveNome(l.produtoNome).includes(q) || chaveNome(l.produtorNome).includes(q) || chaveNome(l.origemNome).includes(q) || l.codigo === q))
+    .sort((a, b) => (comFalta.has(normalizarTexto(b.produtoNome)) - comFalta.has(normalizarTexto(a.produtoNome))) ||
+      String(a.produtoNome).localeCompare(String(b.produtoNome), 'pt-BR') || (a.dataChegada < b.dataChegada ? 1 : a.dataChegada > b.dataChegada ? -1 : 0));
+  let h = cabFolha('Caixa sem etiqueta', 'Escolha o lote pelo produto e pelo produtor. Os do pedido aparecem primeiro.');
+  h += '<label class="campo"><span>Buscar produto, produtor ou origem</span><input type="search" data-fo="busca" id="ped-busca-lote" value="' + esc(f.busca) + '" autocomplete="off" data-foco></label>';
+  h += '<div data-ped-lotes>' + listaLotesSemEtiquetaHtml(lotes, comFalta) + '</div>';
+  return h + '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button></div>';
+}
+function listaLotesSemEtiquetaHtml(lotes, comFalta) {
+  if (!ENTD.lotes.size) return '<p class="ajuda">Nenhum lote neste aparelho. Com internet, abra Pedidos uma vez para trazer as cargas recentes.</p>';
+  if (!lotes.length) return '<p class="ajuda">Nenhum lote com saldo combina com a busca.</p>';
+  return '<div class="lista-lotes">' + lotes.slice(0, 60).map((l) => '<button class="lote-opcao" type="button" data-ped-escolher-lote="' + esc(l.codigo) + '">' +
+    '<span class="prod">' + esc(l.produtoNome) + (comFalta.has(normalizarTexto(l.produtoNome)) ? ' <span class="selo selo-parcial">no pedido</span>' : '') + '</span>' +
+    '<small>' + esc(l.produtorNome) + ' · ' + esc(l.origemNome) + ' · chegada ' + fmtData(l.dataChegada) + '</small>' +
+    '<small>Saldo ' + inteiro(saldoLote(l)) + ' ' + esc(l.unidade) + ' · <span class="codigo-lote">' + esc(l.codigo) + '</span></small></button>').join('') + '</div>' +
+    (lotes.length > 60 ? '<p class="ajuda">Mostrando 60 de ' + lotes.length + '. Refine a busca.</p>' : '');
+}
+function folhaCamera(f) {
+  return cabFolha('Ler com a câmera', 'Aponte para o código de barras da etiqueta.') +
+    '<div class="camera-caixa"><video id="ped-video" playsinline muted></video><div class="camera-mira"></div></div>' + msgFolha(f) +
+    '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Fechar</button></div>';
+}
+async function abrirCamera() {
+  const f = { tipo: 'camera', msg: null };
+  abrirFolha(f);
+  try {
+    const formatos = BarcodeDetector.getSupportedFormats ? await BarcodeDetector.getSupportedFormats() : ['code_128'];
+    if (!formatos.includes('code_128')) throw new Error('A câmera deste aparelho não lê Code 128. Use o leitor ou digite o código.');
+    const det = new BarcodeDetector({ formats: ['code_128'] });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    if (ENTD.folha !== f) { stream.getTracks().forEach((t) => t.stop()); return; }
+    PED.camera = { stream, ativo: true };
+    const v = document.getElementById('ped-video');
+    v.srcObject = stream;
+    await v.play();
+    const quadro = async () => {
+      if (!PED.camera || !PED.camera.ativo || ENTD.folha !== f) return;
+      try {
+        const rs = await det.detect(v);
+        const cod = rs.map((x) => normalizarCodigoLido(x.rawValue)).find((c) => RE_CODIGO_LOTE.test(c));
+        if (cod) { vibrar(40); fecharFolha(); processarCodigo(cod); return; }
+      } catch (_) { /* quadro sem leitura */ }
+      setTimeout(quadro, 180);
+    };
+    quadro();
+  } catch (e) {
+    pararCamera();
+    if (ENTD.folha !== f) return;
+    f.msg = { tipo: 'erro', texto: e && e.name === 'NotAllowedError' ? 'O acesso à câmera foi negado. Libere a câmera nas permissões do navegador ou use o leitor.' : (e && e.message) || 'Não foi possível abrir a câmera.' };
+    renderFolha();
+  }
+}
+function pararCamera() {
+  if (!PED.camera) return;
+  PED.camera.ativo = false;
+  try { PED.camera.stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+  PED.camera = null;
+}
+
+/* ----- Atualizar pedidos (importação; admin e usuário; precisa de internet) ----- */
+function linhasDoPainelNoDia(dia) {
+  let n = 0;
+  for (const r of E.bruto.vendas.rows) if (r[0] === dia) n++;
+  return n;
+}
+function folhaImportarPedidos(f) {
+  let h = cabFolha('Atualizar pedidos', 'Traz os pedidos de um dia do arquivo de vendas do sistema antigo. Grava só o que mudou; nunca apaga pedido nem leitura.');
+  if (f.etapa === 'feito') {
+    return h + msgFolha(f) + '<div class="folha-acoes"><button class="btn" type="button" data-folha-fechar data-foco>Fechar</button></div>';
+  }
+  const nPainel = linhasDoPainelNoDia(f.dia);
+  const desab = f.etapa === 'conferindo' || f.etapa === 'gravando' ? ' disabled' : '';
+  h += '<label class="campo"><span>Dia dos pedidos</span><input type="date" data-fo="dia" id="imp-dia" value="' + esc(f.dia) + '" max="' + hojeSP() + '"' + desab + '></label>';
+  h += '<div class="campo"><span class="rot-campo">De onde vêm as vendas</span><div class="escolha-itens">' +
+    '<label class="escolha-item' + (f.fonte === 'painel' ? ' active' : '') + '"><input type="radio" name="imp-fonte" data-ped-fonte="painel"' + (f.fonte === 'painel' ? ' checked' : '') + desab + '>' +
+      '<span><b>Vendas já carregadas no painel</b><small>' + (nPainel ? inteiro(nPainel) + ' linha(s) de ' + fmtData(f.dia) + ' (importadas em Importar dados)' : 'Nenhuma linha de ' + fmtData(f.dia) + ' no painel') + '</small></span></label>' +
+    '<label class="escolha-item' + (f.fonte === 'arquivo' ? ' active' : '') + '"><input type="radio" name="imp-fonte" data-ped-fonte="arquivo"' + (f.fonte === 'arquivo' ? ' checked' : '') + desab + '>' +
+      '<span><b>Escolher o arquivo</b><small>' + (f.arquivo ? esc(f.arquivo) + (f.rows ? ' · ' + inteiro(f.rows.length) + ' linhas' : '') : 'O mesmo arquivo de vendas do robô (.xls, .xlsx ou .csv)') + '</small></span></label></div></div>';
+  if (f.fonte === 'arquivo') h += '<input type="file" id="imp-arquivo" data-ped-arquivo accept=".xls,.xlsx,.csv"' + desab + '>';
+  if (f.plano) {
+    const pl = f.plano;
+    const revisar = pl.alterados.filter((a) => a.comLeitura).length;
+    h += '<div class="resumo-imp"><h4>Resumo de ' + fmtData(pl.dia) + '</h4><dl class="situacao">' +
+      '<dt>Pedidos do dia no arquivo</dt><dd><b>' + inteiro(pl.total) + '</b></dd>' +
+      '<dt>Novos</dt><dd>' + inteiro(pl.novos.length) + '</dd>' +
+      '<dt>Alterados</dt><dd>' + inteiro(pl.alterados.length) + (revisar ? ' <span class="selo selo-revisar">' + revisar + ' com leitura → revisar</span>' : '') + '</dd>' +
+      '<dt>Sem mudança</dt><dd>' + inteiro(pl.iguais.length) + '</dd>' +
+      (pl.voltaram.length ? '<dt>Voltaram ao arquivo</dt><dd>' + inteiro(pl.voltaram.length) + '</dd>' : '') +
+      '<dt>Existiam e não vieram</dt><dd>' + inteiro(pl.sumiram.length) + (pl.sumiram.length ? ' <span class="selo selo-fora">ficam "fora do arquivo"</span>' : '') + '</dd>' +
+      (pl.ignoradas ? '<dt>Linhas ignoradas</dt><dd>' + inteiro(pl.ignoradas) + ' (sem número de pedido ou sem quantidade)</dd>' : '') +
+      (pl.cortados ? '<dt>Pedidos cortados</dt><dd>' + inteiro(pl.cortados) + ' com mais de ' + MAX_ITENS_PEDIDO + ' itens</dd>' : '') + '</dl></div>';
+  }
+  if (!navigator.onLine) h += '<div class="aviso erro" role="alert">' + icone('i-wifi-slash') + '<div>Atualizar pedidos precisa de internet.</div></div>';
+  h += msgFolha(f);
+  const mudancas = f.plano ? f.plano.novos.length + f.plano.alterados.length + f.plano.voltaram.length + f.plano.sumiram.length : 0;
+  h += '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button>';
+  if (!f.plano) h += '<button class="btn" type="button" data-ped-ok data-ped-conferir' + (desab || !navigator.onLine ? ' disabled' : '') + '>' + (f.etapa === 'conferindo' ? '<span class="giro mini"></span>Conferindo…' : icone('i-magnifying-glass') + 'Conferir') + '</button>';
+  else h += '<button class="btn" type="button" data-ped-ok data-ped-gravar-imp' + (desab || !mudancas || !navigator.onLine ? ' disabled' : '') + '>' + (f.etapa === 'gravando' ? '<span class="giro mini"></span>Gravando…' : icone('i-floppy-disk') + (mudancas ? 'Gravar ' + mudancas + ' alteração(ões)' : 'Nada para gravar')) + '</button>';
+  return h + '</div>';
+}
+async function conferirImportacao() {
+  const f = ENTD.folha;
+  if (!f || f.tipo !== 'importarPedidos') return;
+  if (!navigator.onLine || ENT.estado !== 'conectado') { f.msg = { tipo: 'erro', texto: 'Sem conexão com o banco de entregas. Atualizar pedidos precisa de internet.' }; return renderFolha(); }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dia || '') || f.dia > hojeSP()) { f.msg = { tipo: 'erro', texto: 'Escolha um dia válido (até hoje).' }; return renderFolha(); }
+  const rows = f.fonte === 'painel' ? E.bruto.vendas.rows : f.rows;
+  if (!rows) { f.msg = { tipo: 'erro', texto: f.fonte === 'arquivo' ? 'Escolha o arquivo de vendas.' : 'Não há vendas carregadas no painel.' }; return renderFolha(); }
+  f.etapa = 'conferindo'; f.msg = null; renderFolha();
+  try {
+    f.plano = await planejarImportacao(rows, f.dia);
+    f.etapa = 'resumo';
+  } catch (e) {
+    f.etapa = 'escolher';
+    f.msg = { tipo: 'erro', texto: e.code ? mensagemGravacao(e) : e.message };
+  }
+  if (ENTD.folha === f) renderFolha();
+}
+async function gravarImportacaoFolha() {
+  const f = ENTD.folha;
+  if (!f || !f.plano || f.etapa === 'gravando') return;
+  f.etapa = 'gravando'; f.msg = null; renderFolha();
+  try {
+    const r = await gravarImportacao(f.plano);
+    f.etapa = 'feito';
+    f.msg = { tipo: r.pendente ? 'pendente' : 'ok', texto: (r.pendente ? 'A gravação ficou pendente (o banco não confirmou a tempo); será enviada assim que possível. ' : 'Pedidos de ' + fmtData(f.plano.dia) + ' atualizados: ') +
+      f.plano.novos.length + ' novo(s), ' + f.plano.alterados.length + ' alterado(s), ' + f.plano.sumiram.length + ' fora do arquivo.' };
+    PED.dia = f.plano.dia;
+    PED.segmento = 'dia';
+    PED.vista = { tipo: 'lista' };
+    renderPedidos(true);
+  } catch (e) {
+    f.etapa = 'resumo';
+    f.msg = { tipo: 'erro', texto: 'A gravação falhou: ' + mensagemGravacao(e) + ' Confira em Pedidos o que entrou e repita: a importação só grava o que mudou.' };
+  }
+  if (ENTD.folha === f) renderFolha();
+}
+async function lerArquivoImportacao(arquivo) {
+  const f = ENTD.folha;
+  if (!f || !arquivo) return;
+  f.arquivo = arquivo.name; f.rows = null; f.plano = null; f.msg = { tipo: 'pendente', texto: 'Lendo o arquivo…' };
+  renderFolha();
+  try {
+    const r = lerPlanilha('vendas', await arquivo.arrayBuffer(), arquivo.name);
+    if (ENTD.folha !== f) return;
+    f.rows = r.rows;
+    const n = r.rows.filter((x) => x[0] === f.dia).length;
+    f.msg = n ? null : { tipo: 'erro', texto: 'O arquivo vai de ' + fmtData(r.de) + ' a ' + fmtData(r.ate) + ' e não tem vendas de ' + fmtData(f.dia) + '. Escolha outro dia ou outro arquivo.' };
+  } catch (e) {
+    f.msg = { tipo: 'erro', texto: e.message || String(e) };
+  }
+  if (ENTD.folha === f) renderFolha();
+}
+// Corpo das folhas de Pedidos (chamado por renderFolha).
+function folhaPedidos(f) {
+  if (f.tipo === 'leitura') return folhaLeitura(f);
+  if (f.tipo === 'fecharPedido') return folhaFecharPedido(f);
+  if (f.tipo === 'desfazer') return folhaDesfazer(f);
+  if (f.tipo === 'semEtiqueta') return folhaSemEtiqueta(f);
+  if (f.tipo === 'camera') return folhaCamera(f);
+  if (f.tipo === 'importarPedidos') return folhaImportarPedidos(f);
+  return '';
+}
+
+/* ----- Eventos (delegação, registrados uma vez) ----- */
+function ligarEventosPedidos() {
+  const box = document.getElementById('painel-entregas-pedidos');
+  box.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.entFecharAviso !== undefined) return avisoEntregas(null, '');
+    if (d.entReconectar !== undefined) return conectarEntregas(true);
+    if (d.entRecarregar !== undefined) { ENTD.aviso = null; pararEscutaPedidos(); PED.extraLeituras = new Map(); recarregarEntregas(); return renderPedidos(true); }
+    if (d.pedAbrir) return abrirPedido(d.pedAbrir);
+    if (d.pedVoltar !== undefined) { PED.vista = { tipo: 'lista' }; PED.retorno = null; ENTD.aviso = null; renderPedidos(true); return window.scrollTo(0, 0); }
+    if (d.pedSeg) { PED.segmento = d.pedSeg; renderPedidos(true); if (d.pedSeg === 'anteriores' && PED.anteriores === null) buscarAnteriores(); return; }
+    if (d.pedBuscarAnteriores !== undefined) return buscarAnteriores();
+    if (d.pedFiltro) { PED.filtro = d.pedFiltro; return preencherPedidos(box); }
+    if (d.pedImportar !== undefined) return abrirFolha({ tipo: 'importarPedidos', dia: PED.dia || hojeSP(), fonte: E.bruto.vendas.rows.length ? 'painel' : 'arquivo', arquivo: '', rows: null, plano: null, etapa: 'escolher', msg: null });
+    if (d.pedLer !== undefined) return lerDoCampo();
+    if (d.pedCamera !== undefined) return abrirCamera();
+    if (d.pedSemEtiqueta !== undefined) { const p = pedidoPorNumero(PED.vista.numero); if (p) abrirFolha({ tipo: 'semEtiqueta', numero: p.numero, busca: '' }); return; }
+    if (d.pedTeclado !== undefined) {
+      PED.teclado = !PED.teclado;
+      b.setAttribute('aria-pressed', PED.teclado);
+      b.innerHTML = icone('i-keyboard') + (PED.teclado ? 'Esconder teclado' : 'Digitar');
+      if (PED.leitor) { PED.leitor.setAttribute('inputmode', PED.teclado ? 'text' : 'none'); PED.leitor.blur(); focarLeitor(); }
+      return;
+    }
+    if (d.pedDesfazer) return abrirFolha({ tipo: 'desfazer', id: d.pedDesfazer });
+    if (d.pedFechar !== undefined) return abrirFolha({ tipo: 'fecharPedido', numero: PED.vista.numero });
+    if (d.pedReabrir !== undefined) { const p = pedidoPorNumero(PED.vista.numero); if (p) gravarPedido(p, { fechado: false }, 'Pedido reaberto.'); return; }
+    if (d.pedRevisado !== undefined) { const p = pedidoPorNumero(PED.vista.numero); if (p) gravarPedido(p, { revisar: false }, 'Pedido marcado como revisado.'); return; }
+  });
+  box.addEventListener('input', (ev) => {
+    if (ev.target.id === 'ped-busca') { PED.busca = ev.target.value; const el = box.querySelector('[data-ped-sec="lista"]'); if (el) el.innerHTML = listaPedidosHtml(pedidosDoDiaComEstado()); }
+  });
+  box.addEventListener('change', (ev) => {
+    if (ev.target.id === 'ped-dia' && /^\d{4}-\d{2}-\d{2}$/.test(ev.target.value)) { PED.dia = ev.target.value > hojeSP() ? hojeSP() : ev.target.value; renderPedidos(true); }
+  });
+  const folha = document.getElementById('folha');
+  folha.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button');
+    const f = ENTD.folha;
+    if (!b || b.disabled || !f) return;
+    const d = b.dataset;
+    if (f.tipo === 'leitura') {
+      if (d.pedOk !== undefined) return confirmarLeitura();
+      if (d.pedMenos !== undefined || d.pedMais !== undefined) {
+        const q = Math.max(1, Math.min(MAX_QTD_LEITURA, (inteiroValido(f.qtd) || 1) + (d.pedMais !== undefined ? 1 : -1)));
+        f.qtd = String(q);
+        const i = document.getElementById('ped-qtd'); if (i) i.value = f.qtd;
+        return atualizarAvisosLeitura();
+      }
+      if (d.pedTudo) { f.qtd = d.pedTudo; const i = document.getElementById('ped-qtd'); if (i) i.value = f.qtd; return atualizarAvisosLeitura(); }
+      if (d.pedTrocarItem !== undefined) { f.escolherItem = true; return renderFolha(); }
+    }
+    if (f.tipo === 'fecharPedido' && d.pedFecharTipo) {
+      const p = pedidoPorNumero(f.numero);
+      if (p) gravarPedido(p, { fechado: true, fechadoTipo: d.pedFecharTipo }, d.pedFecharTipo === 'entregue' ? 'Pedido fechado como entregue.' : 'Pedido fechado como parcial.');
+      return;
+    }
+    if (f.tipo === 'desfazer' && d.pedDesfazerOk) return desfazerLeitura(d.pedDesfazerOk);
+    if (f.tipo === 'semEtiqueta' && d.pedEscolherLote) {
+      const p = pedidoPorNumero(f.numero), l = ENTD.lotes.get(d.pedEscolherLote);
+      if (p && l) abrirFolhaLeitura(p, l, true);
+      return;
+    }
+    if (f.tipo === 'importarPedidos') {
+      if (d.pedConferir !== undefined) return conferirImportacao();
+      if (d.pedGravarImp !== undefined) return gravarImportacaoFolha();
+    }
+  });
+  folha.addEventListener('input', (ev) => {
+    const f = ENTD.folha;
+    if (!f) return;
+    if (f.tipo === 'leitura' && ev.target.id === 'ped-qtd') {
+      ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 6);
+      f.qtd = ev.target.value;
+      return atualizarAvisosLeitura();
+    }
+    if (f.tipo === 'semEtiqueta' && ev.target.id === 'ped-busca-lote') {
+      const el = folha.querySelector('[data-ped-lotes]');
+      const p = pedidoPorNumero(f.numero);
+      const est = p ? estadoPedido(p) : { itens: [] };
+      const comFalta = new Set(est.itens.filter((i) => i.falta > 0).map((i) => normalizarTexto(i.prod)));
+      const q = chaveNome(f.busca);
+      const lotes = Array.from(ENTD.lotes.values()).filter((l) => saldoLote(l) > 0 && (!q || chaveNome(l.produtoNome).includes(q) || chaveNome(l.produtorNome).includes(q) || chaveNome(l.origemNome).includes(q) || l.codigo === q))
+        .sort((a, b) => (comFalta.has(normalizarTexto(b.produtoNome)) - comFalta.has(normalizarTexto(a.produtoNome))) || String(a.produtoNome).localeCompare(String(b.produtoNome), 'pt-BR'));
+      if (el) el.innerHTML = listaLotesSemEtiquetaHtml(lotes, comFalta);
+    }
+  });
+  folha.addEventListener('change', (ev) => {
+    const f = ENTD.folha;
+    if (!f) return;
+    const t = ev.target;
+    if (f.tipo === 'leitura' && t.dataset.pedItem) { f.itemChave = t.dataset.pedItem; f.escolherItem = true; return renderFolha(); }
+    if (f.tipo === 'importarPedidos') {
+      if (t.dataset.pedFonte) { f.fonte = t.dataset.pedFonte; f.plano = null; f.msg = null; return renderFolha(); }
+      if (t.id === 'imp-dia') { f.dia = t.value; f.plano = null; f.msg = null; return renderFolha(); }
+      if (t.dataset.pedArquivo !== undefined && t.files && t.files[0]) return lerArquivoImportacao(t.files[0]);
+    }
+  });
+  // Toque fora dos campos na conferência devolve o foco ao campo de leitura (leitor de código).
+  box.addEventListener('pointerup', (ev) => {
+    if (PED.vista.tipo !== 'pedido' || ev.target.closest('input,select,textarea,button,a,label')) return;
+    focarLeitor();
+  });
 }
 
 /* =========================================================================
@@ -4555,6 +5932,7 @@ const MODULOS = [
     id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, banco: true, telaPadrao: 'cargas',
     telas: [
       { id: 'cargas', nome: 'Cargas', icone: 'i-package', painel: 'entregas-cargas', papeis: ['admin', 'usuario'] },
+      { id: 'pedidos', nome: 'Pedidos', icone: 'i-list-checks', painel: 'entregas-pedidos' },
       { id: 'situacao', nome: 'Situação', icone: 'i-database', painel: 'entregas-situacao' }
     ]
   },
@@ -4675,6 +6053,7 @@ function irPara(rota) {
     b.tabIndex = ativa ? 0 : -1;
   }
   alternarGaveta(false);
+  if (r.painel !== 'entregas-pedidos') { pararEscutaPedidos(); pararCamera(); }
   for (const p of document.querySelectorAll('.painel')) p.hidden = p.dataset.painel !== r.painel;
   if (location.hash !== '#' + r.hash) history.replaceState(null, '', '#' + r.hash);
   renderAbaAtiva();
@@ -4683,7 +6062,8 @@ function irPara(rota) {
 
 function renderAbaAtiva() {
   const a = E.aba;
-  if (a === 'semana') renderSemana();
+  if (E.offlineAbertura && !noModuloBanco()) renderSemInternet(a);
+  else if (a === 'semana') renderSemana();
   else if (a === 'produtos') renderProdutos();
   else if (a === 'clientes') renderClientes();
   else if (a === 'dados') renderDados();
@@ -4698,6 +6078,14 @@ function renderAbaAtiva() {
     else if (ENT.estado === 'conectado' && a !== 'entregas-situacao') garantirDadosEntregas();
   }
   E.sujo[a] = false;
+}
+
+// Aberto sem internet (última sessão guardada no aparelho): só Cadastros e Entregas funcionam.
+function renderSemInternet(aba) {
+  const box = document.getElementById('painel-' + aba);
+  if (!box) return;
+  box.innerHTML = '<div class="aviso" role="status">' + icone('i-wifi-slash') + '<div><b>Sem internet: os dados do Dashboard não foram carregados.</b> ' +
+    'Entregas funciona normalmente neste aparelho. O painel recarrega sozinho quando a conexão voltar.</div></div>';
 }
 
 // Gaveta do menu no celular (mesmo comportamento do Gestão CDV): botão, Esc e clique fora fecham.
@@ -4768,7 +6156,7 @@ function ligarEventosGerais() {
   desenharBotoesTema();
   document.getElementById('side-toggle').addEventListener('click', () => alternarGaveta());
   document.getElementById('side-backdrop').addEventListener('click', () => alternarGaveta(false));
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') alternarGaveta(false); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { alternarGaveta(false); if (ENTD.folha) fecharFolha(); } });
   // Expandir/recolher grupos (Semana e Produtos)
   document.querySelector('.conteudo').addEventListener('click', (ev) => {
     const tr = ev.target.closest('tr[data-grupo]');
@@ -4878,6 +6266,8 @@ function mostrarApp() {
 
 function sair(msg) {
   localStorage.removeItem(CHAVE_TOKEN);
+  localStorage.removeItem(CHAVE_OFFLINE);
+  E.offlineAbertura = false;
   localStorage.removeItem(CHAVE_PAPEL);
   localStorage.removeItem(CHAVE_VALIDADO);
   E.sessao = { email: '', papel: 'usuario', validado: false };
@@ -4988,12 +6378,49 @@ async function entrar() {
   carregando(true, 'Carregando dados…');
   try {
     await carregarDadosRemotos();
+    E.offlineAbertura = false;
     E.cfg = null;
     mostrarApp();
   } catch (e) {
+    // Sem internet (ou servidor fora do ar): abre com a última sessão guardada; só um 401 real desloga.
+    if ((!e.status || e.status >= 500) && localStorage.getItem(CHAVE_TOKEN) && abrirSemInternet()) return;
     if (localStorage.getItem(CHAVE_TOKEN)) mostrarLogin('Não foi possível carregar os dados: ' + e.message);
   } finally {
     carregando(false);
+  }
+}
+// Abre o painel com a última sessão e a última seção "entregas" guardadas no aparelho.
+function abrirSemInternet() {
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem(CHAVE_OFFLINE) || 'null'); } catch (_) { g = null; }
+  if (!g || !g.sessao || !g.sessao.email || g.sessao.email !== localStorage.getItem(CHAVE_EMAIL)) return false;
+  E.sessao = { email: g.sessao.email, papel: g.sessao.papel || 'usuario', validado: !!g.sessao.validado };
+  aplicarConfig({ entregas: g.entregas });
+  E.meta = {};
+  definirBruto('vendas', null);
+  definirBruto('compras', null);
+  prepararDados();
+  E.offlineAbertura = true;
+  E.cfg = null;
+  mostrarApp();
+  if (!E.tentarOnline) E.tentarOnline = setInterval(() => { if (navigator.onLine) recarregarDepoisDeOffline(); }, 60000);
+  return true;
+}
+// Voltou a conexão: recarrega config e dados do Dashboard sem mexer na tela de Entregas em uso.
+async function recarregarDepoisDeOffline() {
+  if (!E.offlineAbertura || E.recarregandoOffline || !localStorage.getItem(CHAVE_TOKEN)) return;
+  E.recarregandoOffline = true;
+  try {
+    await carregarDadosRemotos();
+    E.offlineAbertura = false;
+    if (E.tentarOnline) { clearInterval(E.tentarOnline); E.tentarOnline = null; }
+    E.cfg = null;
+    atualizarAbaConfig();
+    if (!noModuloBanco()) renderAbaAtiva();
+  } catch (_) {
+    /* continua sem internet; tenta de novo no próximo "online" ou em 1 minuto */
+  } finally {
+    E.recarregandoOffline = false;
   }
 }
 
@@ -5023,6 +6450,7 @@ async function iniciar() {
   ligarEventosDados();
   ligarEventosConfig();
   ligarEventosEntregas();
+  ligarEventosPedidos();
   ligarLogin();
   await carregarPastas();
   if (typeof window.__MELLPE_PREVIEW__ === 'string') {
@@ -5038,6 +6466,7 @@ async function iniciar() {
     }
     return;
   }
+  registrarServiceWorker();
   if (localStorage.getItem(CHAVE_TOKEN)) await entrar();
   else mostrarLogin();
 }
