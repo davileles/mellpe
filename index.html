@@ -370,7 +370,9 @@ select.mini-sel{padding-right:28px}
   .selo-preview{font-size:9px;padding:4px 8px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kpi{padding:12px}
-  .kpi .val{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+  /* Valor só quebra em espaço (nunca no meio do número); valores longos um pouco menores. */
+  .kpi .val{font-size:17px;white-space:normal;overflow-wrap:normal}
+  .kpi .val.longo{font-size:15px}
   .cab-painel h2{font-size:18px}
   .cab-modulo h1{font-size:19px}
   .cartao{padding:14px}
@@ -391,6 +393,131 @@ select.mini-sel{padding-right:28px}
   .regra input{flex:1;width:auto;min-width:0}
   .tabela-grupos tbody tr:hover td{background:none}
   .login-box{padding:28px 22px}
+}
+/* ══ ENTREGAS (uso principal no celular: alvos ≥ 44px, campos ≥ 16px, uma coluna) ══ */
+.so-largo{display:inline}
+.busca-ent{max-width:none;margin-bottom:14px}
+.barra-busca{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.barra-busca .busca{flex:1 1 260px;max-width:none}
+.carregar-mais{display:flex;justify-content:center;margin:6px 0 16px}
+/* Listas fora de cartão (cargas, cadastros): a tabela alinha com a busca, sem margem negativa. */
+#ent-lista-cargas>.tabela-wrap,#ent-cad-lista>.tabela-wrap{margin:0;padding:0}
+.link-linha{background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--text);cursor:pointer;text-align:left}
+.link-linha:hover{color:var(--accent)}
+.codigo-lote{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;letter-spacing:1px;font-size:13px;background:var(--card-deep);border:1px solid var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.acoes-lote{display:flex;flex-wrap:wrap;gap:6px}
+.tabela tr.inativo td{color:var(--muted)}
+.aviso-fechar{align-items:center}
+.aviso-fechar>div{flex:1}
+.form-ent .cartao{margin-bottom:14px}
+.grade-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.grade-form .campo-largo{grid-column:1/-1}
+.form-ent input,.form-ent select,.form-ent textarea,.folha input,.folha select,.folha textarea,.etq-qtd input{width:100%;font-size:16px;min-height:44px}
+.form-ent textarea{resize:vertical;min-height:64px}
+.campo-par{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:0 10px;align-content:start;margin-bottom:14px}
+.campo-par .campo{margin-bottom:4px}
+.campo-par .dica-campo{grid-column:1/-1}
+.campo-apelido input{text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:2px}
+.dica-campo{display:block;font-size:11.5px;color:var(--muted);font-weight:500;min-height:0}
+.dica-campo.neg{color:var(--red);font-weight:700}
+.linha-carga{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px 44px;gap:0 10px;align-items:end;padding:10px 0;border-top:1px solid var(--border)}
+.linha-carga:first-child{border-top:none;padding-top:0}
+.linha-carga .campo{margin-bottom:0}
+.lc-remover{width:44px;height:44px}
+.lc-erro{grid-column:1/-1;font-size:12px;font-weight:700;margin-top:6px}
+.bloco-movel{margin-top:12px}
+.barra-acoes{position:sticky;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:14px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+.barra-acoes .btn{min-height:44px;padding:10px 20px}
+.barra-total{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600}
+.barra-total b{font-size:20px;color:var(--text);font-weight:800}
+.barra-total span b{font-size:inherit}
+.segmentos{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.segmento{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.segmento .ic{width:15px;height:15px}
+.segmento .cont{font-size:10px;font-weight:800;background:var(--card-deep);color:var(--muted);border-radius:10px;padding:1px 7px}
+.segmento.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.segmento.active .cont{background:rgba(255,255,255,.22);color:var(--on-accent)}
+.lista-novos{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+.lista-novos li{display:flex;gap:10px;align-items:center;font-size:13px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.lista-novos .ic{color:var(--accent);width:18px;height:18px}
+/* Etiqueta: pré-visualização fiel (SVG em mm) sobre "papel" branco nos dois temas */
+:root{--etiqueta-papel:#FFFFFF}
+.etq-linha{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.etq-previa{flex:1 1 320px;max-width:560px;background:var(--etiqueta-papel);border:1px solid var(--border-ctrl);border-radius:8px;padding:6px;box-shadow:var(--sombra)}
+.etq-previa svg{display:block;width:100%;height:auto;aspect-ratio:var(--etq-proporcao)}
+.etq-qtd{flex:0 1 200px;margin-bottom:0}
+textarea.zpl{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.4;resize:vertical;min-height:110px;background:var(--card);border:1px solid var(--border-ctrl);border-radius:10px;padding:10px;color:var(--text)}
+.cfg-etq-previa{max-width:420px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;letter-spacing:.5px;border:1px solid var(--border-ctrl);background:var(--card);border-radius:20px;padding:3px 4px 3px 12px}
+.chip button{background:none;border:none;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.chip button:hover{color:var(--red);background:var(--red-dim)}
+.chip button .ic{width:12px;height:12px}
+.grade-cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 14px}
+.grade-cfg .campo input,.grade-cfg .campo select{width:100%}
+/* Folha: janela sobreposta (de baixo para cima no celular, centrada no computador) */
+.folha-fundo{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.folha{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.folha-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.folha-cab h3{font-size:16px;font-weight:800;line-height:1.3}
+.folha-cab p{font-size:12px;color:var(--muted);margin-top:3px}
+.folha-cab .btn-icone{width:44px;height:44px;flex:none}
+.folha-acoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.folha-acoes .btn{min-height:44px}
+body.com-folha{overflow:hidden}
+/* Impressão de etiquetas: só as páginas de #impressao, uma etiqueta por página */
+#impressao{display:none}
+@media print{
+  body.imprimindo>*:not(#impressao){display:none!important}
+  body.imprimindo{background:#fff!important;min-height:0}
+  body.imprimindo #impressao{display:block}
+  #impressao .defs-etq{position:absolute;width:0;height:0;overflow:hidden}
+  #impressao .pg-etq{overflow:hidden;break-after:page;page-break-after:always}
+  #impressao .pg-etq:last-child{break-after:auto;page-break-after:auto}
+  #impressao .pg-etq svg{display:block}
+}
+/* ══ RESPONSIVO — regras gerais (ver CLAUDE.md, "Responsividade") ══
+   Cortes: ≤1200 (grades de 3/4 viram 2), ≤900 (gaveta, uma coluna, campos 16px), ≤640 (tabelas
+   .tabela-cartoes viram cartões, ações em largura total), ≤600 (topo compacto, KPIs em 2 colunas). */
+@media (max-width:900px){
+  input[type=text],input[type=number],input[type=email],input[type=search],input[type=date],input:not([type]),select,textarea{font-size:16px}
+  .btn{min-height:44px}
+  .btn-sm{min-height:36px}
+  .main-tab{min-height:44px}
+  .subnav-btn{min-height:44px}
+  .grade-form{grid-template-columns:minmax(0,1fr)}
+  .cab-painel>.controles{width:100%}
+}
+@media (max-width:640px){
+  .so-largo{display:none}
+  .cab-painel>.controles .btn{flex:1 1 auto}
+  .barra-busca .btn{width:100%}
+  .linha-carga{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px 10px}
+  .linha-carga .lc-produto{grid-column:1/-1}
+  .barra-acoes{margin:14px -14px 0;border-radius:0;border-left:0;border-right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .barra-acoes .btn{flex:1 1 160px}
+  .folha-fundo{align-items:flex-end;padding:0}
+  .folha{max-width:none;border-radius:16px 16px 0 0;max-height:92dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .folha-acoes .btn{flex:1 1 140px}
+  .segmento{font-size:10.5px;padding:8px 6px;gap:5px}
+  .subnav-btn{flex:1 0 auto;padding:9px 10px;gap:5px}
+  .carregar-mais .btn{width:100%}
+  .segmento .cont{display:none}
+  .etq-qtd{flex:1 1 100%}
+  /* Tabelas que viram cartões empilhados: cada linha um cartão, rótulo de cada célula em data-rot. */
+  .tabela-wrap.wrap-cartoes{margin:0;padding:0;overflow:visible}
+  .tabela-cartoes thead{display:none}
+  .tabela-cartoes,.tabela-cartoes tbody,.tabela-cartoes tr,.tabela-cartoes td{display:block;width:100%}
+  .tabela-cartoes tr{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}
+  .tabela-cartoes td{border:0!important;padding:0;white-space:normal;text-align:left!important;min-width:0}
+  .tabela-cartoes td.quebra{min-width:0}
+  .tabela-cartoes td[data-rot]::before{content:attr(data-rot);display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:2px}
+  .tabela-cartoes td.cel-titulo,.tabela-cartoes td.quebra,.tabela-cartoes td.cel-acoes{grid-column:1/-1}
+  .tabela-cartoes td.cel-titulo::before{display:none}
+  .tabela-cartoes td.cel-titulo{font-size:14px}
+  .tabela-cartoes tbody tr:hover td{background:none}
+  .tabela-cartoes .acoes-lote .btn{flex:1 1 auto;min-height:44px;border-radius:10px}
+  .tabela-cartoes .vbar{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -428,6 +555,20 @@ select.mini-sel{padding-right:28px}
 <symbol id="i-sign-out" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><polyline points="174 86 216 128 174 170"/><line x1="104" y1="128" x2="216" y2="128"/><path d="M104,216H48a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8h56"/></g></symbol>
 <symbol id="i-folder" viewBox="0 0 256 256"><path d="M216,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34L128,80h88a8,8,0,0,1,8,8V200A8,8,0,0,1,216,208Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
 <symbol id="i-database" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><ellipse cx="128" cy="80" rx="88" ry="48"/><path d="M40,80v48c0,26.51,39.4,48,88,48s88-21.49,88-48V80"/><path d="M40,128v48c0,26.51,39.4,48,88,48s88-21.49,88-48V128"/></g></symbol>
+<symbol id="i-barcode" viewBox="0 0 256 256"><path d="M232,48V88a8,8,0,0,1-16,0V56H184a8,8,0,0,1,0-16h40A8,8,0,0,1,232,48ZM72,200H40V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16Zm152-40a8,8,0,0,0-8,8v32H184a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,224,160ZM32,96a8,8,0,0,0,8-8V56H72a8,8,0,0,0,0-16H32a8,8,0,0,0-8,8V88A8,8,0,0,0,32,96ZM80,80a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V88A8,8,0,0,0,80,80Zm104,88V88a8,8,0,0,0-16,0v80a8,8,0,0,0,16,0ZM144,80a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V88A8,8,0,0,0,144,80Zm-32,0a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V88A8,8,0,0,0,112,80Z"/></symbol>
+<symbol id="i-printer" viewBox="0 0 256 256"><path d="M214.67,72H200V40a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8V72H41.33C27.36,72,16,82.77,16,96v80a8,8,0,0,0,8,8H56v32a8,8,0,0,0,8,8H192a8,8,0,0,0,8-8V184h32a8,8,0,0,0,8-8V96C240,82.77,228.64,72,214.67,72ZM72,48H184V72H72ZM184,208H72V160H184Zm40-40H200V152a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v16H32V96c0-4.41,4.19-8,9.33-8H214.67c5.14,0,9.33,3.59,9.33,8Zm-24-52a12,12,0,1,1-12-12A12,12,0,0,1,200,116Z"/></symbol>
+<symbol id="i-tag" viewBox="0 0 256 256"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></symbol>
+<symbol id="i-address-book" viewBox="0 0 256 256"><path d="M83.19,174.4a8,8,0,0,0,11.21-1.6,52,52,0,0,1,83.2,0,8,8,0,1,0,12.8-9.6A67.88,67.88,0,0,0,163,141.51a40,40,0,1,0-53.94,0A67.88,67.88,0,0,0,81.6,163.2,8,8,0,0,0,83.19,174.4ZM112,112a24,24,0,1,1,24,24A24,24,0,0,1,112,112Zm96-88H64A16,16,0,0,0,48,40V64H32a8,8,0,0,0,0,16H48v40H32a8,8,0,0,0,0,16H48v40H32a8,8,0,0,0,0,16H48v24a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V40A16,16,0,0,0,208,24Zm0,192H64V40H208Z"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-pencil-simple" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol>
+<symbol id="i-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol>
+<symbol id="i-arrows-split" viewBox="0 0 256 256"><path d="M229.66,189.66l-32,32a8,8,0,0,1-11.32,0l-32-32a8,8,0,0,1,11.32-11.32L184,196.69V139.31l-56-56-56,56v57.38l18.34-18.35a8,8,0,0,1,11.32,11.32l-32,32a8,8,0,0,1-11.32,0l-32-32a8,8,0,0,1,11.32-11.32L56,196.69V136a8,8,0,0,1,2.34-5.66L120,68.69V24a8,8,0,0,1,16,0V68.69l61.66,61.65A8,8,0,0,1,200,136v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 256 256"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></symbol>
+<symbol id="i-plant" viewBox="0 0 256 256"><path d="M247.63,47.89a8,8,0,0,0-7.52-7.52c-51.76-3-93.32,12.74-111.18,42.22-11.8,19.49-11.78,43.16-.16,65.74a71.34,71.34,0,0,0-14.17,27L98.33,159c7.82-16.33,7.52-33.35-1-47.49-13.2-21.79-43.67-33.47-81.5-31.25a8,8,0,0,0-7.52,7.52c-2.23,37.83,9.46,68.3,31.25,81.5A45.82,45.82,0,0,0,63.44,176,54.58,54.58,0,0,0,87,170.33l25,25V224a8,8,0,0,0,16,0V194.51a55.61,55.61,0,0,1,12.27-35,73.91,73.91,0,0,0,33.31,8.4,60.9,60.9,0,0,0,31.83-8.86C234.89,141.21,250.67,99.65,247.63,47.89ZM47.81,155.6C32.47,146.31,23.79,124.32,24,96c28.32-.24,50.31,8.47,59.6,23.81,4.85,8,5.64,17.33,2.46,26.94L61.65,122.34a8,8,0,0,0-11.31,11.31l24.41,24.41C65.14,161.24,55.82,160.45,47.81,155.6Zm149.31-10.22c-13.4,8.11-29.15,8.73-45.15,2l53.69-53.7a8,8,0,0,0-11.31-11.31L140.65,136c-6.76-16-6.15-31.76,2-45.15,13.94-23,47-35.82,89.33-34.83C232.94,98.34,220.14,131.44,197.12,145.38Z"/></symbol>
+<symbol id="i-wifi-slash" viewBox="0 0 256 256"><path d="M213.92,210.62a8,8,0,1,1-11.84,10.76l-52-57.15a60,60,0,0,0-57.41,7.24,8,8,0,1,1-9.42-12.93A75.43,75.43,0,0,1,128,144c1.28,0,2.55,0,3.82.1L104.9,114.49A108,108,0,0,0,61,135.31,8,8,0,0,1,49.73,134,8,8,0,0,1,51,122.77a124.27,124.27,0,0,1,41.71-21.66L69.37,75.4a155.43,155.43,0,0,0-40.29,24A8,8,0,0,1,18.92,87,171.87,171.87,0,0,1,58,62.86L42.08,45.38A8,8,0,1,1,53.92,34.62ZM128,192a12,12,0,1,0,12,12A12,12,0,0,0,128,192ZM237.08,87A172.3,172.3,0,0,0,106,49.4a8,8,0,1,0,2,15.87A158.33,158.33,0,0,1,128,64a156.25,156.25,0,0,1,98.92,35.37A8,8,0,0,0,237.08,87ZM195,135.31a8,8,0,0,0,11.24-1.3,8,8,0,0,0-1.3-11.24,124.25,124.25,0,0,0-51.73-24.2A8,8,0,1,0,150,114.24,108.12,108.12,0,0,1,195,135.31Z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 256 256"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></symbol>
+<symbol id="i-eye-slash" viewBox="0 0 256 256"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></symbol>
 </defs></svg>
 
 <!-- Tela de login -->
@@ -492,8 +633,12 @@ select.mini-sel{padding-right:28px}
           <section id="painel-boletos" class="painel" data-painel="boletos" role="tabpanel" hidden></section>
           <section id="painel-custos" class="painel" data-painel="custos" role="tabpanel" hidden></section>
         </section>
-        <section class="modulo" data-modulo="entregas" hidden>
-          <section id="painel-entregas-situacao" class="painel" data-painel="entregas-situacao"></section>
+        <section class="modulo" data-modulo="entregas" aria-labelledby="titulo-modulo-entregas" hidden>
+          <div class="cab-modulo"><h1 id="titulo-modulo-entregas">Entregas</h1><p>Cargas recebidas, lotes, etiquetas e cadastros.</p></div>
+          <div class="subnav-faixa"><div class="subnav" role="tablist" aria-label="Telas de Entregas" data-subnav="entregas"></div></div>
+          <section id="painel-entregas-cadastros" class="painel" data-painel="entregas-cadastros" role="tabpanel" hidden></section>
+          <section id="painel-entregas-cargas" class="painel" data-painel="entregas-cargas" role="tabpanel" hidden></section>
+          <section id="painel-entregas-situacao" class="painel" data-painel="entregas-situacao" role="tabpanel"></section>
         </section>
         <section class="modulo" data-modulo="importar" hidden>
           <section id="painel-dados" class="painel" data-painel="dados"></section>
@@ -507,6 +652,11 @@ select.mini-sel{padding-right:28px}
 </div>
 
 <div id="carregando" class="carregando" hidden><div class="giro"></div><div id="carregando-texto">Carregando dados…</div></div>
+<!-- Janela sobreposta de Entregas (reclassificar, corrigir, cadastro…) -->
+<div id="folha" class="folha-fundo" hidden></div>
+<!-- Páginas de impressão das etiquetas (só aparecem na impressão) -->
+<style id="estilo-impressao"></style>
+<div id="impressao" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -555,14 +705,43 @@ const GRUPOS_PADRAO = [
   { nome: 'Vagem', macro: 'Outros produtos', cor: '#93B85A', regras: [{ tipo: 'contem', texto: 'VAGEM' }] }
 ];
 const CUSTO_POR_VOLUME_PADRAO = 10;
+// SEMENTE DE ENTREGAS — cópia idêntica de ENTREGAS_PADRAO em proxy/server.js. Mudou aqui, mude lá.
+// Etiqueta do lote, unidades das linhas da carga (ordem alfabética) e janela da lista de cargas recentes.
+const ENTREGAS_PADRAO = {
+  etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
+  unidades: ['CX', 'KG', 'SC'],
+  diasCargasRecentes: 30
+};
+const DPIS_ETIQUETA = [203, 300];
+const RE_UNIDADE = /^[A-Z0-9]{1,6}$/;
 function configPadrao() {
   return {
     v: 1,
     acesso: { validacaoEmail: true, usuarios: [] },
     parametros: { custoPorVolume: CUSTO_POR_VOLUME_PADRAO },
     grupos: JSON.parse(JSON.stringify(GRUPOS_PADRAO)),
+    entregas: JSON.parse(JSON.stringify(ENTREGAS_PADRAO)),
     atualizadoEm: null,
     por: null
+  };
+}
+// Seção "entregas" tolerante (mesma regra do proxy): o que faltar ou vier inválido volta ao padrão.
+function completarEntregas(e) {
+  const p = JSON.parse(JSON.stringify(ENTREGAS_PADRAO));
+  if (!e || typeof e !== 'object') return p;
+  const et = e.etiqueta && typeof e.etiqueta === 'object' ? e.etiqueta : {};
+  const num = (v, min, max, pad) => (typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : pad);
+  const unidades = Array.isArray(e.unidades) ? Array.from(new Set(e.unidades.filter((u) => typeof u === 'string' && RE_UNIDADE.test(u)))).sort() : [];
+  return {
+    etiqueta: {
+      marca: typeof et.marca === 'string' && et.marca.trim() && et.marca.length <= 40 ? et.marca.trim() : p.etiqueta.marca,
+      larguraMm: num(et.larguraMm, 30, 150, p.etiqueta.larguraMm),
+      alturaMm: num(et.alturaMm, 15, 100, p.etiqueta.alturaMm),
+      dpi: DPIS_ETIQUETA.includes(et.dpi) ? et.dpi : p.etiqueta.dpi,
+      mostrarReferencia: typeof et.mostrarReferencia === 'boolean' ? et.mostrarReferencia : p.etiqueta.mostrarReferencia
+    },
+    unidades: unidades.length ? unidades : p.unidades,
+    diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes
   };
 }
 // Cores fixas fora da configuração.
@@ -806,6 +985,7 @@ function aplicarConfig(cfg) {
   E.config = Object.assign({}, base, cfg || {});
   if (!E.config.parametros || typeof E.config.parametros.custoPorVolume !== 'number') E.config.parametros = base.parametros;
   if (!Array.isArray(E.config.grupos)) E.config.grupos = base.grupos;
+  E.config.entregas = completarEntregas(E.config.entregas);
   E.regrasCompiladas = compilarRegras(E.config.grupos);
   cacheGrupo.clear();
 }
@@ -1045,7 +1225,7 @@ function tabelaSimples(cabecalhos, linhas, opcoes) {
   const o = opcoes || {};
   return '<div class="tabela-wrap' + (o.rolagem ? ' rolagem' : '') + '"><table class="tabela"' + (o.id ? ' id="' + o.id + '"' : '') + '><thead><tr>' +
     cabecalhos.map((c) => '<th' + (c.n ? ' class="n"' : '') + '>' + c.t + '</th>').join('') +
-    '</tr></thead><tbody>' + (linhas.length ? linhas.join('') : '<tr><td colspan="' + cabecalhos.length + '" style="color:var(--tinta2)">Sem registros no período.</td></tr>') +
+    '</tr></thead><tbody>' + (linhas.length ? linhas.join('') : '<tr><td colspan="' + cabecalhos.length + '" style="color:var(--muted)">Sem registros no período.</td></tr>') +
     '</tbody></table></div>';
 }
 function td(v, cls) {
@@ -2315,11 +2495,12 @@ function rascunhoDe(secao) {
     return { validacaoEmail: a.validacaoEmail !== false, usuarios: (a.usuarios || []).filter((u) => !E.emailsServidor.includes(u.email)).map((u) => ({ email: u.email, papel: u.papel })) };
   }
   if (secao === 'parametros') return { custoPorVolume: custoPadrao() };
+  if (secao === 'entregas') return clonar(completarEntregas(c.entregas));
   return clonar(c.grupos || []);
 }
 function iniciarCfg(secoes) {
   if (!E.cfg) E.cfg = { sujo: {}, msg: {}, salvando: {}, confirmarDesligar: false, teste: '', codigo: { etapa: 'inicio', msg: '', erro: false } };
-  for (const s of secoes || ['acesso', 'parametros', 'grupos']) {
+  for (const s of secoes || ['acesso', 'parametros', 'grupos', 'entregas']) {
     E.cfg[s] = rascunhoDe(s);
     E.cfg.sujo[s] = false;
   }
@@ -2331,7 +2512,7 @@ function pilulaSujo(secao) {
 function rodapeCfg(secao, extra) {
   const m = E.cfg.msg[secao];
   const leitura = !podeEditarConfig();
-  return '<div class="cfg-msg" data-msg="' + secao + '">' + (m ? '<div class="aviso ' + (m.tipo === 'ok' ? 'ok' : 'erro') + '" style="margin:12px 0 0">' + icone(m.tipo === 'ok' ? 'i-ok' : 'i-aviso') + '<div>' + esc(m.texto) + '</div></div>' : '') + '</div>' +
+  return '<div class="cfg-msg" data-msg="' + secao + '">' + (m ? '<div class="aviso ' + (m.tipo === 'ok' ? 'ok' : 'erro') + '" style="margin:12px 0 0">' + icone(m.tipo === 'ok' ? 'i-check-circle' : 'i-warning') + '<div>' + esc(m.texto) + '</div></div>' : '') + '</div>' +
     '<div class="cfg-rodape">' + (extra || '<span></span>') +
     (leitura ? '' : '<button class="btn" type="button" data-salvar="' + secao + '"' + (E.cfg.sujo[secao] && !E.cfg.salvando[secao] ? '' : ' disabled') + '>' + icone('i-floppy-disk') + (E.cfg.salvando[secao] ? 'Salvando…' : 'Salvar') + '</button>') + '</div>';
 }
@@ -2349,7 +2530,7 @@ function marcarSujo(secao) {
 function cartaoCodigoConfig() {
   const c = E.cfg.codigo;
   let h = '<div class="cartao cartao-codigo" data-cartao="codigo"><div class="cab"><h3>Confirme seu e-mail para alterar</h3></div>' +
-    '<p style="margin:0 0 12px;color:var(--tinta2)">Você entrou sem código. Para alterar as configurações, confirme seu e-mail com um código. Enquanto isso, esta tela fica só para leitura.</p>';
+    '<p style="margin:0 0 12px;color:var(--muted)">Você entrou sem código. Para alterar as configurações, confirme seu e-mail com um código. Enquanto isso, esta tela fica só para leitura.</p>';
   if (c.etapa === 'enviado') {
     h += '<div class="linha-codigo"><input class="sel entrada-codigo-mini" id="cfg-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
       '<button class="btn" type="button" data-cfg-verificar>Confirmar código</button><button class="link-btn" type="button" data-cfg-enviar>Reenviar</button></div>';
@@ -2379,7 +2560,7 @@ function cartaoAcesso() {
       td('<select class="sel mini-sel" data-papel="' + i + '"' + dis + '>' + PAPEIS.map((p) => '<option value="' + p + '"' + (u.papel === p ? ' selected' : '') + '>' + ROTULO_PAPEL[p] + '</option>').join('') + '</select>') +
       td(podeEditarConfig() ? '<button class="link-btn" type="button" data-remover-usuario="' + i + '">Remover</button>' : '') + '</tr>';
   });
-  if (!E.emailsServidor.length && !a.usuarios.length) h += '<tr><td colspan="3" style="color:var(--tinta2)">Nenhum usuário.</td></tr>';
+  if (!E.emailsServidor.length && !a.usuarios.length) h += '<tr><td colspan="3" style="color:var(--muted)">Nenhum usuário.</td></tr>';
   h += '</tbody></table></div>';
   if (podeEditarConfig()) {
     h += '<div class="add-usuario"><input class="sel" id="cfg-novo-email" type="email" placeholder="novo@empresa.com.br" autocomplete="off">' +
@@ -2396,6 +2577,42 @@ function cartaoParametros() {
     '<label class="campo"><span>Custo por volume (R$)</span><input class="sel" id="cfg-custo" type="number" min="0" step="0.5" inputmode="decimal" value="' + E.cfg.parametros.custoPorVolume + '"' + dis + ' style="width:160px;text-align:right"></label>' +
     '<p class="ajuda">Valor padrão usado no Resultado de Dashboard › Semana (Resultado = margem bruta − custo × volumes comprados). Em Dashboard › Semana o campo continua existindo só para simular.</p>' +
     rodapeCfg('parametros') + '</div>';
+}
+
+// Cartão Entregas: etiqueta do lote, unidades e janela de cargas recentes (seção "entregas" do config.json).
+function cartaoEntregas() {
+  const en = E.cfg.entregas;
+  const et = en.etiqueta;
+  const ed = podeEditarConfig();
+  const dis = ed ? '' : ' disabled';
+  let h = '<div class="cartao" data-cartao="entregas"><div class="cab"><h3>Entregas</h3>' + pilulaSujo('entregas') + '<small>Etiqueta do lote, unidades e lista de cargas.</small></div>';
+  h += '<h4 class="sub-cfg" style="margin-top:0">Etiqueta</h4><div class="grade-cfg">' +
+    '<label class="campo" style="grid-column:1/-1"><span>Marca (texto do topo da etiqueta)</span><input type="text" id="cfg-ent-marca" maxlength="40" value="' + esc(et.marca) + '"' + dis + '></label>' +
+    '<label class="campo"><span>Largura (mm)</span><input type="number" id="cfg-ent-largura" min="30" max="150" step="1" inputmode="numeric" value="' + et.larguraMm + '"' + dis + '></label>' +
+    '<label class="campo"><span>Altura (mm)</span><input type="number" id="cfg-ent-altura" min="15" max="100" step="1" inputmode="numeric" value="' + et.alturaMm + '"' + dis + '></label>' +
+    '<label class="campo"><span>Resolução da impressora</span><select id="cfg-ent-dpi"' + dis + '>' + DPIS_ETIQUETA.map((d) => '<option value="' + d + '"' + (et.dpi === d ? ' selected' : '') + '>' + d + ' dpi</option>').join('') + '</select></label></div>' +
+    '<label class="interruptor"><input type="checkbox" id="cfg-ent-ref"' + (et.mostrarReferencia ? ' checked' : '') + dis + '><span class="trilha"></span><span class="rot-int">Mostrar a referência interna (MMDD + apelidos do produtor e da origem)</span></label>' +
+    '<p class="ajuda">A data de chegada só aparece na etiqueta dentro da referência interna (mês e dia, sem o ano).</p>' +
+    '<div class="etq-previa cfg-etq-previa" id="cfg-ent-previa" style="--etq-proporcao:' + (et.larguraMm / et.alturaMm) + '">' + previaCfgEtiqueta() + '</div>';
+  h += '<h4 class="sub-cfg">Unidades das cargas</h4><div class="chips" id="cfg-ent-unidades">' +
+    en.unidades.slice().sort().map((u) => '<span class="chip">' + esc(u) + (ed ? '<button type="button" data-remover-unidade="' + esc(u) + '" aria-label="Remover a unidade ' + esc(u) + '">' + icone('i-x') + '</button>' : '') + '</span>').join('') + '</div>';
+  if (ed) h += '<div class="add-usuario" style="margin-top:0"><input class="sel" id="cfg-ent-nova-unidade" maxlength="6" placeholder="Ex.: BDJ" autocapitalize="characters" style="max-width:160px;min-width:0"><button class="btn sec" type="button" data-add-unidade>' + icone('i-plus') + 'Adicionar unidade</button></div>';
+  h += '<h4 class="sub-cfg">Lista de cargas</h4><label class="campo"><span>Cargas recentes (dias)</span><input type="number" id="cfg-ent-dias" min="1" max="365" step="1" inputmode="numeric" value="' + en.diasCargasRecentes + '"' + dis + ' style="width:160px"></label>' +
+    '<p class="ajuda">A tela Cargas abre com as cargas desses últimos dias; "Carregar cargas anteriores" busca mais um período do mesmo tamanho.</p>';
+  return h + rodapeCfg('entregas') + '</div>';
+}
+function previaCfgEtiqueta() {
+  const et = E.cfg.entregas.etiqueta;
+  const ok = typeof et.larguraMm === 'number' && et.larguraMm >= 30 && et.larguraMm <= 150 && typeof et.alturaMm === 'number' && et.alturaMm >= 15 && et.alturaMm <= 100;
+  if (!ok) return '<p class="fornecedores" style="padding:10px">Medidas fora do intervalo (largura 30–150 mm, altura 15–100 mm).</p>';
+  return svgEtiqueta(Object.assign({}, et, { marca: String(et.marca || '').trim() || ' ' }), { codigo: 'K7M2QXR', produto: 'PRODUTO DE EXEMPLO', referencia: '1205 AABB' });
+}
+function atualizarPreviaCfgEtiqueta() {
+  const box = document.getElementById('cfg-ent-previa');
+  if (!box) return;
+  const et = E.cfg.entregas.etiqueta;
+  if (et.larguraMm > 0 && et.alturaMm > 0) box.style.setProperty('--etq-proporcao', et.larguraMm / et.alturaMm);
+  box.innerHTML = previaCfgEtiqueta();
 }
 
 function cartaoGrupos() {
@@ -2468,7 +2685,7 @@ function renderConfig() {
   let h = '<div class="cab-painel"><div><h2>Configurações</h2><p>' + (c.atualizadoEm ? 'Última alteração em ' + fmtDataHora(c.atualizadoEm) + (c.por ? ' por ' + esc(c.por) : '') + '.' : 'Usando a configuração padrão (ainda não salva).') + '</p></div></div>';
   if (E.preview) h += '<div class="aviso">' + icone('i-warning') + '<div><b>Preview.</b> Salvar aqui altera só a memória desta página.</div></div>';
   if (!podeEditarConfig()) h += cartaoCodigoConfig();
-  h += '<div class="grade g2">' + cartaoAcesso() + cartaoParametros() + '</div>' + cartaoGrupos();
+  h += '<div class="grade g2">' + cartaoAcesso() + cartaoParametros() + '</div>' + cartaoGrupos() + cartaoEntregas();
   box.innerHTML = h;
   atualizarTesteGrupos();
 }
@@ -2493,6 +2710,19 @@ function validarRascunho(cfg) {
     if (!g.regras || !g.regras.length) return 'Grupo "' + n + '": precisa de pelo menos 1 regra.';
     for (const rg of g.regras) if (!String(rg.texto || '').trim()) return 'Grupo "' + n + '": há regra sem texto.';
   }
+  const en = cfg.entregas;
+  if (en) {
+    const et = en.etiqueta || {};
+    if (!String(et.marca || '').trim() || String(et.marca).trim().length > 40) return 'Etiqueta: a marca é obrigatória (até 40 caracteres).';
+    if (typeof et.larguraMm !== 'number' || !isFinite(et.larguraMm) || et.larguraMm < 30 || et.larguraMm > 150) return 'Etiqueta: largura deve ser de 30 a 150 mm.';
+    if (typeof et.alturaMm !== 'number' || !isFinite(et.alturaMm) || et.alturaMm < 15 || et.alturaMm > 100) return 'Etiqueta: altura deve ser de 15 a 100 mm.';
+    if (!DPIS_ETIQUETA.includes(et.dpi)) return 'Etiqueta: resolução deve ser 203 ou 300 dpi.';
+    if (!Array.isArray(en.unidades) || !en.unidades.length) return 'Informe pelo menos 1 unidade.';
+    if (en.unidades.length > 30) return 'No máximo 30 unidades.';
+    if (en.unidades.some((u) => !RE_UNIDADE.test(u))) return 'Unidade inválida: use de 1 a 6 letras maiúsculas ou números (ex.: CX).';
+    if (new Set(en.unidades).size !== en.unidades.length) return 'Há unidade repetida.';
+    if (!Number.isInteger(en.diasCargasRecentes) || en.diasCargasRecentes < 1 || en.diasCargasRecentes > 365) return 'Cargas recentes: informe de 1 a 365 dias.';
+  }
   return null;
 }
 
@@ -2502,7 +2732,8 @@ async function salvarConfig(secao) {
     v: 1,
     acesso: secao === 'acesso' ? clonar(E.cfg.acesso) : { validacaoEmail: base.acesso.validacaoEmail !== false, usuarios: (base.acesso.usuarios || []).filter((u) => !E.emailsServidor.includes(u.email)) },
     parametros: secao === 'parametros' ? clonar(E.cfg.parametros) : clonar(base.parametros),
-    grupos: secao === 'grupos' ? clonar(E.cfg.grupos).map((g) => Object.assign(g, { nome: String(g.nome).trim() })) : clonar(base.grupos)
+    grupos: secao === 'grupos' ? clonar(E.cfg.grupos).map((g) => Object.assign(g, { nome: String(g.nome).trim() })) : clonar(base.grupos),
+    entregas: secao === 'entregas' ? (function (en) { en.etiqueta.marca = String(en.etiqueta.marca || '').trim(); en.unidades.sort(); return en; })(clonar(E.cfg.entregas)) : clonar(completarEntregas(base.entregas))
   };
   const erroLocal = validarRascunho(novo);
   if (erroLocal) { E.cfg.msg[secao] = { tipo: 'erro', texto: erroLocal }; renderConfig(); return; }
@@ -2554,6 +2785,13 @@ function atualizarAbaConfig() {
     if (!moduloPermitido(m) && E.modulo === m.id && !document.getElementById('app').hidden) irPara('');
   }
   for (const g of document.querySelectorAll('.side-group[data-grupo]')) g.hidden = !MODULOS.some((x) => x.grupo === g.dataset.grupo && moduloPermitido(x));
+  atualizarTelasPermitidas();
+  // Tela aberta deixou de ser permitida (papel mudou): volta para a tela inicial do módulo.
+  const mAt = moduloPorId(E.modulo);
+  if (mAt && mAt.telas && !document.getElementById('app').hidden) {
+    const tAt = mAt.telas.find((t) => painelDaTela(t) === E.aba);
+    if (tAt && !telaPermitida(tAt)) irPara(mAt.id);
+  }
   const ws = document.querySelector('.ws-bar');
   if (ws) ws.hidden = ehConferente();
 }
@@ -2628,6 +2866,25 @@ function ligarEventosConfig() {
     if (d.removerGrupo !== undefined) { E.cfg.grupos.splice(+d.removerGrupo, 1); marcarSujo('grupos'); return renderConfig(); }
     if (d.addGrupo !== undefined) { E.cfg.grupos.push({ nome: 'Novo grupo', macro: 'Outros produtos', cor: '#3D7C8C', regras: [{ tipo: 'contem', texto: '' }] }); marcarSujo('grupos'); return renderConfig(); }
     if (d.restaurarGrupos !== undefined) { E.cfg.grupos = clonar(GRUPOS_PADRAO); marcarSujo('grupos'); E.cfg.msg.grupos = { tipo: 'ok', texto: 'Grupos padrão restaurados. Clique em Salvar para gravar.' }; return renderConfig(); }
+    if (d.removerUnidade !== undefined) {
+      const un = E.cfg.entregas.unidades;
+      if (un.length <= 1) { E.cfg.msg.entregas = { tipo: 'erro', texto: 'É preciso manter pelo menos 1 unidade.' }; return renderConfig(); }
+      E.cfg.entregas.unidades = un.filter((u) => u !== d.removerUnidade);
+      marcarSujo('entregas');
+      return renderConfig();
+    }
+    if (d.addUnidade !== undefined) {
+      const inp = document.getElementById('cfg-ent-nova-unidade');
+      const u = String(inp ? inp.value : '').trim().toUpperCase();
+      let erroMsg = null;
+      if (!RE_UNIDADE.test(u)) erroMsg = 'Unidade: de 1 a 6 letras maiúsculas ou números (ex.: CX).';
+      else if (E.cfg.entregas.unidades.includes(u)) erroMsg = 'Essa unidade já está na lista.';
+      if (erroMsg) { E.cfg.msg.entregas = { tipo: 'erro', texto: erroMsg }; return renderConfig(); }
+      E.cfg.entregas.unidades.push(u);
+      E.cfg.entregas.unidades.sort();
+      marcarSujo('entregas');
+      return renderConfig();
+    }
   });
   box.addEventListener('change', (ev) => {
     const t = ev.target;
@@ -2639,6 +2896,11 @@ function ligarEventosConfig() {
       return renderConfig();
     }
     if (t.dataset.papel !== undefined) { E.cfg.acesso.usuarios[+t.dataset.papel].papel = t.value; marcarSujo('acesso'); }
+    if (t.id === 'cfg-ent-dpi') { E.cfg.entregas.etiqueta.dpi = Number(t.value); marcarSujo('entregas'); atualizarPreviaCfgEtiqueta(); }
+    if (t.id === 'cfg-ent-ref') { E.cfg.entregas.etiqueta.mostrarReferencia = t.checked; marcarSujo('entregas'); atualizarPreviaCfgEtiqueta(); }
+  });
+  box.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target.id === 'cfg-ent-nova-unidade') { ev.preventDefault(); const b = box.querySelector('[data-add-unidade]'); if (b) b.click(); }
   });
   box.addEventListener('input', (ev) => {
     const t = ev.target;
@@ -2648,6 +2910,14 @@ function ligarEventosConfig() {
       return marcarSujo('parametros');
     }
     if (t.id === 'cfg-teste') { E.cfg.teste = t.value; return atualizarTesteGrupos(); }
+    if (t.id === 'cfg-ent-marca') { E.cfg.entregas.etiqueta.marca = t.value; marcarSujo('entregas'); return atualizarPreviaCfgEtiqueta(); }
+    if (t.id === 'cfg-ent-largura' || t.id === 'cfg-ent-altura') {
+      E.cfg.entregas.etiqueta[t.id === 'cfg-ent-largura' ? 'larguraMm' : 'alturaMm'] = parseFloat(String(t.value).replace(',', '.'));
+      marcarSujo('entregas');
+      return atualizarPreviaCfgEtiqueta();
+    }
+    if (t.id === 'cfg-ent-dias') { E.cfg.entregas.diasCargasRecentes = Number(t.value); return marcarSujo('entregas'); }
+    if (t.id === 'cfg-ent-nova-unidade') { t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); return; }
     if (t.dataset.g !== undefined && t.dataset.campo) {
       const g = E.cfg.grupos[+t.dataset.g];
       if (t.dataset.r !== undefined) g.regras[+t.dataset.r][t.dataset.campo] = t.value;
@@ -2686,6 +2956,8 @@ const ENT = {
   sessaoGuardada: false, // conectado com a sessão já guardada no aparelho (sem renovar o login)
   renovado: false,       // login renovado nesta abertura do sistema
   pendentes: false,      // há gravações ainda não confirmadas pelo banco
+  tentouNaAbertura: false, // já tentou conectar nesta abertura da página (recarregar/voltar do cache zera)
+  implantacao: '',       // implantação do proxy que respondeu por último (diagnóstico)
   vigiando: false,
   geracao: 0,            // muda a cada gravação (para vigiar as pendências de novo)
   idTeste: 0,
@@ -2749,6 +3021,7 @@ function conectadoEntregas(uid, guardada) {
   ENT.uid = uid;
   ENT.sessaoGuardada = guardada;
   vigiarPendentes();
+  if (E.modulo === 'entregas' && E.aba !== 'entregas-situacao') garantirDadosEntregas();
 }
 
 // Conecta ao banco de entregas: carrega o SDK, pede o custom token ao proxy e entra no Firebase.
@@ -2758,6 +3031,7 @@ function conectarEntregas(forcar) {
   if (E.preview) return Promise.resolve();
   if (ENT.conectando) return ENT.conectando;
   if (ENT.estado === 'conectado' && !forcar && !(ENT.sessaoGuardada && navigator.onLine)) return Promise.resolve();
+  ENT.tentouNaAbertura = true;
   const email = E.sessao.email;
   ENT.estado = 'conectando';
   ENT.erro = '';
@@ -2777,7 +3051,9 @@ function conectarEntregas(forcar) {
       let r;
       try {
         r = await api('/auth/firebase-token', { method: 'POST' });
+        ENT.implantacao = r.implantacao || '';
       } catch (e) {
+        ENT.implantacao = (e.dados && e.dados.implantacao) || '';
         if (!e.status && mesmo) return conectadoEntregas(atual.uid, true); // proxy fora do ar: usa a sessão guardada
         throw e;
       }
@@ -2859,12 +3135,20 @@ async function testarConexaoEntregas() {
 function sairEntregas() {
   try { localStorage.removeItem(CHAVE_FB_UID); } catch (_) {}
   ENT.idTeste++;
-  Object.assign(ENT, { estado: 'inicial', erro: '', uid: '', sessaoGuardada: false, renovado: false, pendentes: false, teste: { estado: '', msg: '' } });
+  Object.assign(ENT, { estado: 'inicial', erro: '', uid: '', sessaoGuardada: false, renovado: false, pendentes: false, tentouNaAbertura: false, implantacao: '', teste: { estado: '', msg: '' } });
+  Object.assign(ENTD, { carregado: false, erro: '', cad: { produtos: [], produtores: [], origens: [] }, cargas: [], lotes: new Map(), limite: null, vista: { tipo: 'lista' }, busca: '', form: null, cadBusca: '', aviso: null, salvando: false });
+  ENTD.folha = null;
+  renderFolha();
   if (ENT.fb) ENT.fb.A.signOut(ENT.fb.auth).catch(() => {});
 }
 
+// Mudou a conexão: Situação é redesenhada; em Cargas e Cadastros, com os dados já carregados, só a faixa
+// de conexão muda (não apaga formulário em edição).
 function renderEntregasSeAtivo() {
-  if (E.aba === 'entregas-situacao' && !document.getElementById('app').hidden) renderEntregas();
+  if (document.getElementById('app').hidden || E.modulo !== 'entregas') return;
+  if (E.aba === 'entregas-situacao') return renderEntregas();
+  if (!ENTD.carregado) return renderTelaEntregas();
+  atualizarFaixaConexao();
 }
 
 function renderEntregas() {
@@ -2877,8 +3161,9 @@ function renderEntregas() {
   }
   const online = navigator.onLine;
   const st = ENT.estado;
-  const banco = st === 'conectado' ? ['Conectado', 'pos', ENT.sessaoGuardada ? 'Sessão guardada neste aparelho' : 'Login renovado nesta abertura']
-    : st === 'nao_configurado' ? ['Não configurado', 'neg longo', 'Falta configurar o servidor']
+  const impl = ENT.implantacao ? ' · servidor ' + ENT.implantacao : '';
+  const banco = st === 'conectado' ? ['Conectado', 'pos', (ENT.sessaoGuardada ? 'Sessão guardada neste aparelho' : 'Login renovado nesta abertura') + impl]
+    : st === 'nao_configurado' ? ['Não configurado', 'neg longo', 'Falta configurar o servidor' + impl]
     : st === 'erro' ? ['Não conectado', 'neg longo', 'Veja o aviso abaixo']
     : ['Conectando…', 'aten', 'Abrindo o banco de entregas'];
   h += '<div class="kpis k4">' +
@@ -2911,6 +3196,14 @@ function ligarEventosEntregas() {
     else if (b.dataset.entReconectar !== undefined) { ENT.teste = { estado: '', msg: '' }; conectarEntregas(true); }
   });
   window.addEventListener('offline', renderEntregasSeAtivo);
+  // Página restaurada do cache do navegador (voltar/avançar ou aba reaberta no celular): o estado em
+  // memória é o da visita anterior. Conta como uma abertura nova: tenta conectar de novo.
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted || E.preview) return;
+    ENT.tentouNaAbertura = false;
+    if (E.modulo === 'entregas' && !document.getElementById('app').hidden && localStorage.getItem(CHAVE_TOKEN)) conectarEntregas(true);
+  });
+  ligarEventosEntregasTelas();
   window.addEventListener('online', () => {
     renderEntregasSeAtivo();
     // Voltou a internet: renova o login se estava com a sessão guardada ou sem conexão.
@@ -2918,12 +3211,1291 @@ function ligarEventosEntregas() {
   });
 }
 
+/* <code128> ================================================================
+   Etiqueta do lote: código do lote, Code 128 (conjunto B) e ZPL.
+   Código próprio, sem biblioteca e sem DOM (testado à parte em Node).
+   ========================================================================= */
+// Alfabeto do código do lote: sem 0/O e 1/I (não se confundem na leitura). 32 símbolos.
+const ALFABETO_LOTE = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+// 6 caracteres; o lote reclassificado tem 6 novos + "R" no final.
+const RE_CODIGO_LOTE = /^[2-9A-HJ-NP-Z]{6}R?$/;
+function sortearCodigoLote(reclassificado) {
+  const b = new Uint8Array(6);
+  crypto.getRandomValues(b);
+  let s = '';
+  for (const x of b) s += ALFABETO_LOTE[x & 31]; // 256 é múltiplo de 32: sem viés
+  return reclassificado ? s + 'R' : s;
+}
+// Referência interna da etiqueta: MMDD da chegada + apelido do produtor + apelido da origem (ex.: "1205 GECU").
+// A data não aparece em nenhum outro formato na etiqueta.
+function referenciaLote(l) {
+  const d = String(l.dataChegada || '');
+  return d.slice(5, 7) + d.slice(8, 10) + ' ' + String(l.produtorApelido || '') + String(l.origemApelido || '');
+}
+
+// Larguras (barra, espaço, barra, espaço, barra, espaço) dos símbolos 0 a 105 e da parada (106, 7 elementos).
+const C128_PADROES = [
+  '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
+  '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
+  '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211',
+  '212123', '212321', '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313',
+  '231113', '231311', '112133', '112331', '132131', '113123', '113321', '133121', '313121', '211331',
+  '231131', '213113', '213311', '213131', '311123', '311321', '331121', '312113', '312311', '332111',
+  '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122', '141221', '112214',
+  '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111',
+  '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141',
+  '214121', '412121', '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141',
+  '114131', '311141', '411131', '211412', '211214', '211232', '2331112'
+];
+const C128_INICIO_B = 104;
+const C128_PARADA = 106;
+const C128_ZONA_SILENCIO = 10; // módulos em branco de cada lado
+
+// Codifica no conjunto B (ASCII 32 a 126). Devolve os valores (início, dados, verificador, parada),
+// o dígito verificador, as larguras em sequência (começa por barra) e o total de módulos (sem zonas).
+function code128B(texto) {
+  const s = String(texto);
+  if (!s.length) throw new Error('Código vazio.');
+  const valores = [C128_INICIO_B];
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 32 || c > 126) throw new Error('Caractere fora do Code 128 B: ' + s[i]);
+    valores.push(c - 32);
+  }
+  let soma = C128_INICIO_B;
+  for (let i = 1; i < valores.length; i++) soma += valores[i] * i;
+  const verificador = soma % 103;
+  valores.push(verificador, C128_PARADA);
+  const larguras = valores.map((v) => C128_PADROES[v]).join('');
+  let modulos = 0;
+  for (const d of larguras) modulos += +d;
+  return { valores, verificador, larguras, modulos };
+}
+// Barras como [início, largura] em módulos (sem a zona de silêncio).
+function barrasCode128(texto) {
+  const c = code128B(texto);
+  const barras = [];
+  let x = 0;
+  for (let i = 0; i < c.larguras.length; i++) {
+    const w = +c.larguras[i];
+    if (i % 2 === 0) barras.push([x, w]);
+    x += w;
+  }
+  return { barras, modulos: c.modulos };
+}
+
+// Geometria da etiqueta, a mesma para a pré-visualização (SVG em mm) e para o ZPL (pontos).
+// et = config.entregas.etiqueta; d = {codigo, produto, referencia}.
+function layoutEtiqueta(et, d) {
+  const W = et.larguraMm, H = et.alturaMm, dpi = et.dpi;
+  const mmPt = 25.4 / dpi;
+  const pt = (mm) => Math.round(mm / mmPt);
+  const f = Math.max(0.6, Math.min(2, H / 30));
+  const m = 2;
+  const Wd = pt(W);
+  const { barras, modulos } = barrasCode128(d.codigo);
+  // Largura do módulo em pontos inteiros (impressão nítida): o maior que cabe com as zonas de
+  // silêncio, limitado a ~0,55 mm.
+  const disp = pt(W - 2 * m);
+  const k = Math.max(1, Math.min(Math.floor(disp / (modulos + 2 * C128_ZONA_SILENCIO)), Math.floor(0.55 / mmPt)));
+  const largBarras = modulos * k;
+  const cabe = (modulos + 2 * C128_ZONA_SILENCIO) * k <= disp;
+  const xb = Math.round((Wd - largBarras) / 2);
+  // Texto: tamanho em mm, reduzido (até 60%) e depois cortado para caber na largura.
+  const ajustar = (txt, tam, larg, peso) => {
+    let t = String(txt || '');
+    const fator = peso >= 800 ? 0.7 : 0.64;
+    let s = tam;
+    const est = (x, sz) => x.length * sz * fator;
+    if (est(t, s) > larg) s = Math.max(tam * 0.6, larg / (t.length * fator));
+    while (t.length > 1 && est(t, s) > larg) t = t.slice(0, -2) + '…';
+    return { texto: t, tam: s, larg: est(t, s) };
+  };
+  const ref = et.mostrarReferencia && d.referencia ? ajustar(d.referencia, 3.4 * f, (W - 2 * m) * 0.45, 800) : null;
+  const marca = ajustar(String(et.marca || '').toUpperCase(), 2.8 * f, W - 2 * m - (ref ? ref.larg + 3 : 0), 700);
+  const produto = ajustar(d.produto, 4.6 * f, W - 2 * m, 800);
+  const codigo = ajustar(d.codigo.split('').join(' '), 3.8 * f, W - 2 * m, 800);
+  const y1 = m, y2 = m + 4 * f;
+  const yb = y2 + 5.4 * f;
+  const yc = H - m - codigo.tam;
+  const hb = Math.max(4, yc - 0.9 * f - yb);
+  return { W, H, dpi, mmPt, pt, m, k, xb, largBarras, barras, modulos, cabe, y1, y2, yb, hb, yc, ref, marca, produto, codigo };
+}
+
+// SVG da etiqueta em milímetros (viewBox em mm). Cores fixas preto/branco: representa o papel
+// impresso, não a interface (não segue o tema).
+function svgEtiqueta(et, d, opcoes) {
+  const o = opcoes || {};
+  const L = layoutEtiqueta(et, d);
+  const n = (v) => Math.round(v * 1000) / 1000;
+  const base = (y, tam) => n(y + tam * 0.78);
+  let caminho = '';
+  for (const [x, w] of L.barras) caminho += 'M' + n((L.xb + x * L.k) * L.mmPt) + ' ' + n(L.yb) + 'h' + n(w * L.k * L.mmPt) + 'v' + n(L.hb) + 'h-' + n(w * L.k * L.mmPt) + 'z';
+  const fonte = ' font-family="Montserrat,Arial,Helvetica,sans-serif"';
+  let g = '<rect x="0" y="0" width="' + L.W + '" height="' + L.H + '" fill="#fff"/>' +
+    '<text x="' + L.m + '" y="' + base(L.y1, L.marca.tam) + '" font-size="' + n(L.marca.tam) + '" font-weight="700" letter-spacing="0.15"' + fonte + ' fill="#000">' + esc(L.marca.texto) + '</text>' +
+    (L.ref ? '<text x="' + n(L.W - L.m) + '" y="' + base(L.y1, L.ref.tam) + '" font-size="' + n(L.ref.tam) + '" font-weight="800" text-anchor="end"' + fonte + ' fill="#000">' + esc(L.ref.texto) + '</text>' : '') +
+    '<text x="' + L.m + '" y="' + base(L.y2, L.produto.tam) + '" font-size="' + n(L.produto.tam) + '" font-weight="800"' + fonte + ' fill="#000">' + esc(L.produto.texto) + '</text>' +
+    '<path d="' + caminho + '" fill="#000" shape-rendering="crispEdges"/>' +
+    '<text x="' + n(L.W / 2) + '" y="' + base(L.yc, L.codigo.tam) + '" font-size="' + n(L.codigo.tam) + '" font-weight="800" text-anchor="middle"' + fonte + ' fill="#000">' + esc(L.codigo.texto) + '</text>';
+  if (o.grupo) return '<g id="' + o.grupo + '">' + g + '</g>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="etq-svg" viewBox="0 0 ' + L.W + ' ' + L.H + '" width="' + L.W + 'mm" height="' + L.H + 'mm" role="img" aria-label="Etiqueta do lote ' + esc(d.codigo) + '">' + g + '</svg>';
+}
+
+// ZPL equivalente (^XA … ^XZ) para impressoras Zebra e compatíveis. qtd vira ^PQ.
+function zplEtiqueta(et, d, qtd) {
+  const L = layoutEtiqueta(et, d);
+  const limpa = (s) => String(s || '').replace(/[\^~\\]/g, ' ');
+  const txt = (y, t, larg, just) => '^FO' + L.pt(L.m) + ',' + L.pt(y) + '^A0N,' + L.pt(t.tam) + ',' + L.pt(t.tam) +
+    '^FB' + larg + ',1,0,' + just + ',0^FD' + limpa(t.texto) + '^FS';
+  const larg = L.pt(L.W - 2 * L.m);
+  const linhas = [
+    '^XA', '^CI28',
+    '^PW' + L.pt(L.W), '^LL' + L.pt(L.H), '^LH0,0',
+    txt(L.y1, L.marca, larg, 'L')
+  ];
+  if (L.ref) linhas.push(txt(L.y1, L.ref, larg, 'R'));
+  linhas.push(
+    txt(L.y2, L.produto, larg, 'L'),
+    // ">:" força o conjunto B (o mesmo da pré-visualização), sem linha de interpretação (o texto vai à parte).
+    '^FO' + L.xb + ',' + L.pt(L.yb) + '^BY' + L.k + ',2,' + L.pt(L.hb) + '^BCN,' + L.pt(L.hb) + ',N,N,N^FD>:' + d.codigo + '^FS',
+    txt(L.yc, L.codigo, larg, 'C'),
+    '^PQ' + Math.max(1, Math.floor(qtd || 1)) + ',0,1,Y',
+    '^XZ'
+  );
+  return linhas.join('\n') + '\n';
+}
+/* </code128> */
+/* =========================================================================
+   Módulo Entregas — etapa 2: Cargas, lotes, etiquetas e Cadastros (Firestore)
+   Coleções: produtos, produtores, origens, cargas, lotes (id = código do lote) e movimentos.
+   Leituras econômicas: cadastros uma vez por abertura; cargas e lotes por janela de datas
+   (config.entregas.diasCargasRecentes) com "carregar mais"; lotes de uma carga ao abrir o detalhe.
+   ========================================================================= */
+const COLECOES_CADASTRO = [
+  { id: 'origens', nome: 'Origens', singular: 'origem', artigo: 'a', icone: 'i-map-pin', apelido: true },
+  { id: 'produtores', nome: 'Produtores', singular: 'produtor', artigo: 'o', icone: 'i-plant', apelido: true },
+  { id: 'produtos', nome: 'Produtos', singular: 'produto', artigo: 'o', icone: 'i-package', apelido: false }
+];
+const ENTD = {
+  carregado: false,        // dados de Entregas carregados nesta abertura
+  carregando: null,        // promessa da carga em andamento
+  erro: '',
+  cad: { produtos: [], produtores: [], origens: [] },
+  cargas: [],              // ordenadas: data desc, criação desc
+  lotes: new Map(),        // código → lote
+  limite: null,            // data mais antiga já coberta pela lista (inclusiva)
+  carregandoMais: false,
+  vista: { tipo: 'lista' },// lista | nova | detalhe | etiquetas
+  busca: '',
+  form: null,              // rascunho da nova carga
+  cadAba: 'origens',
+  cadBusca: '',
+  aviso: null,             // {tipo: ok|erro|pendente, texto}
+  folha: null,             // janela sobreposta (reclassificar, corrigir, cadastro, confirmar novos)
+  salvando: false
+};
+
+/* ---------- utilidades ---------- */
+function hojeSP() {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
+  return p.year + '-' + p.month + '-' + p.day;
+}
+function chaveNome(s) {
+  return normalizarTexto(s);
+}
+function sugerirApelido(nome) {
+  return (normalizarTexto(nome).replace(/[^A-Z0-9]/g, '') + 'XX').slice(0, 2);
+}
+function limparApelido(v) {
+  return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
+}
+function msDe(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (v instanceof Date) return v.getTime();
+  return 0;
+}
+function saldoLote(l) {
+  return (Number(l.qtdEntrada) || 0) - (Number(l.qtdEntregue) || 0) - (Number(l.qtdReclassificada) || 0);
+}
+function cfgEntregas() {
+  return (E.config && E.config.entregas) || completarEntregas(null);
+}
+function ordenarNomes(lista) {
+  return lista.slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR', { sensitivity: 'base' }));
+}
+function codigoErroFs(e) {
+  return e && e.code ? String(e.code).replace(/^firestore\//, '') : '';
+}
+function mensagemGravacao(e) {
+  const c = codigoErroFs(e);
+  if (c === 'permission-denied') return 'O banco recusou a gravação (regras de segurança). Confira se as regras da etapa 2 foram publicadas.';
+  if (c === 'unavailable') return 'O banco de entregas não respondeu. Tente de novo em instantes.';
+  if (c === 'unauthenticated') return 'O login no banco de entregas expirou. Vá em Situação e clique em Reconectar.';
+  return (e && e.message) || 'Não foi possível gravar.';
+}
+function esperar(ms) {
+  return new Promise((ok) => setTimeout(ok, ms));
+}
+function inteiroValido(v) {
+  const s = String(v == null ? '' : v).trim();
+  return /^\d{1,7}$/.test(s) ? parseInt(s, 10) : null;
+}
+
+/* ---------- acesso ao Firestore ---------- */
+function refDoc(col, id) {
+  const { F, db } = ENT.fb;
+  return id ? F.doc(db, col, id) : F.doc(F.collection(db, col));
+}
+function docComId(s) {
+  return Object.assign({ id: s.id }, s.data());
+}
+
+// Acompanha uma gravação: espera a confirmação do banco por alguns segundos; se não vier (sem
+// internet), ela fica guardada no aparelho ("pendente") e é enviada quando a conexão voltar.
+async function acompanharGravacao(p) {
+  ENT.geracao++;
+  vigiarPendentes();
+  const r = await Promise.race([p.then(() => 'ok'), esperar(navigator.onLine ? 8000 : 400).then(() => 'pendente')]);
+  if (r === 'pendente') {
+    ENT.pendentes = true;
+    p.then(() => { if (E.modulo === 'entregas') renderEntregasSeAtivo(); }, (e) => {
+      avisoEntregas('erro', 'Uma gravação feita sem internet foi recusada pelo banco: ' + mensagemGravacao(e) + ' Os dados foram recarregados.');
+      recarregarEntregas();
+    });
+  }
+  return r;
+}
+
+// Gravação atômica. Online: transação (lê do servidor, valida e grava; tudo ou nada). Sem internet
+// (ou banco inacessível): lote de gravação com as leituras do cache do aparelho, que fica pendente.
+// montar(ler) faz TODAS as leituras primeiro e devolve as operações [{tipo:'set'|'update', ref, dados}].
+async function gravarAtomico(montar) {
+  const { F, db } = ENT.fb;
+  if (navigator.onLine) {
+    try {
+      await F.runTransaction(db, async (tx) => {
+        const ops = await montar((r) => tx.get(r));
+        for (const o of ops) { if (o.tipo === 'set') tx.set(o.ref, o.dados); else tx.update(o.ref, o.dados); }
+      });
+      ENT.geracao++;
+      return 'ok';
+    } catch (e) {
+      if (codigoErroFs(e) !== 'unavailable') throw e;
+    }
+  }
+  const lerCache = async (r) => {
+    try { return await F.getDocFromCache(r); } catch (_) { return { exists: () => false, data: () => undefined, id: r.id }; }
+  };
+  const ops = await montar(lerCache);
+  const b = F.writeBatch(db);
+  for (const o of ops) { if (o.tipo === 'set') b.set(o.ref, o.dados); else b.update(o.ref, o.dados); }
+  return acompanharGravacao(b.commit());
+}
+
+// Sorteia um código de lote que ainda não existe (lê no servidor dentro da transação).
+async function codigoLivre(ler, reclassificado, usados) {
+  for (let t = 0; t < 8; t++) {
+    const c = sortearCodigoLote(reclassificado);
+    if (usados.has(c) || ENTD.lotes.has(c)) continue;
+    const s = await ler(refDoc('lotes', c));
+    if (!s.exists()) { usados.add(c); return c; }
+  }
+  throw new Error('Não foi possível gerar um código de lote único. Tente de novo.');
+}
+
+/* ---------- carga dos dados ---------- */
+async function carregarCadastros() {
+  const { F, db } = ENT.fb;
+  const res = await Promise.all(COLECOES_CADASTRO.map((c) => F.getDocs(F.collection(db, c.id))));
+  COLECOES_CADASTRO.forEach((c, i) => { ENTD.cad[c.id] = ordenarNomes(res[i].docs.map(docComId)); });
+}
+function ordenarCargas() {
+  ENTD.cargas.sort((a, b) => (a.dataChegada < b.dataChegada ? 1 : a.dataChegada > b.dataChegada ? -1 : msDe(b.criadoEm) - msDe(a.criadoEm)));
+}
+// Cargas e lotes de uma janela de datas: [de, ate) — ate nulo = sem limite superior.
+async function carregarJanela(de, ate) {
+  const { F, db } = ENT.fb;
+  const filtros = (col) => {
+    const f = [F.collection(db, col), F.where('dataChegada', '>=', de)];
+    if (ate) f.push(F.where('dataChegada', '<', ate));
+    f.push(F.orderBy('dataChegada', 'desc'));
+    return F.query.apply(null, f);
+  };
+  const [sc, sl] = await Promise.all([F.getDocs(filtros('cargas')), F.getDocs(filtros('lotes'))]);
+  for (const d of sc.docs) {
+    const c = docComId(d);
+    const i = ENTD.cargas.findIndex((x) => x.id === c.id);
+    if (i >= 0) ENTD.cargas[i] = c; else ENTD.cargas.push(c);
+  }
+  for (const d of sl.docs) ENTD.lotes.set(d.id, docComId(d));
+  ordenarCargas();
+  ENTD.limite = de;
+}
+function garantirDadosEntregas(forcar) {
+  if (E.preview || ehConferente() || ENT.estado !== 'conectado') return Promise.resolve();
+  if (ENTD.carregando) return ENTD.carregando;
+  if (ENTD.carregado && !forcar) return Promise.resolve();
+  ENTD.erro = '';
+  ENTD.carregando = (async () => {
+    try {
+      ENTD.cargas = [];
+      ENTD.lotes = new Map();
+      const dias = cfgEntregas().diasCargasRecentes;
+      await Promise.all([carregarCadastros(), carregarJanela(somarDias(hojeSP(), -(dias - 1)), null)]);
+      ENTD.carregado = true;
+    } catch (e) {
+      ENTD.erro = codigoErroFs(e) === 'permission-denied'
+        ? 'O banco recusou a leitura: as regras de segurança da etapa 2 ainda não foram publicadas no console do Firebase.'
+        : 'Não foi possível carregar os dados de entregas: ' + mensagemGravacao(e);
+    } finally {
+      ENTD.carregando = null;
+      if (E.modulo === 'entregas') renderTelaEntregas();
+    }
+  })();
+  return ENTD.carregando;
+}
+function recarregarEntregas() {
+  ENTD.carregado = false;
+  return garantirDadosEntregas(true);
+}
+async function carregarMaisCargas() {
+  if (ENTD.carregandoMais || !ENTD.limite) return;
+  ENTD.carregandoMais = true;
+  renderTelaEntregas();
+  try {
+    const dias = cfgEntregas().diasCargasRecentes;
+    await carregarJanela(somarDias(ENTD.limite, -dias), ENTD.limite);
+  } catch (e) {
+    avisoEntregas('erro', 'Não foi possível carregar mais cargas: ' + mensagemGravacao(e));
+  } finally {
+    ENTD.carregandoMais = false;
+    renderTelaEntregas();
+  }
+}
+async function carregarLotesDaCarga(cargaId) {
+  const { F, db } = ENT.fb;
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, 'lotes'), F.where('cargaId', '==', cargaId)));
+    for (const d of s.docs) ENTD.lotes.set(d.id, docComId(d));
+  } catch (e) {
+    avisoEntregas('erro', 'Não foi possível atualizar os lotes desta carga: ' + mensagemGravacao(e));
+  }
+  if (ENTD.vista.tipo === 'detalhe' && ENTD.vista.cargaId === cargaId) renderTelaEntregas();
+}
+function lotesDaCarga(cargaId) {
+  return Array.from(ENTD.lotes.values()).filter((l) => l.cargaId === cargaId)
+    .sort((a, b) => (a.reclassificado === b.reclassificado ? msDe(a.criadoEm) - msDe(b.criadoEm) || String(a.produtoNome).localeCompare(String(b.produtoNome), 'pt-BR') : a.reclassificado ? 1 : -1));
+}
+function resumoCarga(c) {
+  const ls = lotesDaCarga(c.id);
+  let vol = 0, saldo = 0;
+  for (const l of ls) { if (!l.reclassificado) vol += Number(l.qtdEntrada) || 0; saldo += saldoLote(l); }
+  return { lotes: ls, qtd: ls.length, vol, saldo };
+}
+
+/* ---------- sugestões (cadastros + nomes já usados nas vendas) ---------- */
+// campo: produtos | produtores | origens. Vendas: prod / forn / cid (só admin e usuário, que têm os dados).
+function sugestoes(campo) {
+  const mapa = new Map();
+  for (const x of ENTD.cad[campo]) if (x.ativo !== false) mapa.set(chaveNome(x.nome), x.nome);
+  if (!ehConferente() && E.bruto.vendas.rows.length) {
+    const col = { produtos: 2, produtores: 10, origens: 11 }[campo];
+    for (const r of E.bruto.vendas.rows) {
+      const v = String(r[col] == null ? '' : r[col]).trim();
+      if (v && !mapa.has(chaveNome(v))) mapa.set(chaveNome(v), v);
+    }
+  }
+  return Array.from(mapa.values()).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+}
+function datalist(id, campo) {
+  return '<datalist id="' + id + '">' + sugestoes(campo).map((n) => '<option value="' + esc(n) + '"></option>').join('') + '</datalist>';
+}
+function acharCadastro(campo, nome) {
+  const k = chaveNome(nome);
+  if (!k) return null;
+  return ENTD.cad[campo].find((x) => chaveNome(x.nome) === k) || null;
+}
+
+/* ---------- avisos, faixa de conexão e folha (janela sobreposta) ---------- */
+function avisoEntregas(tipo, texto) {
+  ENTD.aviso = texto ? { tipo, texto } : null;
+  const el = document.querySelector('.modulo[data-modulo="entregas"] .painel:not([hidden]) [data-ent-aviso]');
+  if (el) el.innerHTML = avisoEntregasHtml();
+}
+function avisoEntregasHtml() {
+  const a = ENTD.aviso;
+  if (!a) return '';
+  const cls = a.tipo === 'ok' ? 'aviso ok' : a.tipo === 'erro' ? 'aviso erro' : 'aviso';
+  const ic = a.tipo === 'ok' ? 'i-check-circle' : a.tipo === 'erro' ? 'i-warning' : 'i-clock';
+  return '<div class="' + cls + ' aviso-fechar" role="' + (a.tipo === 'erro' ? 'alert' : 'status') + '">' + icone(ic) + '<div>' + esc(a.texto) + '</div>' +
+    '<button class="btn-icone mini" type="button" data-ent-fechar-aviso aria-label="Fechar aviso">' + icone('i-x') + '</button></div>';
+}
+function faixaConexaoHtml() {
+  const st = ENT.estado;
+  let h = '';
+  if (!navigator.onLine) h += '<div class="aviso" role="status">' + icone('i-wifi-slash') + '<div><b>Sem internet.</b> Você pode continuar: as gravações ficam guardadas neste aparelho e são enviadas quando a conexão voltar.</div></div>';
+  else if (ENT.pendentes) h += '<div class="aviso" role="status">' + icone('i-clock') + '<div>Há gravações pendentes neste aparelho, aguardando a confirmação do banco.</div></div>';
+  if (st === 'conectando' || st === 'inicial') h += '<div class="aviso ok" role="status"><span class="giro mini"></span><div>Conectando ao banco de entregas…</div></div>';
+  else if (st === 'nao_configurado' || st === 'erro') {
+    h += '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(ENT.erro || 'Não foi possível conectar ao banco de entregas.') +
+      '<div class="botoes-inline"><button class="btn sec" type="button" data-ent-reconectar>' + icone('i-arrows-clockwise') + 'Reconectar</button></div></div></div>';
+  }
+  return h;
+}
+function atualizarFaixaConexao() {
+  for (const el of document.querySelectorAll('.modulo[data-modulo="entregas"] [data-ent-faixa]')) el.innerHTML = faixaConexaoHtml();
+}
+function abrirFolha(f) {
+  ENTD.folha = f;
+  renderFolha();
+}
+function fecharFolha() {
+  ENTD.folha = null;
+  renderFolha();
+}
+function renderFolha() {
+  const fundo = document.getElementById('folha');
+  const f = ENTD.folha;
+  if (!f) {
+    if (!fundo.hidden) {
+      fundo.hidden = true;
+      fundo.innerHTML = '';
+      document.body.classList.remove('com-folha');
+    }
+    return;
+  }
+  let corpo = '';
+  if (f.tipo === 'reclassificar') corpo = folhaReclassificar(f);
+  else if (f.tipo === 'corrigir') corpo = folhaCorrigir(f);
+  else if (f.tipo === 'cadastro') corpo = folhaCadastro(f);
+  else if (f.tipo === 'novos') corpo = folhaNovos(f);
+  const primeira = fundo.hidden;
+  fundo.innerHTML = '<div class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">' + corpo + '</div>';
+  fundo.hidden = false;
+  document.body.classList.add('com-folha');
+  if (primeira) {
+    const alvo = fundo.querySelector('[data-foco]') || fundo.querySelector('input,select,textarea,button');
+    if (alvo) setTimeout(() => alvo.focus(), 30);
+  }
+}
+function cabFolha(titulo, sub) {
+  return '<div class="folha-cab"><div><h3 id="folha-titulo">' + titulo + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' +
+    '<button class="btn-icone" type="button" data-folha-fechar aria-label="Fechar">' + icone('i-x') + '</button></div>';
+}
+function msgFolha(f) {
+  return f.msg ? '<div class="aviso ' + (f.msg.tipo === 'ok' ? 'ok' : f.msg.tipo === 'pendente' ? '' : 'erro') + '" role="' + (f.msg.tipo === 'erro' ? 'alert' : 'status') + '">' +
+    icone(f.msg.tipo === 'ok' ? 'i-check-circle' : f.msg.tipo === 'pendente' ? 'i-clock' : 'i-warning') + '<div>' + esc(f.msg.texto) + '</div></div>' : '';
+}
+
+/* ---------- render das telas ---------- */
+function renderTelaEntregas() {
+  if (document.getElementById('app').hidden || E.modulo !== 'entregas') return;
+  if (E.aba === 'entregas-situacao') return renderEntregas();
+  if (E.aba === 'entregas-cargas') return renderCargas();
+  if (E.aba === 'entregas-cadastros') return renderCadastros();
+}
+function cabecalhoTela(box, titulo, sub, extra) {
+  return '<div class="cab-painel"><div><h2>' + titulo + '</h2><p>' + sub + '</p></div>' + (extra || '') + '</div>' +
+    '<div data-ent-faixa>' + faixaConexaoHtml() + '</div><div data-ent-aviso>' + avisoEntregasHtml() + '</div>';
+}
+function telaSemDados(box, titulo, sub) {
+  // Preview, sem conexão ou carregando: devolve true quando já desenhou o estado no lugar da tela.
+  if (E.preview) {
+    box.innerHTML = '<div class="cab-painel"><div><h2>' + titulo + '</h2><p>' + sub + '</p></div></div>' +
+      '<div class="aviso">' + icone('i-warning') + '<div><b>Entregas não está disponível no preview.</b> O banco de entregas só é usado no painel publicado, com login.</div></div>';
+    return true;
+  }
+  // Dados já carregados nesta abertura: a tela continua utilizável mesmo reconectando (a faixa mostra a situação).
+  if (ENTD.carregado) return false;
+  if (ENT.estado !== 'conectado') {
+    box.innerHTML = cabecalhoTela(box, titulo, sub);
+    return true;
+  }
+  if (ENTD.erro) {
+    box.innerHTML = cabecalhoTela(box, titulo, sub) + '<div class="aviso erro" role="alert">' + icone('i-warning') + '<div>' + esc(ENTD.erro) +
+      '<div class="botoes-inline"><button class="btn sec" type="button" data-ent-recarregar>' + icone('i-arrows-clockwise') + 'Tentar de novo</button></div></div></div>';
+    return true;
+  }
+  box.innerHTML = cabecalhoTela(box, titulo, sub) + '<div class="aviso ok" role="status"><span class="giro mini"></span><div>Carregando…</div></div>';
+  garantirDadosEntregas();
+  return true;
+}
+
+/* ----- Cargas: lista ----- */
+function renderCargas() {
+  const box = document.getElementById('painel-entregas-cargas');
+  const v = ENTD.vista;
+  const titulo = v.tipo === 'nova' ? 'Nova carga' : v.tipo === 'detalhe' ? 'Carga' : v.tipo === 'etiquetas' ? 'Etiquetas' : 'Cargas';
+  if (telaSemDados(box, titulo, 'Chegada dos caminhões, lotes e etiquetas.')) return;
+  if (v.tipo === 'nova') return renderNovaCarga(box);
+  if (v.tipo === 'detalhe') return renderDetalheCarga(box);
+  if (v.tipo === 'etiquetas') return renderEtiquetas(box);
+  const dias = cfgEntregas().diasCargasRecentes;
+  let h = cabecalhoTela(box, 'Cargas', 'Cargas recentes (' + dias + ' dias' + (ENTD.limite ? ', desde ' + fmtData(ENTD.limite) : '') + ').',
+    '<div class="controles"><button class="btn" type="button" data-ent-nova-carga>' + icone('i-plus') + 'Nova carga</button>' +
+    '<button class="btn sec" type="button" data-ent-recarregar title="Recarregar do banco" aria-label="Atualizar">' + icone('i-arrows-clockwise') + '<span class="so-largo">Atualizar</span></button></div>');
+  h += '<div class="busca busca-ent"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass"/></svg><input type="search" id="ent-busca" placeholder="Produtor, origem ou produto" value="' + esc(ENTD.busca) + '" aria-label="Buscar cargas" autocomplete="off"></div>';
+  h += '<div id="ent-lista-cargas">' + listaCargasHtml() + '</div>';
+  h += '<div class="carregar-mais"><button class="btn sec" type="button" data-ent-mais' + (ENTD.carregandoMais ? ' disabled' : '') + '>' +
+    (ENTD.carregandoMais ? '<span class="giro mini"></span>Carregando…' : icone('i-caret-down') + 'Carregar cargas anteriores a ' + fmtData(ENTD.limite)) + '</button></div>';
+  box.innerHTML = h;
+}
+function listaCargasHtml() {
+  const q = chaveNome(ENTD.busca);
+  const cargas = ENTD.cargas.filter((c) => {
+    if (!q) return true;
+    if (chaveNome(c.produtorNome).includes(q) || chaveNome(c.origemNome).includes(q)) return true;
+    return lotesDaCarga(c.id).some((l) => chaveNome(l.produtoNome).includes(q) || l.codigo === q);
+  });
+  if (!ENTD.cargas.length) return '<div class="vazio"><div class="icone">' + icone('i-truck') + '</div><h3>Nenhuma carga no período</h3><p>Use <b>Nova carga</b> para registrar a chegada de um caminhão, ou carregue as cargas anteriores.</p></div>';
+  if (!cargas.length) return '<div class="vazio"><div class="icone">' + icone('i-magnifying-glass') + '</div><h3>Nada encontrado</h3><p>Nenhuma carga carregada combina com a busca.</p></div>';
+  let h = '<div class="tabela-wrap wrap-cartoes"><table class="tabela tabela-cartoes" id="tab-cargas"><thead><tr><th>Chegada</th><th>Produtor</th><th>Origem</th><th class="n">Lotes</th><th class="n">Volumes</th><th class="n">Saldo</th></tr></thead><tbody>';
+  for (const c of cargas) {
+    const r = resumoCarga(c);
+    h += '<tr class="clicavel" data-ent-carga="' + esc(c.id) + '">' +
+      '<td data-rot="Chegada" class="cel-titulo"><button class="link-linha" type="button" data-ent-carga="' + esc(c.id) + '">' + fmtData(c.dataChegada) + '</button>' + (c.numeroEntrada ? ' <span class="tag">nº ' + esc(c.numeroEntrada) + '</span>' : '') + '</td>' +
+      '<td data-rot="Produtor" class="quebra">' + esc(c.produtorNome) + ' <span class="tag">' + esc(c.produtorApelido) + '</span></td>' +
+      '<td data-rot="Origem" class="quebra">' + esc(c.origemNome) + ' <span class="tag">' + esc(c.origemApelido) + '</span></td>' +
+      '<td data-rot="Lotes" class="n">' + inteiro(r.qtd) + '</td><td data-rot="Volumes" class="n">' + inteiro(r.vol) + '</td>' +
+      '<td data-rot="Saldo" class="n"><b>' + inteiro(r.saldo) + '</b></td></tr>';
+  }
+  return h + '</tbody></table></div>';
+}
+
+/* ----- Cargas: nova carga ----- */
+function novoFormCarga() {
+  const un = cfgEntregas().unidades;
+  return { data: hojeSP(), produtor: '', produtorApelido: '', apelidoManual: { produtor: false, origem: false }, origem: '', origemApelido: '', numeroEntrada: '', observacao: '',
+    linhas: [{ produto: '', unidade: un.includes('CX') ? 'CX' : un[0], qtd: '' }], erros: {}, msg: null };
+}
+function campoApelido(tipo) {
+  const f = ENTD.form;
+  const cad = acharCadastro(tipo === 'produtor' ? 'produtores' : 'origens', f[tipo]);
+  const val = cad ? cad.apelido : f[tipo + 'Apelido'];
+  return '<label class="campo campo-apelido"><span>Apelido</span><input type="text" id="nc-' + tipo + '-apelido" data-nc="' + tipo + 'Apelido" maxlength="2" autocapitalize="characters" value="' + esc(val || '') + '"' + (cad ? ' disabled' : '') + ' aria-describedby="nc-' + tipo + '-dica"></label>';
+}
+function dicaApelido(tipo) {
+  const f = ENTD.form;
+  const cad = acharCadastro(tipo === 'produtor' ? 'produtores' : 'origens', f[tipo]);
+  if (!String(f[tipo] || '').trim()) return '';
+  return cad ? 'Cadastrado' + (cad.ativo === false ? ' (inativo)' : '') + '. Apelido do cadastro.' : 'Novo: será cadastrado ao salvar.';
+}
+function linhaCargaHtml(l, i) {
+  const un = cfgEntregas().unidades;
+  const e = ENTD.form.erros['l' + i] || '';
+  return '<div class="linha-carga" data-linha="' + i + '">' +
+    '<label class="campo lc-produto"><span>Produto ' + (i + 1) + '</span><input type="text" list="dl-ent-produtos" data-lc="produto" data-i="' + i + '" value="' + esc(l.produto) + '" autocomplete="off" placeholder="Nome do produto"></label>' +
+    '<label class="campo lc-un"><span>Unidade</span><select data-lc="unidade" data-i="' + i + '">' + un.map((u) => '<option' + (u === l.unidade ? ' selected' : '') + '>' + esc(u) + '</option>').join('') +
+      (un.includes(l.unidade) ? '' : '<option selected>' + esc(l.unidade) + '</option>') + '</select></label>' +
+    '<label class="campo lc-qtd"><span>Quantidade</span><input type="text" inputmode="numeric" pattern="[0-9]*" data-lc="qtd" data-i="' + i + '" value="' + esc(l.qtd) + '" placeholder="0"></label>' +
+    '<button class="btn-icone lc-remover" type="button" data-lc-remover="' + i + '" aria-label="Remover a linha ' + (i + 1) + '"' + (ENTD.form.linhas.length < 2 ? ' disabled' : '') + '>' + icone('i-trash') + '</button>' +
+    (e ? '<div class="lc-erro neg">' + esc(e) + '</div>' : '') + '</div>';
+}
+function totalVolumesForm() {
+  return ENTD.form.linhas.reduce((s, l) => s + (inteiroValido(l.qtd) || 0), 0);
+}
+function renderNovaCarga(box) {
+  if (!ENTD.form) ENTD.form = novoFormCarga();
+  const f = ENTD.form;
+  const er = f.erros;
+  let h = cabecalhoTela(box, 'Nova carga', 'Chegada de um caminhão: cada linha vira um lote com etiqueta própria.',
+    '<div class="controles"><button class="btn sec" type="button" data-ent-voltar>' + icone('i-arrow-left') + 'Voltar</button></div>');
+  h += datalist('dl-ent-produtos', 'produtos') + datalist('dl-ent-produtores', 'produtores') + datalist('dl-ent-origens', 'origens');
+  h += '<form id="form-nova-carga" class="form-ent" novalidate autocomplete="off">';
+  h += '<div class="cartao"><div class="cab"><h3>Dados da carga</h3></div><div class="grade-form">' +
+    '<label class="campo"><span>Data de chegada</span><input type="date" data-nc="data" value="' + esc(f.data) + '" max="' + hojeSP() + '" required></label>' +
+    '<label class="campo"><span>Nº da entrada (opcional)</span><input type="text" inputmode="numeric" data-nc="numeroEntrada" value="' + esc(f.numeroEntrada) + '" maxlength="20" placeholder="Sistema antigo"></label>' +
+    '<div class="campo-par"><label class="campo"><span>Produtor</span><input type="text" list="dl-ent-produtores" data-nc="produtor" value="' + esc(f.produtor) + '" placeholder="Nome do produtor" required></label>' + campoApelido('produtor') +
+      '<small class="dica-campo" id="nc-produtor-dica">' + esc(dicaApelido('produtor')) + '</small>' + (er.produtor ? '<small class="dica-campo neg">' + esc(er.produtor) + '</small>' : '') + '</div>' +
+    '<div class="campo-par"><label class="campo"><span>Origem (cidade)</span><input type="text" list="dl-ent-origens" data-nc="origem" value="' + esc(f.origem) + '" placeholder="Cidade de origem" required></label>' + campoApelido('origem') +
+      '<small class="dica-campo" id="nc-origem-dica">' + esc(dicaApelido('origem')) + '</small>' + (er.origem ? '<small class="dica-campo neg">' + esc(er.origem) + '</small>' : '') + '</div>' +
+    '<label class="campo campo-largo"><span>Observação</span><textarea data-nc="observacao" rows="2" maxlength="300" placeholder="Opcional">' + esc(f.observacao) + '</textarea></label>' +
+    (er.data ? '<small class="dica-campo neg campo-largo">' + esc(er.data) + '</small>' : '') + '</div></div>';
+  h += '<div class="cartao"><div class="cab"><h3>Produtos (um lote por linha)</h3><small>A unidade vem do cadastro do produto, quando houver.</small></div>' +
+    '<div id="nc-linhas">' + f.linhas.map(linhaCargaHtml).join('') + '</div>' +
+    '<button class="btn sec bloco-movel" type="button" data-lc-adicionar>' + icone('i-plus') + 'Adicionar linha</button>' +
+    (er.linhas ? '<div class="aviso erro" style="margin:12px 0 0">' + icone('i-warning') + '<div>' + esc(er.linhas) + '</div></div>' : '') + '</div>';
+  if (f.msg) h += '<div class="aviso ' + (f.msg.tipo === 'erro' ? 'erro' : 'ok') + '" role="alert">' + icone('i-warning') + '<div>' + esc(f.msg.texto) + '</div></div>';
+  h += '<div class="barra-acoes"><div class="barra-total"><span>Total</span><b id="nc-total">' + inteiro(totalVolumesForm()) + '</b><span>volumes em <b id="nc-nlinhas">' + f.linhas.length + '</b> lote(s)</span></div>' +
+    '<button class="btn" type="submit"' + (ENTD.salvando ? ' disabled' : '') + '>' + (ENTD.salvando ? '<span class="giro mini"></span>Salvando…' : icone('i-floppy-disk') + 'Salvar carga') + '</button></div>';
+  h += '</form>';
+  box.innerHTML = h;
+}
+function atualizarApelidoForm(tipo) {
+  const f = ENTD.form;
+  const inp = document.getElementById('nc-' + tipo + '-apelido');
+  const dica = document.getElementById('nc-' + tipo + '-dica');
+  if (!inp) return;
+  const cad = acharCadastro(tipo === 'produtor' ? 'produtores' : 'origens', f[tipo]);
+  if (cad) { inp.value = cad.apelido || ''; inp.disabled = true; }
+  else {
+    inp.disabled = false;
+    if (!f.apelidoManual[tipo]) { f[tipo + 'Apelido'] = String(f[tipo] || '').trim() ? sugerirApelido(f[tipo]) : ''; }
+    inp.value = f[tipo + 'Apelido'];
+  }
+  if (dica) dica.textContent = dicaApelido(tipo);
+}
+function atualizarTotaisForm() {
+  const t = document.getElementById('nc-total');
+  if (t) t.textContent = inteiro(totalVolumesForm());
+  const n = document.getElementById('nc-nlinhas');
+  if (n) n.textContent = ENTD.form.linhas.length;
+}
+function redesenharLinhas() {
+  const box = document.getElementById('nc-linhas');
+  if (box) box.innerHTML = ENTD.form.linhas.map(linhaCargaHtml).join('');
+  atualizarTotaisForm();
+}
+// Valida o formulário; devolve {ok, novos:{produtor, origem, produtos:[{nome, unidade}]}}.
+function validarFormCarga() {
+  const f = ENTD.form;
+  const er = {};
+  if (!RE_DATA.test(f.data)) er.data = 'Informe a data de chegada.';
+  else if (f.data > hojeSP()) er.data = 'A data de chegada não pode ser futura.';
+  const p = String(f.produtor || '').trim(), o = String(f.origem || '').trim();
+  if (!p) er.produtor = 'Informe o produtor.';
+  else if (p.length > 80) er.produtor = 'Nome do produtor muito longo (até 80).';
+  if (!o) er.origem = 'Informe a origem.';
+  else if (o.length > 80) er.origem = 'Nome da origem muito longo (até 80).';
+  const cadP = p ? acharCadastro('produtores', p) : null;
+  const cadO = o ? acharCadastro('origens', o) : null;
+  if (p && !cadP && !/^[A-Z0-9]{2}$/.test(limparApelido(f.produtorApelido))) er.produtor = 'O apelido do produtor precisa de 2 letras ou números.';
+  if (o && !cadO && !/^[A-Z0-9]{2}$/.test(limparApelido(f.origemApelido))) er.origem = 'O apelido da origem precisa de 2 letras ou números.';
+  const linhas = [];
+  const novosProd = new Map();
+  f.linhas.forEach((l, i) => {
+    const nome = String(l.produto || '').trim();
+    const q = inteiroValido(l.qtd);
+    if (!nome && !String(l.qtd || '').trim()) return; // linha vazia: ignorada
+    if (!nome) er['l' + i] = 'Informe o produto.';
+    else if (nome.length > 80) er['l' + i] = 'Nome do produto muito longo (até 80).';
+    else if (q === null || q < 1) er['l' + i] = 'Quantidade inteira maior que zero.';
+    else {
+      linhas.push({ nome, unidade: l.unidade, qtd: q });
+      if (!acharCadastro('produtos', nome) && !novosProd.has(chaveNome(nome))) novosProd.set(chaveNome(nome), { nome, unidade: l.unidade });
+    }
+  });
+  if (!linhas.length && !Object.keys(er).some((k) => k[0] === 'l')) er.linhas = 'Inclua pelo menos um produto com quantidade.';
+  f.erros = er;
+  return { ok: !Object.keys(er).length, linhas, novos: { produtor: p && !cadP ? { nome: p, apelido: limparApelido(f.produtorApelido) } : null, origem: o && !cadO ? { nome: o, apelido: limparApelido(f.origemApelido) } : null, produtos: Array.from(novosProd.values()) } };
+}
+function folhaNovos(f) {
+  const n = f.novos;
+  let h = cabFolha('Cadastrar nomes novos?', 'Estes nomes ainda não estão nos Cadastros e serão criados junto com a carga.');
+  h += '<ul class="lista-novos">';
+  if (n.produtor) h += '<li>' + icone('i-plant') + '<span>Produtor <b>' + esc(n.produtor.nome) + '</b> <span class="tag">' + esc(n.produtor.apelido) + '</span></span></li>';
+  if (n.origem) h += '<li>' + icone('i-map-pin') + '<span>Origem <b>' + esc(n.origem.nome) + '</b> <span class="tag">' + esc(n.origem.apelido) + '</span></span></li>';
+  for (const p of n.produtos) h += '<li>' + icone('i-package') + '<span>Produto <b>' + esc(p.nome) + '</b> <span class="tag">' + esc(p.unidade) + '</span></span></li>';
+  h += '</ul><div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Voltar e corrigir</button><button class="btn" type="button" data-ent-confirmar-novos data-foco>' + icone('i-check-circle') + 'Cadastrar e salvar</button></div>';
+  return h;
+}
+async function salvarNovaCarga(confirmado) {
+  if (ENTD.salvando) return;
+  const v = validarFormCarga();
+  if (!v.ok) { ENTD.form.msg = { tipo: 'erro', texto: 'Confira os campos destacados.' }; renderTelaEntregas(); return; }
+  const n = v.novos;
+  if (!confirmado && (n.produtor || n.origem || n.produtos.length)) return abrirFolha({ tipo: 'novos', novos: n });
+  fecharFolha();
+  const f = ENTD.form;
+  ENTD.salvando = true;
+  f.msg = null;
+  renderTelaEntregas();
+  const { F } = ENT.fb;
+  const quem = E.sessao.email;
+  const agora = new Date();
+  try {
+    // Cadastros: existentes ou novos (ids gerados aqui, gravados no mesmo lote atômico).
+    const prodr = acharCadastro('produtores', f.produtor) || Object.assign({ id: refDoc('produtores').id, novo: true, ativo: true }, n.produtor);
+    const orig = acharCadastro('origens', f.origem) || Object.assign({ id: refDoc('origens').id, novo: true, ativo: true }, n.origem);
+    const prods = new Map();
+    for (const l of v.linhas) {
+      const k = chaveNome(l.nome);
+      if (prods.has(k)) continue;
+      prods.set(k, acharCadastro('produtos', l.nome) || { id: refDoc('produtos').id, novo: true, nome: l.nome, unidade: l.unidade, ativo: true });
+    }
+    const cargaRef = refDoc('cargas');
+    const carga = {
+      dataChegada: f.data, produtorId: prodr.id, produtorNome: prodr.nome, produtorApelido: prodr.apelido,
+      origemId: orig.id, origemNome: orig.nome, origemApelido: orig.apelido,
+      numeroEntrada: String(f.numeroEntrada || '').trim() || null, observacao: String(f.observacao || '').trim(),
+      criadoPor: quem
+    };
+    let lotesNovos = [];
+    const estado = await gravarAtomico(async (ler) => {
+      const usados = new Set();
+      lotesNovos = [];
+      for (const l of v.linhas) {
+        const pr = prods.get(chaveNome(l.nome));
+        const codigo = await codigoLivre(ler, false, usados);
+        lotesNovos.push({
+          codigo, cargaId: cargaRef.id, dataChegada: carga.dataChegada,
+          produtorId: carga.produtorId, produtorNome: carga.produtorNome, produtorApelido: carga.produtorApelido,
+          origemId: carga.origemId, origemNome: carga.origemNome, origemApelido: carga.origemApelido,
+          produtoId: pr.id, produtoNome: pr.nome, unidade: l.unidade,
+          qtdEntrada: l.qtd, qtdEntregue: 0, qtdReclassificada: 0, loteOrigem: null, reclassificado: false, criadoPor: quem
+        });
+      }
+      const ops = [];
+      const cad = (col, x, extra) => ops.push({ tipo: 'set', ref: refDoc(col, x.id), dados: Object.assign({ nome: x.nome, ativo: true, criadoEm: F.serverTimestamp(), criadoPor: quem }, extra) });
+      if (prodr.novo) cad('produtores', prodr, { apelido: prodr.apelido });
+      if (orig.novo) cad('origens', orig, { apelido: orig.apelido });
+      for (const pr of prods.values()) if (pr.novo) cad('produtos', pr, { unidade: pr.unidade });
+      ops.push({ tipo: 'set', ref: cargaRef, dados: Object.assign({}, carga, { criadoEm: F.serverTimestamp() }) });
+      for (const l of lotesNovos) ops.push({ tipo: 'set', ref: refDoc('lotes', l.codigo), dados: Object.assign({}, l, { criadoEm: F.serverTimestamp() }) });
+      return ops;
+    });
+    // Memória local (a tela não precisa reler do banco).
+    const loc = (col, x, extra) => { if (x.novo) { ENTD.cad[col].push(Object.assign({ id: x.id, nome: x.nome, ativo: true, criadoEm: agora, criadoPor: quem }, extra)); ENTD.cad[col] = ordenarNomes(ENTD.cad[col]); } };
+    loc('produtores', prodr, { apelido: prodr.apelido });
+    loc('origens', orig, { apelido: orig.apelido });
+    for (const pr of prods.values()) loc('produtos', pr, { unidade: pr.unidade });
+    ENTD.cargas.push(Object.assign({ id: cargaRef.id, criadoEm: agora }, carga));
+    ordenarCargas();
+    for (const l of lotesNovos) ENTD.lotes.set(l.codigo, Object.assign({ id: l.codigo, criadoEm: agora }, l));
+    ENTD.form = null;
+    ENTD.vista = { tipo: 'detalhe', cargaId: cargaRef.id };
+    avisoEntregas(estado === 'pendente' ? 'pendente' : 'ok', estado === 'pendente'
+      ? 'Carga guardada neste aparelho (sem internet): ' + lotesNovos.length + ' lote(s). Será enviada ao banco quando a conexão voltar.'
+      : 'Carga salva com ' + lotesNovos.length + ' lote(s). Imprima as etiquetas abaixo.');
+  } catch (e) {
+    f.msg = { tipo: 'erro', texto: mensagemGravacao(e) };
+  } finally {
+    ENTD.salvando = false;
+    renderTelaEntregas();
+    window.scrollTo(0, 0);
+  }
+}
+
+/* ----- Cargas: detalhe ----- */
+function renderDetalheCarga(box) {
+  const c = ENTD.cargas.find((x) => x.id === ENTD.vista.cargaId);
+  if (!c) { ENTD.vista = { tipo: 'lista' }; return renderCargas(); }
+  const r = resumoCarga(c);
+  let h = cabecalhoTela(box, 'Carga de ' + fmtData(c.dataChegada), esc(c.produtorNome) + ' · ' + esc(c.origemNome),
+    '<div class="controles"><button class="btn sec" type="button" data-ent-voltar>' + icone('i-arrow-left') + 'Cargas</button>' +
+    '<button class="btn" type="button" data-ent-etq-carga' + (r.qtd ? '' : ' disabled') + '>' + icone('i-printer') + 'Etiquetas da carga inteira</button></div>');
+  h += '<div class="kpis k4">' +
+    kpi('Produtor', esc(c.produtorApelido), esc(c.produtorNome)) +
+    kpi('Origem', esc(c.origemApelido), esc(c.origemNome)) +
+    kpi('Volumes na entrada', inteiro(r.vol), r.qtd + ' lote(s)') +
+    kpi('Saldo', inteiro(r.saldo), 'entrada − entregue − reclassificado', { destaque: true }) + '</div>';
+  const det = [];
+  if (c.numeroEntrada) det.push('<dt>Nº da entrada</dt><dd>' + esc(c.numeroEntrada) + '</dd>');
+  if (c.observacao) det.push('<dt>Observação</dt><dd>' + esc(c.observacao) + '</dd>');
+  det.push('<dt>Registrada por</dt><dd>' + esc(c.criadoPor || '—') + (msDe(c.criadoEm) ? ' em ' + fmtDataHora(new Date(msDe(c.criadoEm)).toISOString()) : '') + '</dd>');
+  h += '<div class="cartao"><dl class="situacao">' + det.join('') + '</dl></div>';
+  h += '<div class="cartao"><div class="cab"><h3>Lotes</h3><small>O código do lote vai na etiqueta de cada caixa.</small></div>';
+  if (!r.lotes.length) h += '<p class="fornecedores">Nenhum lote encontrado para esta carga.</p>';
+  else {
+    h += '<div class="tabela-wrap wrap-cartoes"><table class="tabela tabela-cartoes" id="tab-lotes"><thead><tr><th>Código</th><th>Produto</th><th>Un.</th><th class="n">Entrada</th><th class="n">Entregue</th><th class="n">Reclass.</th><th class="n">Saldo</th><th>Ações</th></tr></thead><tbody>';
+    for (const l of r.lotes) {
+      const s = saldoLote(l);
+      h += '<tr data-lote="' + esc(l.codigo) + '"><td data-rot="Código" class="cel-titulo"><span class="codigo-lote">' + esc(l.codigo) + '</span>' + (l.reclassificado ? ' <span class="tag" title="Reclassificado do lote ' + esc(l.loteOrigem || '') + '">de ' + esc(l.loteOrigem || '') + '</span>' : '') + '</td>' +
+        '<td data-rot="Produto" class="quebra">' + esc(l.produtoNome) + '</td><td data-rot="Unidade">' + esc(l.unidade) + '</td>' +
+        '<td data-rot="Entrada" class="n">' + inteiro(l.qtdEntrada) + '</td><td data-rot="Entregue" class="n">' + inteiro(l.qtdEntregue) + '</td>' +
+        '<td data-rot="Reclassificado" class="n">' + inteiro(l.qtdReclassificada) + '</td><td data-rot="Saldo" class="n"><b>' + inteiro(s) + '</b></td>' +
+        '<td class="cel-acoes"><div class="acoes-lote">' +
+        '<button class="btn sec btn-sm" type="button" data-ent-etq="' + esc(l.codigo) + '">' + icone('i-barcode') + 'Etiquetas</button>' +
+        '<button class="btn sec btn-sm" type="button" data-ent-reclass="' + esc(l.codigo) + '"' + (s > 0 ? '' : ' disabled') + '>' + icone('i-arrows-split') + 'Reclassificar</button>' +
+        '<button class="btn sec btn-sm" type="button" data-ent-corrigir="' + esc(l.codigo) + '">' + icone('i-pencil-simple') + 'Corrigir quantidade</button>' +
+        '</div></td></tr>';
+    }
+    h += '</tbody></table></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+}
+
+/* ----- Reclassificar e corrigir quantidade ----- */
+function folhaReclassificar(f) {
+  const l = ENTD.lotes.get(f.codigo);
+  const s = l ? saldoLote(l) : 0;
+  if (f.feito) {
+    return cabFolha('Lote reclassificado', '') + msgFolha(f) +
+      '<p class="ajuda">Lote novo <span class="codigo-lote">' + esc(f.feito.codigo) + '</span>: ' + esc(f.feito.produtoNome) + ', ' + inteiro(f.feito.qtdEntrada) + ' ' + esc(f.feito.unidade) + '.</p>' +
+      '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Fechar</button><button class="btn" type="button" data-ent-etq="' + esc(f.feito.codigo) + '" data-foco>' + icone('i-printer') + 'Imprimir etiquetas do lote novo</button></div>';
+  }
+  const un = cfgEntregas().unidades;
+  const cadDest = acharCadastro('produtos', f.produto);
+  let h = cabFolha('Reclassificar lote ' + esc(f.codigo), esc(l ? l.produtoNome : '') + ' · saldo ' + inteiro(s) + ' ' + esc(l ? l.unidade : ''));
+  h += datalist('dl-ent-produtos-folha', 'produtos');
+  h += '<label class="campo"><span>Quantidade a reclassificar</span><input type="text" inputmode="numeric" pattern="[0-9]*" data-fo="qtd" value="' + esc(f.qtd) + '" placeholder="Até ' + inteiro(s) + '" data-foco></label>' +
+    '<label class="campo"><span>Produto de destino</span><input type="text" list="dl-ent-produtos-folha" data-fo="produto" value="' + esc(f.produto) + '" autocomplete="off" placeholder="Nome do produto"></label>' +
+    '<small class="dica-campo" data-fo-dica>' + (String(f.produto || '').trim() ? (cadDest ? 'Produto cadastrado.' : 'Produto novo: será cadastrado ao confirmar.') : '') + '</small>' +
+    '<label class="campo"><span>Unidade</span><select data-fo="unidade">' + un.map((u) => '<option' + (u === f.unidade ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></label>' +
+    '<label class="campo"><span>Motivo (opcional)</span><input type="text" data-fo="motivo" value="' + esc(f.motivo) + '" maxlength="200" placeholder="Ex.: separação por tamanho"></label>';
+  h += msgFolha(f) + '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button><button class="btn" type="button" data-ent-ok-reclass' + (f.salvando ? ' disabled' : '') + '>' +
+    (f.salvando ? '<span class="giro mini"></span>Gravando…' : icone('i-arrows-split') + 'Reclassificar') + '</button></div>';
+  return h;
+}
+async function confirmarReclassificar() {
+  const f = ENTD.folha;
+  const l = ENTD.lotes.get(f.codigo);
+  const q = inteiroValido(f.qtd);
+  const nome = String(f.produto || '').trim();
+  const s = saldoLote(l);
+  if (q === null || q < 1) { f.msg = { tipo: 'erro', texto: 'Informe uma quantidade inteira maior que zero.' }; return renderFolha(); }
+  if (q > s) { f.msg = { tipo: 'erro', texto: 'A quantidade passa do saldo do lote (' + inteiro(s) + ').' }; return renderFolha(); }
+  if (!nome || nome.length > 80) { f.msg = { tipo: 'erro', texto: 'Informe o produto de destino.' }; return renderFolha(); }
+  const { F } = ENT.fb;
+  const quem = E.sessao.email;
+  const agora = new Date();
+  const cad = acharCadastro('produtos', nome);
+  const prod = cad || { id: refDoc('produtos').id, nome, unidade: f.unidade, novo: true };
+  f.salvando = true; f.msg = null; renderFolha();
+  let novo = null;
+  try {
+    const estado = await gravarAtomico(async (ler) => {
+      const so = await ler(refDoc('lotes', l.codigo));
+      const atual = so.exists() ? so.data() : l;
+      const saldo = saldoLote(atual);
+      if (q > saldo) throw new Error('O saldo do lote mudou: agora é ' + inteiro(saldo) + '. Nada foi gravado.');
+      const codigo = await codigoLivre(ler, true, new Set());
+      novo = {
+        codigo, cargaId: l.cargaId, dataChegada: l.dataChegada,
+        produtorId: l.produtorId, produtorNome: l.produtorNome, produtorApelido: l.produtorApelido,
+        origemId: l.origemId, origemNome: l.origemNome, origemApelido: l.origemApelido,
+        produtoId: prod.id, produtoNome: prod.nome, unidade: f.unidade,
+        qtdEntrada: q, qtdEntregue: 0, qtdReclassificada: 0, loteOrigem: l.codigo, reclassificado: true, criadoPor: quem
+      };
+      const ops = [];
+      if (prod.novo) ops.push({ tipo: 'set', ref: refDoc('produtos', prod.id), dados: { nome: prod.nome, unidade: prod.unidade, ativo: true, criadoEm: F.serverTimestamp(), criadoPor: quem } });
+      ops.push({ tipo: 'update', ref: refDoc('lotes', l.codigo), dados: { qtdReclassificada: F.increment(q) } });
+      ops.push({ tipo: 'set', ref: refDoc('lotes', codigo), dados: Object.assign({}, novo, { criadoEm: F.serverTimestamp() }) });
+      ops.push({ tipo: 'set', ref: refDoc('movimentos'), dados: { tipo: 'reclassificacao', lote: l.codigo, loteDestino: codigo, de: l.produtoNome, para: prod.nome, quantidade: q, motivo: String(f.motivo || '').trim(), em: F.serverTimestamp(), por: quem } });
+      return ops;
+    });
+    if (prod.novo) { ENTD.cad.produtos.push({ id: prod.id, nome: prod.nome, unidade: prod.unidade, ativo: true, criadoEm: agora, criadoPor: quem }); ENTD.cad.produtos = ordenarNomes(ENTD.cad.produtos); }
+    l.qtdReclassificada = (Number(l.qtdReclassificada) || 0) + q;
+    ENTD.lotes.set(novo.codigo, Object.assign({ id: novo.codigo, criadoEm: agora }, novo));
+    f.salvando = false;
+    f.feito = novo;
+    f.msg = estado === 'pendente' ? { tipo: 'pendente', texto: 'Guardado neste aparelho (sem internet). Será enviado ao banco quando a conexão voltar.' } : { tipo: 'ok', texto: 'Reclassificação gravada.' };
+    renderTelaEntregas();
+  } catch (e) {
+    f.salvando = false;
+    f.msg = { tipo: 'erro', texto: mensagemGravacao(e) };
+  }
+  renderFolha();
+}
+function folhaCorrigir(f) {
+  const l = ENTD.lotes.get(f.codigo);
+  const min = (Number(l.qtdEntregue) || 0) + (Number(l.qtdReclassificada) || 0);
+  let h = cabFolha('Corrigir quantidade de entrada', 'Lote ' + esc(l.codigo) + ' · ' + esc(l.produtoNome) + ' · entrada atual ' + inteiro(l.qtdEntrada) + ' ' + esc(l.unidade));
+  h += '<label class="campo"><span>Nova quantidade de entrada</span><input type="text" inputmode="numeric" pattern="[0-9]*" data-fo="qtd" value="' + esc(f.qtd) + '" data-foco></label>' +
+    '<p class="ajuda">Mínimo: ' + inteiro(min) + ' (entregue ' + inteiro(l.qtdEntregue) + ' + reclassificado ' + inteiro(l.qtdReclassificada) + ').</p>' +
+    '<label class="campo"><span>Motivo (obrigatório)</span><input type="text" data-fo="motivo" value="' + esc(f.motivo) + '" maxlength="200" placeholder="Ex.: contagem conferida na descarga"></label>';
+  h += msgFolha(f) + '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button><button class="btn" type="button" data-ent-ok-corrigir' + (f.salvando ? ' disabled' : '') + '>' +
+    (f.salvando ? '<span class="giro mini"></span>Gravando…' : icone('i-floppy-disk') + 'Corrigir') + '</button></div>';
+  return h;
+}
+async function confirmarCorrigir() {
+  const f = ENTD.folha;
+  const l = ENTD.lotes.get(f.codigo);
+  const q = inteiroValido(f.qtd);
+  const motivo = String(f.motivo || '').trim();
+  const min = (Number(l.qtdEntregue) || 0) + (Number(l.qtdReclassificada) || 0);
+  if (q === null) { f.msg = { tipo: 'erro', texto: 'Informe a quantidade (número inteiro).' }; return renderFolha(); }
+  if (q < min) { f.msg = { tipo: 'erro', texto: 'A entrada não pode ficar abaixo de ' + inteiro(min) + ' (entregue + reclassificado).' }; return renderFolha(); }
+  if (q === Number(l.qtdEntrada)) { f.msg = { tipo: 'erro', texto: 'A quantidade é igual à atual.' }; return renderFolha(); }
+  if (motivo.length < 3) { f.msg = { tipo: 'erro', texto: 'Escreva o motivo da correção.' }; return renderFolha(); }
+  const { F } = ENT.fb;
+  const quem = E.sessao.email;
+  f.salvando = true; f.msg = null; renderFolha();
+  try {
+    let antigo = Number(l.qtdEntrada) || 0;
+    const estado = await gravarAtomico(async (ler) => {
+      const so = await ler(refDoc('lotes', l.codigo));
+      const atual = so.exists() ? so.data() : l;
+      const m2 = (Number(atual.qtdEntregue) || 0) + (Number(atual.qtdReclassificada) || 0);
+      if (q < m2) throw new Error('O lote mudou: o mínimo agora é ' + inteiro(m2) + '. Nada foi gravado.');
+      antigo = Number(atual.qtdEntrada) || 0;
+      return [
+        { tipo: 'update', ref: refDoc('lotes', l.codigo), dados: { qtdEntrada: q } },
+        { tipo: 'set', ref: refDoc('movimentos'), dados: { tipo: 'correcao_quantidade', lote: l.codigo, loteDestino: null, de: antigo, para: q, quantidade: q - antigo, motivo, em: F.serverTimestamp(), por: quem } }
+      ];
+    });
+    l.qtdEntrada = q;
+    fecharFolha();
+    avisoEntregas(estado === 'pendente' ? 'pendente' : 'ok', 'Lote ' + l.codigo + ': entrada corrigida de ' + inteiro(antigo) + ' para ' + inteiro(q) + '.' + (estado === 'pendente' ? ' Guardado neste aparelho; será enviado quando a internet voltar.' : ''));
+    renderTelaEntregas();
+  } catch (e) {
+    f.salvando = false;
+    f.msg = { tipo: 'erro', texto: mensagemGravacao(e) };
+    renderFolha();
+  }
+}
+
+/* ----- Etiquetas: pré-visualização, impressão pelo navegador e ZPL ----- */
+function dadosEtiqueta(l) {
+  return { codigo: l.codigo, produto: l.produtoNome, referencia: referenciaLote(l) };
+}
+function abrirEtiquetas(codigos, cargaId) {
+  const qtd = {};
+  for (const c of codigos) { const l = ENTD.lotes.get(c); if (l) qtd[c] = Math.max(0, saldoLote(l)); }
+  fecharFolha();
+  const cid = cargaId || (ENTD.lotes.get(codigos[0]) || {}).cargaId || null;
+  ENTD.vista = { tipo: 'etiquetas', cargaId: cid, codigos, qtd, voltar: cid ? { tipo: 'detalhe', cargaId: cid } : { tipo: 'lista' } };
+  renderTelaEntregas();
+  window.scrollTo(0, 0);
+}
+function itensEtiquetas() {
+  const v = ENTD.vista;
+  return v.codigos.map((c) => ({ lote: ENTD.lotes.get(c), qtd: Math.max(0, Math.min(5000, Number(v.qtd[c]) || 0)) })).filter((x) => x.lote);
+}
+function zplDosItens() {
+  const et = cfgEntregas().etiqueta;
+  return itensEtiquetas().filter((x) => x.qtd > 0).map((x) => zplEtiqueta(et, dadosEtiqueta(x.lote), x.qtd)).join('');
+}
+function renderEtiquetas(box) {
+  const v = ENTD.vista;
+  const et = cfgEntregas().etiqueta;
+  const itens = itensEtiquetas();
+  const total = itens.reduce((s, x) => s + x.qtd, 0);
+  let h = cabecalhoTela(box, 'Etiquetas', itens.length === 1 ? 'Lote ' + esc(itens[0].lote.codigo) : itens.length + ' lotes da carga',
+    '<div class="controles"><button class="btn sec" type="button" data-ent-voltar>' + icone('i-arrow-left') + 'Voltar</button></div>');
+  h += '<p class="ajuda">Etiqueta de ' + et.larguraMm + ' × ' + et.alturaMm + ' mm. A quantidade começa no saldo do lote. Para imprimir pelo navegador, escolha a impressora de etiquetas e o tamanho de papel ' + et.larguraMm + ' × ' + et.alturaMm + ' mm, sem margens.</p>';
+  for (const x of itens) {
+    const L = layoutEtiqueta(et, dadosEtiqueta(x.lote));
+    h += '<div class="cartao cartao-etq" data-etq="' + esc(x.lote.codigo) + '"><div class="cab"><h3>' + esc(x.lote.produtoNome) + ' <span class="codigo-lote">' + esc(x.lote.codigo) + '</span></h3><small>saldo ' + inteiro(saldoLote(x.lote)) + ' ' + esc(x.lote.unidade) + '</small></div>' +
+      '<div class="etq-linha"><div class="etq-previa" style="--etq-proporcao:' + (et.larguraMm / et.alturaMm) + '">' + svgEtiqueta(et, dadosEtiqueta(x.lote)) + '</div>' +
+      '<label class="campo etq-qtd"><span>Quantidade de etiquetas</span><input type="text" inputmode="numeric" pattern="[0-9]*" data-etq-qtd="' + esc(x.lote.codigo) + '" value="' + x.qtd + '"></label></div>' +
+      (L.cabe ? '' : '<div class="aviso erro">' + icone('i-warning') + '<div>O código não cabe nesta largura de etiqueta. Aumente a largura em Configurações › Entregas.</div></div>') + '</div>';
+  }
+  h += '<div class="cartao"><div class="cab"><h3>ZPL (impressoras Zebra e compatíveis)</h3><small>' + et.dpi + ' dpi · o envio direto à impressora fica para uma próxima etapa.</small></div>' +
+    '<textarea class="zpl" id="ent-zpl" readonly rows="6" aria-label="Código ZPL das etiquetas">' + esc(zplDosItens()) + '</textarea>' +
+    '<div class="botoes-inline"><button class="btn sec" type="button" data-ent-baixar-zpl>' + icone('i-download-simple') + 'Baixar ZPL</button>' +
+    '<button class="btn sec" type="button" data-ent-copiar-zpl>' + icone('i-copy') + 'Copiar ZPL</button></div></div>';
+  h += '<div class="barra-acoes"><div class="barra-total"><span>Total</span><b id="etq-total">' + inteiro(total) + '</b><span>etiqueta(s)</span></div>' +
+    '<button class="btn" type="button" data-ent-imprimir' + (total ? '' : ' disabled') + '>' + icone('i-printer') + 'Imprimir</button></div>';
+  box.innerHTML = h;
+}
+function atualizarTotaisEtiquetas() {
+  const total = itensEtiquetas().reduce((s, x) => s + x.qtd, 0);
+  const t = document.getElementById('etq-total');
+  if (t) t.textContent = inteiro(total);
+  const b = document.querySelector('[data-ent-imprimir]');
+  if (b) b.disabled = !total;
+  const z = document.getElementById('ent-zpl');
+  if (z) z.value = zplDosItens();
+}
+// Monta as páginas de impressão (uma etiqueta por página, @page do tamanho da etiqueta) e abre a
+// impressão do navegador. Cada etiqueta é desenhada uma vez (<g>) e repetida com <use>.
+const MAX_ETIQUETAS_IMPRESSAO = 3000;
+function imprimirEtiquetas() {
+  const et = cfgEntregas().etiqueta;
+  const itens = itensEtiquetas().filter((x) => x.qtd > 0);
+  const total = itens.reduce((s, x) => s + x.qtd, 0);
+  if (!total) return;
+  if (total > MAX_ETIQUETAS_IMPRESSAO) { avisoEntregas('erro', 'No máximo ' + inteiro(MAX_ETIQUETAS_IMPRESSAO) + ' etiquetas por impressão. Divida em partes.'); return; }
+  let defs = '', paginas = '';
+  itens.forEach((x, i) => {
+    defs += svgEtiqueta(et, dadosEtiqueta(x.lote), { grupo: 'etq-imp-' + i });
+    const pg = '<div class="pg-etq"><svg viewBox="0 0 ' + et.larguraMm + ' ' + et.alturaMm + '" width="' + et.larguraMm + 'mm" height="' + et.alturaMm + 'mm"><use href="#etq-imp-' + i + '"/></svg></div>';
+    paginas += pg.repeat(x.qtd);
+  });
+  document.getElementById('estilo-impressao').textContent = '@page{size:' + et.larguraMm + 'mm ' + et.alturaMm + 'mm;margin:0}' +
+    '.pg-etq{width:' + et.larguraMm + 'mm;height:' + et.alturaMm + 'mm}';
+  document.getElementById('impressao').innerHTML = '<svg class="defs-etq" width="0" height="0" aria-hidden="true"><defs>' + defs + '</defs></svg>' + paginas;
+  document.body.classList.add('imprimindo');
+  window.print();
+}
+function limparImpressao() {
+  document.body.classList.remove('imprimindo');
+  document.getElementById('impressao').innerHTML = '';
+  document.getElementById('estilo-impressao').textContent = '';
+}
+function nomeArquivoZpl() {
+  const v = ENTD.vista;
+  const c = ENTD.cargas.find((x) => x.id === v.cargaId);
+  return 'etiquetas-' + (v.codigos.length === 1 ? v.codigos[0] : c ? c.dataChegada + '-' + c.produtorApelido + c.origemApelido : 'lotes') + '.zpl';
+}
+function baixarZpl() {
+  const z = zplDosItens();
+  if (!z) return avisoEntregas('erro', 'Nenhuma etiqueta para gerar (quantidades zeradas).');
+  const url = URL.createObjectURL(new Blob([z], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeArquivoZpl();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function copiarZpl() {
+  const z = zplDosItens();
+  try {
+    await navigator.clipboard.writeText(z);
+    avisoEntregas('ok', 'ZPL copiado.');
+  } catch (_) {
+    const t = document.getElementById('ent-zpl');
+    if (t) { t.focus(); t.select(); }
+    avisoEntregas('erro', 'Não foi possível copiar automaticamente: o texto ficou selecionado; copie com o menu do aparelho.');
+  }
+}
+
+/* ----- Cadastros ----- */
+function renderCadastros() {
+  const box = document.getElementById('painel-entregas-cadastros');
+  if (telaSemDados(box, 'Cadastros', 'Origens, produtores e produtos usados nas cargas.')) return;
+  const col = COLECOES_CADASTRO.find((c) => c.id === ENTD.cadAba) || COLECOES_CADASTRO[0];
+  let h = cabecalhoTela(box, 'Cadastros', 'Origens, produtores e produtos usados nas cargas. Não há exclusão: desative o que não for mais usado.');
+  h += '<div class="segmentos" role="tablist" aria-label="Tipo de cadastro">' + COLECOES_CADASTRO.map((c) =>
+    '<button class="segmento' + (c.id === col.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (c.id === col.id) + '" data-ent-cad-aba="' + c.id + '">' + icone(c.icone) + '<span>' + c.nome + '</span><span class="cont">' + ENTD.cad[c.id].length + '</span></button>').join('') + '</div>';
+  h += '<div class="barra-busca"><div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass"/></svg><input type="search" id="ent-cad-busca" placeholder="Buscar ' + col.nome.toLowerCase() + '" value="' + esc(ENTD.cadBusca) + '" aria-label="Buscar ' + col.nome.toLowerCase() + '" autocomplete="off"></div>' +
+    '<button class="btn" type="button" data-ent-cad-novo>' + icone('i-plus') + 'Nov' + col.artigo + ' ' + col.singular + '</button></div>';
+  h += '<div id="ent-cad-lista">' + listaCadastroHtml(col) + '</div>';
+  box.innerHTML = h;
+}
+function listaCadastroHtml(col) {
+  const q = chaveNome(ENTD.cadBusca);
+  const itens = ENTD.cad[col.id].filter((x) => !q || chaveNome(x.nome).includes(q) || (x.apelido && x.apelido === q));
+  if (!ENTD.cad[col.id].length) return '<div class="vazio"><div class="icone">' + icone(col.icone) + '</div><h3>Nenhum cadastro</h3><p>Os nomes também são cadastrados na hora, ao salvar uma carga.</p></div>';
+  if (!itens.length) return '<p class="fornecedores">Nada encontrado.</p>';
+  let h = '<div class="tabela-wrap wrap-cartoes"><table class="tabela tabela-cartoes" id="tab-cad-' + col.id + '"><thead><tr><th>Nome</th><th>' + (col.apelido ? 'Apelido' : 'Unidade') + '</th><th>Situação</th><th>Ações</th></tr></thead><tbody>';
+  for (const x of itens) {
+    const ativo = x.ativo !== false;
+    h += '<tr data-cad="' + esc(x.id) + '"' + (ativo ? '' : ' class="inativo"') + '><td data-rot="Nome" class="cel-titulo quebra">' + esc(x.nome) + '</td>' +
+      '<td data-rot="' + (col.apelido ? 'Apelido' : 'Unidade') + '"><span class="tag">' + esc(col.apelido ? x.apelido : x.unidade) + '</span></td>' +
+      '<td data-rot="Situação">' + (ativo ? '<span class="pos">Ativo</span>' : '<span class="aten">Inativo</span>') + '</td>' +
+      '<td class="cel-acoes"><div class="acoes-lote"><button class="btn sec btn-sm" type="button" data-ent-cad-editar="' + esc(x.id) + '">' + icone('i-pencil-simple') + 'Editar</button>' +
+      '<button class="btn sec btn-sm" type="button" data-ent-cad-ativo="' + esc(x.id) + '">' + icone(ativo ? 'i-eye-slash' : 'i-eye') + (ativo ? 'Desativar' : 'Ativar') + '</button></div></td></tr>';
+  }
+  return h + '</tbody></table></div>';
+}
+function folhaCadastro(f) {
+  const col = COLECOES_CADASTRO.find((c) => c.id === f.col);
+  const un = cfgEntregas().unidades;
+  let h = cabFolha(f.id ? 'Editar ' + col.singular : 'Nov' + col.artigo + ' ' + col.singular, f.id ? 'A alteração vale para as próximas cargas; as já registradas guardam o nome da época.' : '');
+  h += '<label class="campo"><span>Nome</span><input type="text" data-fo="nome" value="' + esc(f.nome) + '" maxlength="80" autocomplete="off" data-foco></label>';
+  if (col.apelido) h += '<label class="campo"><span>Apelido (2 caracteres, vai na referência da etiqueta)</span><input type="text" data-fo="apelido" value="' + esc(f.apelido) + '" maxlength="2" autocapitalize="characters" style="max-width:120px"></label>';
+  else h += '<label class="campo"><span>Unidade</span><select data-fo="unidade">' + un.map((u) => '<option' + (u === f.unidade ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + (un.includes(f.unidade) ? '' : '<option selected>' + esc(f.unidade) + '</option>') + '</select></label>';
+  if (f.id) h += '<label class="interruptor"><input type="checkbox" data-fo="ativo"' + (f.ativo ? ' checked' : '') + '><span class="trilha"></span><span class="rot-int">Ativo (aparece nas sugestões)</span></label>';
+  h += msgFolha(f) + '<div class="folha-acoes"><button class="btn sec" type="button" data-folha-fechar>Cancelar</button><button class="btn" type="button" data-ent-ok-cad' + (f.salvando ? ' disabled' : '') + '>' +
+    (f.salvando ? '<span class="giro mini"></span>Gravando…' : icone('i-floppy-disk') + 'Salvar') + '</button></div>';
+  return h;
+}
+async function gravarCadastro(colId, id, dados, novo) {
+  const { F } = ENT.fb;
+  const quem = E.sessao.email;
+  const r = id ? refDoc(colId, id) : refDoc(colId);
+  const corpo = novo ? Object.assign({}, dados, { criadoEm: F.serverTimestamp(), criadoPor: quem }) : Object.assign({}, dados, { atualizadoEm: F.serverTimestamp(), atualizadoPor: quem });
+  const p = novo ? F.setDoc(r, corpo) : F.updateDoc(r, corpo);
+  const estado = await acompanharGravacao(p);
+  const loc = ENTD.cad[colId];
+  const i = loc.findIndex((x) => x.id === r.id);
+  const meta = novo ? { criadoEm: new Date(), criadoPor: quem } : { atualizadoEm: new Date(), atualizadoPor: quem };
+  if (i >= 0) loc[i] = Object.assign({}, loc[i], dados, meta); else loc.push(Object.assign({ id: r.id }, dados, meta));
+  ENTD.cad[colId] = ordenarNomes(loc);
+  return estado;
+}
+async function confirmarCadastro() {
+  const f = ENTD.folha;
+  const col = COLECOES_CADASTRO.find((c) => c.id === f.col);
+  const nome = String(f.nome || '').trim().replace(/\s+/g, ' ');
+  if (!nome || nome.length > 80) { f.msg = { tipo: 'erro', texto: 'Informe o nome (até 80 caracteres).' }; return renderFolha(); }
+  const outro = ENTD.cad[col.id].find((x) => chaveNome(x.nome) === chaveNome(nome) && x.id !== f.id);
+  if (outro) { f.msg = { tipo: 'erro', texto: 'Já existe ' + col.artigo + ' ' + col.singular + ' com esse nome' + (outro.ativo === false ? ' (inativ' + col.artigo + ').' : '.') }; return renderFolha(); }
+  const dados = { nome, ativo: f.id ? !!f.ativo : true };
+  if (col.apelido) {
+    const ap = limparApelido(f.apelido);
+    if (!/^[A-Z0-9]{2}$/.test(ap)) { f.msg = { tipo: 'erro', texto: 'O apelido precisa de 2 letras ou números.' }; return renderFolha(); }
+    dados.apelido = ap;
+  } else dados.unidade = f.unidade;
+  f.salvando = true; f.msg = null; renderFolha();
+  try {
+    const estado = await gravarCadastro(col.id, f.id, dados, !f.id);
+    fecharFolha();
+    avisoEntregas(estado === 'pendente' ? 'pendente' : 'ok', col.singular.charAt(0).toUpperCase() + col.singular.slice(1) + ' "' + nome + '" ' + (f.id ? 'atualizad' : 'cadastrad') + col.artigo + '.' + (estado === 'pendente' ? ' Guardado neste aparelho; será enviado quando a internet voltar.' : ''));
+    renderTelaEntregas();
+  } catch (e) {
+    f.salvando = false;
+    f.msg = { tipo: 'erro', texto: mensagemGravacao(e) };
+    renderFolha();
+  }
+}
+async function alternarAtivoCadastro(id) {
+  const col = COLECOES_CADASTRO.find((c) => c.id === ENTD.cadAba);
+  const x = ENTD.cad[col.id].find((y) => y.id === id);
+  if (!x) return;
+  try {
+    const ativo = x.ativo === false;
+    const estado = await gravarCadastro(col.id, id, { ativo }, false);
+    avisoEntregas(estado === 'pendente' ? 'pendente' : 'ok', '"' + x.nome + '" ' + (ativo ? 'ativad' : 'desativad') + col.artigo + '.' + (estado === 'pendente' ? ' Guardado neste aparelho.' : ''));
+  } catch (e) {
+    avisoEntregas('erro', mensagemGravacao(e));
+  }
+  renderTelaEntregas();
+}
+
+/* ----- Eventos (delegação, registrados uma vez) ----- */
+function ligarEventosEntregasTelas() {
+  const cargas = document.getElementById('painel-entregas-cargas');
+  const cads = document.getElementById('painel-entregas-cadastros');
+  const comuns = (b) => {
+    const d = b.dataset;
+    if (d.entFecharAviso !== undefined) { avisoEntregas(null, ''); return true; }
+    if (d.entReconectar !== undefined) { conectarEntregas(true); return true; }
+    if (d.entRecarregar !== undefined) { ENTD.aviso = null; recarregarEntregas(); renderTelaEntregas(); return true; }
+    return false;
+  };
+  cargas.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) {
+      const tr = ev.target.closest('tr[data-ent-carga]');
+      if (tr) abrirCarga(tr.dataset.entCarga);
+      return;
+    }
+    if (b.disabled || comuns(b)) return;
+    const d = b.dataset;
+    if (d.entNovaCarga !== undefined) { ENTD.aviso = null; ENTD.form = ENTD.form || novoFormCarga(); ENTD.vista = { tipo: 'nova' }; renderTelaEntregas(); window.scrollTo(0, 0); }
+    else if (d.entVoltar !== undefined) { ENTD.aviso = null; ENTD.vista = ENTD.vista.tipo === 'etiquetas' && ENTD.vista.voltar ? ENTD.vista.voltar : { tipo: 'lista' }; renderTelaEntregas(); window.scrollTo(0, 0); }
+    else if (d.entCarga) abrirCarga(d.entCarga);
+    else if (d.entMais !== undefined) carregarMaisCargas();
+    else if (d.lcAdicionar !== undefined) {
+      const un = cfgEntregas().unidades;
+      ENTD.form.linhas.push({ produto: '', unidade: un.includes('CX') ? 'CX' : un[0], qtd: '' });
+      redesenharLinhas();
+      const ins = document.querySelectorAll('#nc-linhas [data-lc="produto"]');
+      if (ins.length) ins[ins.length - 1].focus();
+    } else if (d.lcRemover !== undefined) { ENTD.form.linhas.splice(+d.lcRemover, 1); ENTD.form.erros = {}; redesenharLinhas(); }
+    else if (d.entEtqCarga !== undefined) {
+      const ls = lotesDaCarga(ENTD.vista.cargaId);
+      const comSaldo = ls.filter((l) => saldoLote(l) > 0);
+      abrirEtiquetas((comSaldo.length ? comSaldo : ls).map((l) => l.codigo), ENTD.vista.cargaId);
+    }
+    else if (d.entEtq) abrirEtiquetas([d.entEtq], null);
+    else if (d.entReclass) { const l = ENTD.lotes.get(d.entReclass); abrirFolha({ tipo: 'reclassificar', codigo: d.entReclass, qtd: '', produto: '', unidade: l.unidade, motivo: '' }); }
+    else if (d.entCorrigir) { const l = ENTD.lotes.get(d.entCorrigir); abrirFolha({ tipo: 'corrigir', codigo: d.entCorrigir, qtd: String(l.qtdEntrada), motivo: '' }); }
+    else if (d.entImprimir !== undefined) imprimirEtiquetas();
+    else if (d.entBaixarZpl !== undefined) baixarZpl();
+    else if (d.entCopiarZpl !== undefined) copiarZpl();
+  });
+  cargas.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target.matches('#form-nova-carga input') && ev.target.type !== 'submit') ev.preventDefault();
+  });
+  cargas.addEventListener('submit', (ev) => {
+    if (ev.target.id === 'form-nova-carga') { ev.preventDefault(); salvarNovaCarga(false); }
+  });
+  cargas.addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (t.id === 'ent-busca') { ENTD.busca = t.value; const l = document.getElementById('ent-lista-cargas'); if (l) l.innerHTML = listaCargasHtml(); return; }
+    if (t.dataset.etqQtd) { const q = inteiroValido(t.value); ENTD.vista.qtd[t.dataset.etqQtd] = q === null ? 0 : q; atualizarTotaisEtiquetas(); return; }
+    const f = ENTD.form;
+    if (!f) return;
+    if (t.dataset.nc) {
+      const k = t.dataset.nc;
+      if (k === 'produtorApelido' || k === 'origemApelido') {
+        t.value = limparApelido(t.value);
+        f[k] = t.value;
+        f.apelidoManual[k === 'produtorApelido' ? 'produtor' : 'origem'] = !!t.value;
+        return;
+      }
+      f[k] = t.value;
+      if (k === 'produtor' || k === 'origem') atualizarApelidoForm(k);
+      return;
+    }
+    if (t.dataset.lc) {
+      const l = f.linhas[+t.dataset.i];
+      l[t.dataset.lc] = t.value;
+      if (t.dataset.lc === 'produto') {
+        const cad = acharCadastro('produtos', t.value);
+        if (cad && cad.unidade) {
+          l.unidade = cad.unidade;
+          const sel = document.querySelector('#nc-linhas select[data-i="' + t.dataset.i + '"]');
+          if (sel) { if (![...sel.options].some((o) => o.value === cad.unidade)) sel.add(new Option(cad.unidade, cad.unidade)); sel.value = cad.unidade; }
+        }
+      }
+      if (t.dataset.lc === 'qtd') atualizarTotaisForm();
+    }
+  });
+  cargas.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (ENTD.form && t.dataset.lc === 'unidade') ENTD.form.linhas[+t.dataset.i].unidade = t.value;
+    if (ENTD.form && t.dataset.nc === 'data') ENTD.form.data = t.value;
+  });
+  cads.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled || comuns(b)) return;
+    const d = b.dataset;
+    if (d.entCadAba) { ENTD.cadAba = d.entCadAba; ENTD.cadBusca = ''; renderTelaEntregas(); }
+    else if (d.entCadNovo !== undefined) {
+      const un = cfgEntregas().unidades;
+      abrirFolha({ tipo: 'cadastro', col: ENTD.cadAba, id: null, nome: '', apelido: '', unidade: un.includes('CX') ? 'CX' : un[0], ativo: true });
+    } else if (d.entCadEditar) {
+      const x = ENTD.cad[ENTD.cadAba].find((y) => y.id === d.entCadEditar);
+      if (x) abrirFolha({ tipo: 'cadastro', col: ENTD.cadAba, id: x.id, nome: x.nome, apelido: x.apelido || '', unidade: x.unidade || '', ativo: x.ativo !== false });
+    } else if (d.entCadAtivo) alternarAtivoCadastro(d.entCadAtivo);
+  });
+  cads.addEventListener('input', (ev) => {
+    if (ev.target.id === 'ent-cad-busca') {
+      ENTD.cadBusca = ev.target.value;
+      const l = document.getElementById('ent-cad-lista');
+      if (l) l.innerHTML = listaCadastroHtml(COLECOES_CADASTRO.find((c) => c.id === ENTD.cadAba));
+    }
+  });
+  // Folha (janela sobreposta)
+  const folha = document.getElementById('folha');
+  folha.addEventListener('click', (ev) => {
+    if (ev.target === folha) return fecharFolha();
+    const b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.folhaFechar !== undefined) fecharFolha();
+    else if (d.entConfirmarNovos !== undefined) salvarNovaCarga(true);
+    else if (d.entOkReclass !== undefined) confirmarReclassificar();
+    else if (d.entOkCorrigir !== undefined) confirmarCorrigir();
+    else if (d.entOkCad !== undefined) confirmarCadastro();
+    else if (d.entEtq) abrirEtiquetas([d.entEtq], null);
+  });
+  folha.addEventListener('input', (ev) => {
+    const t = ev.target;
+    const f = ENTD.folha;
+    if (!f || !t.dataset.fo) return;
+    if (t.dataset.fo === 'apelido') t.value = limparApelido(t.value);
+    f[t.dataset.fo] = t.type === 'checkbox' ? t.checked : t.value;
+    if (f.tipo === 'reclassificar' && t.dataset.fo === 'produto') {
+      const cad = acharCadastro('produtos', t.value);
+      const dica = folha.querySelector('[data-fo-dica]');
+      if (dica) dica.textContent = String(t.value || '').trim() ? (cad ? 'Produto cadastrado.' : 'Produto novo: será cadastrado ao confirmar.') : '';
+      if (cad && cad.unidade) { f.unidade = cad.unidade; const sel = folha.querySelector('select[data-fo="unidade"]'); if (sel) sel.value = cad.unidade; }
+    }
+  });
+  folha.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (ENTD.folha && t.dataset.fo) ENTD.folha[t.dataset.fo] = t.type === 'checkbox' ? t.checked : t.value;
+  });
+  folha.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { ev.stopPropagation(); fecharFolha(); }
+    else if (ev.key === 'Enter' && ev.target.matches('input:not([type=checkbox])')) {
+      ev.preventDefault();
+      const ok = folha.querySelector('[data-ent-ok-reclass],[data-ent-ok-corrigir],[data-ent-ok-cad],[data-ent-confirmar-novos]');
+      if (ok && !ok.disabled) ok.click();
+    }
+  });
+  window.addEventListener('afterprint', limparImpressao);
+}
+function abrirCarga(id) {
+  ENTD.aviso = null;
+  ENTD.vista = { tipo: 'detalhe', cargaId: id };
+  renderTelaEntregas();
+  window.scrollTo(0, 0);
+  carregarLotesDaCarga(id);
+}
+
 /* =========================================================================
    Navegação entre abas
    ========================================================================= */
 /* Registro de módulos: fonte única do menu lateral, da subnavegação, das rotas e dos títulos.
    Para acrescentar um módulo: uma entrada aqui + o <section class="modulo" data-modulo="…"> com
-   seus painéis no HTML + o render da(s) tela(s) em renderAbaAtiva(). */
+   seus painéis no HTML + o render da(s) tela(s) em renderAbaAtiva().
+   Tela: {id, nome, icone, painel?, papeis?}. painel = id do painel (padrão: o próprio id);
+   papeis = papéis que veem a tela (ausente = todos os que veem o módulo). telaPadrao = tela aberta
+   pela rota do módulo sozinha (se permitida; senão a 1ª permitida). Telas em ordem alfabética do nome
+   quando não houver ordem de uso (Entregas). */
 const MODULOS = [
   {
     id: 'dashboard', nome: 'Dashboard', grupo: 'Módulos', icone: 'i-chart-bar',
@@ -2935,7 +4507,14 @@ const MODULOS = [
       { id: 'custos', nome: 'Custos', icone: 'i-coins' }
     ]
   },
-  { id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', painel: 'entregas-situacao', conferente: true },
+  {
+    id: 'entregas', nome: 'Entregas', grupo: 'Módulos', icone: 'i-truck', conferente: true, telaPadrao: 'cargas',
+    telas: [
+      { id: 'cadastros', nome: 'Cadastros', icone: 'i-address-book', painel: 'entregas-cadastros', papeis: ['admin', 'usuario'] },
+      { id: 'cargas', nome: 'Cargas', icone: 'i-package', painel: 'entregas-cargas', papeis: ['admin', 'usuario'] },
+      { id: 'situacao', nome: 'Situação', icone: 'i-database', painel: 'entregas-situacao' }
+    ]
+  },
   { id: 'importar', nome: 'Importar dados', grupo: 'Sistema', icone: 'i-upload-simple', painel: 'dados' },
   { id: 'config', nome: 'Configurações', grupo: 'Sistema', icone: 'i-gear', painel: 'config', soAdmin: true }
 ];
@@ -2954,6 +4533,26 @@ function moduloPermitido(m) {
   if (m.soAdmin) return ehAdmin();
   return true;
 }
+// Papel em uso (no preview, administrador).
+function papelAtual() {
+  return E.preview ? 'admin' : (E.sessao.papel || 'usuario');
+}
+// Tela permitida: sem "papeis" = todos os que veem o módulo; com "papeis" = só esses papéis.
+function telaPermitida(t) {
+  return !t.papeis || t.papeis.includes(papelAtual());
+}
+function painelDaTela(t) {
+  return t.painel || t.id;
+}
+function telasPermitidas(m) {
+  return (m.telas || []).filter(telaPermitida);
+}
+// Tela aberta pela rota do módulo sozinha: telaPadrao (se permitida) ou a 1ª permitida.
+function telaInicial(m) {
+  const ts = telasPermitidas(m);
+  const p = ts.find((t) => t.id === m.telaPadrao);
+  return (p || ts[0] || m.telas[0]).id;
+}
 // Resolve uma rota ('dashboard/semana', 'importar', hash antigo…) em {modulo, tela, painel, hash}.
 function resolverRota(rota) {
   let r = String(rota || '').replace(/^#/, '');
@@ -2963,14 +4562,16 @@ function resolverRota(rota) {
   if (!mod || !moduloPermitido(mod)) {
     // Rota desconhecida ou sem permissão (ex.: usuário comum em #config) → primeira tela do 1º módulo
     // permitido (Dashboard › Semana; para o conferente, Entregas).
+    // Para o conferente, Entregas › Situação.
     const m0 = MODULOS.find(moduloPermitido) || MODULOS[0];
     if (!m0.telas) return { modulo: m0, tela: null, painel: m0.painel, hash: m0.id };
-    return { modulo: m0, tela: m0.telas[0].id, painel: m0.telas[0].id, hash: m0.id + '/' + m0.telas[0].id };
+    const t0 = m0.telas.find((t) => t.id === telaInicial(m0));
+    return { modulo: m0, tela: t0.id, painel: painelDaTela(t0), hash: m0.id + '/' + t0.id };
   }
   if (mod.telas) {
-    const valida = (t) => mod.telas.some((x) => x.id === t);
-    const tela = valida(idTela) ? idTela : (valida(E.ultimaTela[mod.id]) ? E.ultimaTela[mod.id] : mod.telas[0].id);
-    return { modulo: mod, tela, painel: tela, hash: mod.id + '/' + tela };
+    const valida = (id) => mod.telas.some((x) => x.id === id && telaPermitida(x));
+    const tela = valida(idTela) ? idTela : (valida(E.ultimaTela[mod.id]) ? E.ultimaTela[mod.id] : telaInicial(mod));
+    return { modulo: mod, tela, painel: painelDaTela(mod.telas.find((x) => x.id === tela)), hash: mod.id + '/' + tela };
   }
   return { modulo: mod, tela: null, painel: mod.painel, hash: mod.id };
 }
@@ -2989,9 +4590,20 @@ function desenharMenu() {
   for (const m of MODULOS) {
     if (!m.telas) continue;
     const sub = document.querySelector('[data-subnav="' + m.id + '"]');
-    sub.innerHTML = m.telas.map((t) => '<button class="subnav-btn aba" type="button" role="tab" id="tab-' + t.id + '" data-tela="' + t.id + '" data-aba="' + t.id +
-      '" aria-controls="painel-' + t.id + '" aria-selected="false" tabindex="-1">' + icone(t.icone) + '<span>' + esc(t.nome) + '</span></button>').join('');
-    for (const t of m.telas) document.getElementById('painel-' + t.id).setAttribute('aria-labelledby', 'tab-' + t.id);
+    sub.innerHTML = m.telas.map((t) => '<button class="subnav-btn aba" type="button" role="tab" id="tab-' + painelDaTela(t) + '" data-tela="' + t.id + '" data-aba="' + painelDaTela(t) +
+      '" aria-controls="painel-' + painelDaTela(t) + '" aria-selected="false" tabindex="-1"' + (telaPermitida(t) ? '' : ' hidden') + '>' + icone(t.icone) + '<span>' + esc(t.nome) + '</span></button>').join('');
+    for (const t of m.telas) document.getElementById('painel-' + painelDaTela(t)).setAttribute('aria-labelledby', 'tab-' + painelDaTela(t));
+  }
+  atualizarTelasPermitidas();
+}
+// Esconde os botões de telas não permitidas ao papel (e a faixa inteira se sobrar 1 tela só).
+function atualizarTelasPermitidas() {
+  for (const m of MODULOS) {
+    if (!m.telas) continue;
+    const sub = document.querySelector('[data-subnav="' + m.id + '"]');
+    if (!sub) continue;
+    for (const t of m.telas) { const b = sub.querySelector('[data-tela="' + t.id + '"]'); if (b) b.hidden = !telaPermitida(t); }
+    sub.closest('.subnav-faixa').hidden = telasPermitidas(m).length < 2;
   }
 }
 
@@ -3008,7 +4620,7 @@ function irPara(rota) {
   document.getElementById('side-atual').textContent = '· ' + r.modulo.nome;
   for (const s of document.querySelectorAll('.modulo')) s.hidden = s.dataset.modulo !== r.modulo.id;
   for (const b of document.querySelectorAll('.subnav-btn')) {
-    const ativa = b.dataset.tela === r.tela;
+    const ativa = b.dataset.tela === r.tela && b.closest('[data-subnav]').dataset.subnav === r.modulo.id;
     b.classList.toggle('active', ativa);
     b.setAttribute('aria-selected', ativa ? 'true' : 'false');
     b.tabIndex = ativa ? 0 : -1;
@@ -3029,10 +4641,12 @@ function renderAbaAtiva() {
   else if (a === 'boletos') renderAguardando('painel-boletos', 'Boletos');
   else if (a === 'custos') renderAguardando('painel-custos', 'Custos');
   else if (a === 'config') renderConfig();
-  else if (a === 'entregas-situacao') {
-    renderEntregas();
-    // Conecta na primeira abertura; depois de erro, tenta de novo ao reabrir (servidor sem configuração: só pelo Reconectar).
-    if (ENT.estado === 'inicial' || ENT.estado === 'erro' || (ENT.estado === 'conectado' && ENT.sessaoGuardada && navigator.onLine)) conectarEntregas();
+  else if (a === 'entregas-situacao' || a === 'entregas-cargas' || a === 'entregas-cadastros') {
+    renderTelaEntregas();
+    // Toda abertura/recarregamento da página faz uma tentativa nova, inclusive depois de "não configurado";
+    // dentro da mesma abertura, "não configurado" só tenta de novo pelo Reconectar.
+    if (!E.preview && (!ENT.tentouNaAbertura || ENT.estado === 'inicial' || ENT.estado === 'erro' || (ENT.estado === 'conectado' && ENT.sessaoGuardada && navigator.onLine))) conectarEntregas();
+    else if (ENT.estado === 'conectado' && a !== 'entregas-situacao') garantirDadosEntregas();
   }
   E.sujo[a] = false;
 }
@@ -3086,7 +4700,7 @@ function ligarEventosGerais() {
     });
     // Setas esquerda/direita (e Home/End) trocam de tela, como num tablist.
     sub.addEventListener('keydown', (ev) => {
-      const bts = Array.from(sub.querySelectorAll('.subnav-btn'));
+      const bts = Array.from(sub.querySelectorAll('.subnav-btn')).filter((x) => !x.hidden);
       const i = bts.indexOf(document.activeElement);
       if (i < 0) return;
       let j = null;
@@ -3132,7 +4746,7 @@ async function api(caminho, opcoes) {
   if (t && o.auth !== false) h.Authorization = 'Bearer ' + t;
   let r;
   try {
-    r = await fetch(API_BASE + caminho, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined });
+    r = await fetch(API_BASE + caminho, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store' });
   } catch (_) {
     throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.');
   }
@@ -3146,6 +4760,7 @@ async function api(caminho, opcoes) {
     const e = new Error((j && (j.mensagem || j.erro)) || 'Erro ' + r.status + ' no servidor.');
     e.status = r.status;
     e.codigo = j && j.erro;
+    e.dados = j;
     throw e;
   }
   return j;

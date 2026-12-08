@@ -8,11 +8,56 @@ rules_version = '2';
 // com uid = "u_" + sha256(e-mail) e as claims { papel, email }.
 // O papel do usuário (admin | conferente | usuario) chega nas regras em request.auth.token.papel.
 //
-// Etapa 1 (base): só o documento de diagnóstico do botão "Testar conexão".
-// As coleções das próximas etapas (cargas, etiquetas, pedidos, bipagem) serão acrescentadas aqui,
-// usando request.auth.token.papel para decidir quem lê e quem grava.
+// Etapa 1: diagnostico/{uid} (botão "Testar conexão").
+// Etapa 2: cadastros (produtos, produtores, origens), cargas, lotes (id = código do lote) e movimentos.
+// Nada é excluído pelo painel: exclusão negada em todas as coleções.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+    function papel() {
+      return request.auth.token.papel;
+    }
+    // Leitura de Entregas: os três papéis.
+    function leitor() {
+      return autenticado() && papel() in ['admin', 'usuario', 'conferente'];
+    }
+    // Criação e alteração: administrador e usuário (o conferente só lê nesta etapa).
+    function editor() {
+      return autenticado() && papel() in ['admin', 'usuario'];
+    }
+    function texto(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+    function textoOpcional(v, max) {
+      return v == null || (v is string && v.size() <= max);
+    }
+    function apelido(v) {
+      return v is string && v.matches('^[A-Z0-9]{2}$');
+    }
+    function unidade(v) {
+      return v is string && v.matches('^[A-Z0-9]{1,6}$');
+    }
+    function data(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function inteiroNaoNegativo(v) {
+      return v is int && v >= 0;
+    }
+    function codigoLote(v) {
+      return v is string && v.matches('^[2-9A-HJ-NP-Z]{6}R?$');
+    }
+    // Criação registra quem e quando (horário do servidor).
+    function criacaoOk(d) {
+      return d.criadoEm == request.time && d.criadoPor == request.auth.token.email;
+    }
+    // Alteração registra quem e quando, e não mexe na criação.
+    function alteracaoOk(d) {
+      return d.atualizadoEm == request.time && d.atualizadoPor == request.auth.token.email
+        && d.criadoEm == resource.data.criadoEm && d.criadoPor == resource.data.criadoPor;
+    }
 
     // Padrão: nega tudo o que não estiver liberado explicitamente abaixo.
     match /{documento=**} {
@@ -22,6 +67,102 @@ service cloud.firestore {
     // diagnostico/{uid}: cada usuário lê e grava só o próprio documento de teste.
     match /diagnostico/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---------------- Cadastros ----------------
+    match /produtos/{id} {
+      function valido(d) {
+        return texto(d.nome, 80) && unidade(d.unidade) && d.ativo is bool;
+      }
+      allow read: if leitor();
+      allow create: if editor() && valido(request.resource.data) && criacaoOk(request.resource.data)
+        && request.resource.data.keys().hasOnly(['nome', 'unidade', 'ativo', 'criadoEm', 'criadoPor']);
+      allow update: if editor() && valido(request.resource.data) && alteracaoOk(request.resource.data)
+        && request.resource.data.keys().hasOnly(['nome', 'unidade', 'ativo', 'criadoEm', 'criadoPor', 'atualizadoEm', 'atualizadoPor']);
+      allow delete: if false;
+    }
+    match /produtores/{id} {
+      function valido(d) {
+        return texto(d.nome, 80) && apelido(d.apelido) && d.ativo is bool;
+      }
+      allow read: if leitor();
+      allow create: if editor() && valido(request.resource.data) && criacaoOk(request.resource.data)
+        && request.resource.data.keys().hasOnly(['nome', 'apelido', 'ativo', 'criadoEm', 'criadoPor']);
+      allow update: if editor() && valido(request.resource.data) && alteracaoOk(request.resource.data)
+        && request.resource.data.keys().hasOnly(['nome', 'apelido', 'ativo', 'criadoEm', 'criadoPor', 'atualizadoEm', 'atualizadoPor']);
+      allow delete: if false;
+    }
+    match /origens/{id} {
+      function valido(d) {
+        return texto(d.nome, 80) && apelido(d.apelido) && d.ativo is bool;
+      }
+      allow read: if leitor();
+      allow create: if editor() && valido(request.resource.data) && criacaoOk(request.resource.data)
+        && request.resource.data.keys().hasOnly(['nome', 'apelido', 'ativo', 'criadoEm', 'criadoPor']);
+      allow update: if editor() && valido(request.resource.data) && alteracaoOk(request.resource.data)
+        && request.resource.data.keys().hasOnly(['nome', 'apelido', 'ativo', 'criadoEm', 'criadoPor', 'atualizadoEm', 'atualizadoPor']);
+      allow delete: if false;
+    }
+
+    // ---------------- Cargas ----------------
+    // Criada uma vez; nesta etapa não há edição de carga.
+    match /cargas/{id} {
+      allow read: if leitor();
+      allow create: if editor() && criacaoOk(request.resource.data)
+        && data(request.resource.data.dataChegada)
+        && request.resource.data.produtorId is string && texto(request.resource.data.produtorNome, 80) && apelido(request.resource.data.produtorApelido)
+        && request.resource.data.origemId is string && texto(request.resource.data.origemNome, 80) && apelido(request.resource.data.origemApelido)
+        && textoOpcional(request.resource.data.numeroEntrada, 20)
+        && textoOpcional(request.resource.data.observacao, 300)
+        && request.resource.data.keys().hasOnly(['dataChegada', 'produtorId', 'produtorNome', 'produtorApelido', 'origemId', 'origemNome', 'origemApelido',
+             'numeroEntrada', 'observacao', 'criadoEm', 'criadoPor']);
+      allow update, delete: if false;
+    }
+
+    // ---------------- Lotes (id do documento = código do lote) ----------------
+    // Saldo = qtdEntrada − qtdEntregue − qtdReclassificada (nunca negativo).
+    match /lotes/{codigo} {
+      function saldoOk(d) {
+        return inteiroNaoNegativo(d.qtdEntrada) && inteiroNaoNegativo(d.qtdEntregue) && inteiroNaoNegativo(d.qtdReclassificada)
+          && d.qtdEntregue + d.qtdReclassificada <= d.qtdEntrada;
+      }
+      allow read: if leitor();
+      // Criação: código no formato (6 caracteres, +R no reclassificado), igual ao id; nada entregue nem
+      // reclassificado ainda; reclassificado ⇔ termina em R ⇔ tem lote de origem.
+      allow create: if editor() && criacaoOk(request.resource.data)
+        && codigoLote(codigo) && request.resource.data.codigo == codigo
+        && request.resource.data.cargaId is string && data(request.resource.data.dataChegada)
+        && request.resource.data.produtorId is string && texto(request.resource.data.produtorNome, 80) && apelido(request.resource.data.produtorApelido)
+        && request.resource.data.origemId is string && texto(request.resource.data.origemNome, 80) && apelido(request.resource.data.origemApelido)
+        && request.resource.data.produtoId is string && texto(request.resource.data.produtoNome, 80) && unidade(request.resource.data.unidade)
+        && saldoOk(request.resource.data) && request.resource.data.qtdEntregue == 0 && request.resource.data.qtdReclassificada == 0
+        && request.resource.data.reclassificado == (codigo.size() == 7)
+        && (request.resource.data.reclassificado ? codigoLote(request.resource.data.loteOrigem) : request.resource.data.loteOrigem == null)
+        && request.resource.data.keys().hasOnly(['codigo', 'cargaId', 'dataChegada', 'produtorId', 'produtorNome', 'produtorApelido',
+             'origemId', 'origemNome', 'origemApelido', 'produtoId', 'produtoNome', 'unidade',
+             'qtdEntrada', 'qtdEntregue', 'qtdReclassificada', 'loteOrigem', 'reclassificado', 'criadoEm', 'criadoPor']);
+      // Alteração: só as quantidades (correção da entrada e reclassificação), com saldo nunca negativo.
+      // Etapa 2: qtdEntregue não muda (a bipagem vem na etapa 3).
+      allow update: if editor()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdEntrada', 'qtdReclassificada'])
+        && saldoOk(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------------- Movimentos (trilha de auditoria: só criação) ----------------
+    match /movimentos/{id} {
+      allow read: if editor();
+      allow create: if editor()
+        && request.resource.data.tipo in ['correcao_quantidade', 'reclassificacao']
+        && codigoLote(request.resource.data.lote)
+        && (request.resource.data.tipo == 'reclassificacao' ? codigoLote(request.resource.data.loteDestino) : request.resource.data.loteDestino == null)
+        && request.resource.data.quantidade is int
+        && request.resource.data.motivo is string && request.resource.data.motivo.size() <= 200
+        && (request.resource.data.tipo == 'reclassificacao' || request.resource.data.motivo.size() > 0)
+        && request.resource.data.em == request.time
+        && request.resource.data.por == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['tipo', 'lote', 'loteDestino', 'de', 'para', 'quantidade', 'motivo', 'em', 'por']);
+      allow update, delete: if false;
     }
   }
 }

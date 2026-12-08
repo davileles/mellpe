@@ -33,11 +33,15 @@ const GITHUB_REPO_DADOS = process.env.GITHUB_REPO_DADOS || '';
 const GITHUB_BRANCH_DADOS = (process.env.GITHUB_BRANCH_DADOS || '').trim();
 const GITHUB_API = 'https://api.github.com';
 // JSON inteiro da conta de serviço do Firebase (custom tokens do módulo Entregas). Lido e
-// validado só na primeira chamada de /auth/firebase-token. Nunca registrar em log.
+// validado na subida do servidor (e guardado em memória). Nunca registrar o conteúdo em log.
 const FIREBASE_SERVICE_ACCOUNT = process.env.FIREBASE_SERVICE_ACCOUNT || '';
 const FIREBASE_AUD = 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit';
 const VALIDADE_TOKEN_FIREBASE_S = 3600; // máximo permitido pelo Firebase para o custom token
 const RESEND_API = 'https://api.resend.com/emails';
+// Identificação curta da implantação que respondeu (Railway define RAILWAY_DEPLOYMENT_ID). Não é
+// segredo: vai no corpo de /saude e de /auth/firebase-token para diagnosticar resposta de
+// implantação antiga durante a troca de versão.
+const IMPLANTACAO = String(process.env.RAILWAY_DEPLOYMENT_ID || 'local').slice(0, 8);
 
 const lista = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
 // E-mails do servidor: SEMPRE administradores autorizados (admins de emergência).
@@ -95,12 +99,24 @@ const GRUPOS_PADRAO = [
 ];
 const CUSTO_POR_VOLUME_PADRAO = 10;
 
+// SEMENTE DE ENTREGAS — cópia idêntica de ENTREGAS_PADRAO no index.html.
+// Mudou aqui, mude lá (e vice-versa). Etiqueta do lote, unidades das linhas da carga e janela
+// (em dias) da lista de cargas recentes.
+const ENTREGAS_PADRAO = {
+  etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
+  unidades: ['CX', 'KG', 'SC'],
+  diasCargasRecentes: 30,
+};
+const DPIS_ETIQUETA = [203, 300];
+const RE_UNIDADE = /^[A-Z0-9]{1,6}$/;
+
 function configPadrao() {
   return {
     v: 1,
     acesso: { validacaoEmail: true, usuarios: EMAILS_SERVIDOR.map((email) => ({ email, papel: 'admin' })) },
     parametros: { custoPorVolume: CUSTO_POR_VOLUME_PADRAO },
     grupos: JSON.parse(JSON.stringify(GRUPOS_PADRAO)),
+    entregas: JSON.parse(JSON.stringify(ENTREGAS_PADRAO)),
     atualizadoEm: null,
     por: null,
   };
@@ -418,8 +434,57 @@ function completarConfig(c) {
     },
     parametros: Object.assign({}, p.parametros, c.parametros && typeof c.parametros === 'object' ? c.parametros : {}),
     grupos: Array.isArray(c.grupos) ? c.grupos : p.grupos,
+    entregas: completarEntregas(c.entregas),
     atualizadoEm: c.atualizadoEm || null,
     por: c.por || null,
+  };
+}
+
+// Seção "entregas" lida do repo, tolerante: o que faltar ou vier inválido volta ao padrão.
+function completarEntregas(e) {
+  const p = JSON.parse(JSON.stringify(ENTREGAS_PADRAO));
+  if (!e || typeof e !== 'object') return p;
+  const et = e.etiqueta && typeof e.etiqueta === 'object' ? e.etiqueta : {};
+  const num = (v, min, max, pad) => (typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : pad);
+  const unidades = Array.isArray(e.unidades) ? Array.from(new Set(e.unidades.filter((u) => typeof u === 'string' && RE_UNIDADE.test(u)))).sort() : [];
+  return {
+    etiqueta: {
+      marca: typeof et.marca === 'string' && et.marca.trim() && et.marca.length <= 40 ? et.marca.trim() : p.etiqueta.marca,
+      larguraMm: num(et.larguraMm, 30, 150, p.etiqueta.larguraMm),
+      alturaMm: num(et.alturaMm, 15, 100, p.etiqueta.alturaMm),
+      dpi: DPIS_ETIQUETA.includes(et.dpi) ? et.dpi : p.etiqueta.dpi,
+      mostrarReferencia: typeof et.mostrarReferencia === 'boolean' ? et.mostrarReferencia : p.etiqueta.mostrarReferencia,
+    },
+    unidades: unidades.length ? unidades : p.unidades,
+    diasCargasRecentes: Number.isInteger(e.diasCargasRecentes) && e.diasCargasRecentes >= 1 && e.diasCargasRecentes <= 365 ? e.diasCargasRecentes : p.diasCargasRecentes,
+  };
+}
+
+// Validação estrita da seção "entregas" no PUT /config (mensagens para a tela).
+function validarEntregas(e) {
+  if (!e || typeof e !== 'object') throw erro(400, '"entregas" inválido.');
+  const et = e.etiqueta;
+  if (!et || typeof et !== 'object') throw erro(400, 'Falta o bloco "entregas.etiqueta".');
+  const marca = typeof et.marca === 'string' ? et.marca.trim() : '';
+  if (!marca || marca.length > 40) throw erro(400, 'Etiqueta: a marca é obrigatória (até 40 caracteres).');
+  if (typeof et.larguraMm !== 'number' || !isFinite(et.larguraMm) || et.larguraMm < 30 || et.larguraMm > 150) throw erro(400, 'Etiqueta: largura deve ser de 30 a 150 mm.');
+  if (typeof et.alturaMm !== 'number' || !isFinite(et.alturaMm) || et.alturaMm < 15 || et.alturaMm > 100) throw erro(400, 'Etiqueta: altura deve ser de 15 a 100 mm.');
+  if (!DPIS_ETIQUETA.includes(et.dpi)) throw erro(400, 'Etiqueta: resolução deve ser 203 ou 300 dpi.');
+  if (typeof et.mostrarReferencia !== 'boolean') throw erro(400, 'Etiqueta: "mostrarReferencia" deve ser verdadeiro ou falso.');
+  if (!Array.isArray(e.unidades) || !e.unidades.length) throw erro(400, 'Informe pelo menos 1 unidade.');
+  if (e.unidades.length > 30) throw erro(400, 'No máximo 30 unidades.');
+  const vistas = new Set();
+  for (const u of e.unidades) {
+    if (typeof u !== 'string' || !RE_UNIDADE.test(u)) throw erro(400, 'Unidade inválida: use de 1 a 6 letras maiúsculas ou números (ex.: CX).');
+    if (vistas.has(u)) throw erro(400, 'Unidade repetida: ' + u + '.');
+    vistas.add(u);
+  }
+  const dias = e.diasCargasRecentes;
+  if (!Number.isInteger(dias) || dias < 1 || dias > 365) throw erro(400, 'Cargas recentes: informe de 1 a 365 dias.');
+  return {
+    etiqueta: { marca, larguraMm: et.larguraMm, alturaMm: et.alturaMm, dpi: et.dpi, mostrarReferencia: et.mostrarReferencia },
+    unidades: Array.from(vistas).sort(),
+    diasCargasRecentes: dias,
   };
 }
 
@@ -480,7 +545,10 @@ function validarConfig(corpo) {
     return { nome, macro: g.macro, cor: g.cor.toUpperCase(), regras };
   });
 
-  return { v: 1, acesso: { validacaoEmail: acesso.validacaoEmail, usuarios }, parametros: { custoPorVolume: custo }, grupos };
+  // "entregas" é opcional no corpo (front antigo não manda): ausente = mantém a seção já salva.
+  const entregas = corpo.entregas === undefined ? undefined : validarEntregas(corpo.entregas);
+
+  return { v: 1, acesso: { validacaoEmail: acesso.validacaoEmail, usuarios }, parametros: { custoPorVolume: custo }, grupos, entregas };
 }
 
 // ---------------------------------------------------------------------------
@@ -664,7 +732,7 @@ async function rotaEntrar(req, res) {
 // ---------------------------------------------------------------------------
 // Firebase: custom token para o módulo Entregas (Firestore)
 // ---------------------------------------------------------------------------
-// Conta de serviço lida e validada na primeira chamada; fica só em memória.
+// Conta de serviço lida e validada na subida (ou na 1ª chamada); fica só em memória.
 let contaFirebase = null; // {email, chave (KeyObject)} | false (inválida/ausente)
 
 // Monta a conta a partir de client_email + private_key; devolve {conta} ou {etapa} da falha.
@@ -847,11 +915,14 @@ function criarTokenFirebase(conta, uid, claims) {
 async function rotaTokenFirebase(req, res, s) {
   const conta = obterContaFirebase();
   if (!conta) {
-    return responder(req, res, 503, { erro: 'firebase_indisponivel', mensagem: 'A conexão com o banco de entregas não está configurada.' });
+    // Uma linha por recusa (sem e-mail nem conteúdo): antes só a 1ª chamada do processo deixava
+    // rastro no log, e as seguintes respondiam 503 em silêncio.
+    console.error('[mellpe] POST /auth/firebase-token → 503 firebase_indisponivel (implantação ' + IMPLANTACAO + ').');
+    return responder(req, res, 503, { erro: 'firebase_indisponivel', mensagem: 'A conexão com o banco de entregas não está configurada.', implantacao: IMPLANTACAO });
   }
   const uid = uidFirebase(s.email);
   const { token, exp } = criarTokenFirebase(conta, uid, { papel: s.papel, email: s.email });
-  responder(req, res, 200, { token, uid, expiraEm: new Date(exp * 1000).toISOString() });
+  responder(req, res, 200, { token, uid, expiraEm: new Date(exp * 1000).toISOString(), implantacao: IMPLANTACAO });
 }
 
 // ---------------------------------------------------------------------------
@@ -861,8 +932,9 @@ function configParaSessao(s) {
   const c = s.config;
   const sessao = { email: s.email, papel: s.papel, validado: s.validado };
   if (s.papel === 'admin') return Object.assign({}, c, { emailsServidor: EMAILS_SERVIDOR, sessao });
-  if (s.papel === 'conferente') return { sessao }; // conferente não vê parâmetros, grupos nem usuários
-  return { parametros: c.parametros, grupos: c.grupos, sessao };
+  // Conferente não vê parâmetros, grupos nem usuários; recebe só a configuração de Entregas.
+  if (s.papel === 'conferente') return { entregas: c.entregas, sessao };
+  return { parametros: c.parametros, grupos: c.grupos, entregas: c.entregas, sessao };
 }
 
 async function rotaGravarConfig(req, res, s) {
@@ -871,6 +943,7 @@ async function rotaGravarConfig(req, res, s) {
   if (!repoConfigurado()) throw erro(500, 'Repositório de dados não configurado.');
   const corpo = await lerCorpo(req, LIMITE_CORPO_CONFIG);
   const valida = validarConfig(corpo);
+  if (valida.entregas === undefined) valida.entregas = (await obterConfig()).entregas;
   valida.atualizadoEm = new Date().toISOString();
   valida.por = s.email;
   let gravada;
@@ -1070,7 +1143,7 @@ async function tratar(req, res) {
     return res.end();
   }
 
-  if (req.method === 'GET' && caminho === '/saude') return responder(req, res, 200, { ok: true });
+  if (req.method === 'GET' && caminho === '/saude') return responder(req, res, 200, { ok: true, implantacao: IMPLANTACAO });
   if (req.method === 'GET' && caminho === '/auth/modo') return rotaModo(req, res);
   if (req.method === 'POST' && caminho === '/auth/enviar-codigo') return rotaEnviarCodigo(req, res);
   if (req.method === 'POST' && caminho === '/auth/verificar-codigo') return rotaVerificarCodigo(req, res);
@@ -1125,5 +1198,8 @@ const servidor = http.createServer((req, res) => {
 });
 
 servidor.listen(PORT, () => {
-  console.log('[mellpe] Proxy ouvindo na porta ' + PORT);
+  console.log('[mellpe] Proxy ouvindo na porta ' + PORT + ' (implantação ' + IMPLANTACAO + ').');
+  // Lê e valida a conta de serviço do Firebase já na subida: cada implantação registra no log,
+  // logo de início, se /auth/firebase-token vai funcionar (sem depender da 1ª chamada).
+  obterContaFirebase();
 });
