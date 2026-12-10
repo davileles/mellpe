@@ -104,6 +104,9 @@ const CUSTO_POR_VOLUME_PADRAO = 10;
 // da lista de cargas recentes, janela dos pedidos pendentes de dias anteriores, o que fazer quando a
 // conferência passa do saldo do lote e o derivado da senha de liberação (null = não definida).
 // diasDiferencasMax = maior período (em dias) de uma consulta da lista de diferenças (etapa 4).
+// leituraAutomatica = leitura automática da pasta do robô (ligada; intervaloMin 1–60 = de quanto em quanto
+// tempo olha a pasta para os pedidos do dia; dashboardMin 0–1440 = intervalo mínimo entre envios automáticos
+// das vendas ao Dashboard, 0 = não envia).
 const ENTREGAS_PADRAO = {
   etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
   unidades: ['CX', 'KG', 'SC'],
@@ -111,6 +114,7 @@ const ENTREGAS_PADRAO = {
   diasPedidosAnteriores: 7,
   diasDiferencasMax: 31,
   saldoNegativo: 'avisar',
+  leituraAutomatica: { ligada: false, intervaloMin: 1, dashboardMin: 60 },
   liberacao: null,
 };
 const DPIS_ETIQUETA = [203, 300];
@@ -465,7 +469,9 @@ function completarEntregas(e) {
   const p = JSON.parse(JSON.stringify(ENTREGAS_PADRAO));
   if (!e || typeof e !== 'object') return p;
   const et = e.etiqueta && typeof e.etiqueta === 'object' ? e.etiqueta : {};
+  const la = e.leituraAutomatica && typeof e.leituraAutomatica === 'object' ? e.leituraAutomatica : {};
   const num = (v, min, max, pad) => (typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : pad);
+  const inteiroEntre = (v, min, max, pad) => (Number.isInteger(v) && v >= min && v <= max ? v : pad);
   const unidades = Array.isArray(e.unidades) ? Array.from(new Set(e.unidades.filter((u) => typeof u === 'string' && RE_UNIDADE.test(u)))).sort() : [];
   return {
     etiqueta: {
@@ -480,6 +486,11 @@ function completarEntregas(e) {
     diasPedidosAnteriores: Number.isInteger(e.diasPedidosAnteriores) && e.diasPedidosAnteriores >= 1 && e.diasPedidosAnteriores <= 60 ? e.diasPedidosAnteriores : p.diasPedidosAnteriores,
     diasDiferencasMax: Number.isInteger(e.diasDiferencasMax) && e.diasDiferencasMax >= 1 && e.diasDiferencasMax <= 92 ? e.diasDiferencasMax : p.diasDiferencasMax,
     saldoNegativo: MODOS_SALDO_NEGATIVO.includes(e.saldoNegativo) ? e.saldoNegativo : p.saldoNegativo,
+    leituraAutomatica: {
+      ligada: typeof la.ligada === 'boolean' ? la.ligada : p.leituraAutomatica.ligada,
+      intervaloMin: inteiroEntre(la.intervaloMin, 1, 60, p.leituraAutomatica.intervaloMin),
+      dashboardMin: inteiroEntre(la.dashboardMin, 0, 1440, p.leituraAutomatica.dashboardMin),
+    },
     liberacao: liberacaoValida(e.liberacao) ? { sal: e.liberacao.sal, hash: e.liberacao.hash, iter: e.liberacao.iter } : null,
   };
 }
@@ -524,6 +535,17 @@ function validarEntregas(e, atual) {
     saldoNeg = e.saldoNegativo;
     if (!MODOS_SALDO_NEGATIVO.includes(saldoNeg)) throw erro(400, 'Saldo do lote excedido: escolha "avisar" ou "bloquear".');
   }
+  // Leitura automática da pasta: ausente no corpo (front antigo em cache) = mantém o valor salvo.
+  const laAtual = atual.leituraAutomatica || ENTREGAS_PADRAO.leituraAutomatica;
+  let leituraAutomatica = { ligada: laAtual.ligada, intervaloMin: laAtual.intervaloMin, dashboardMin: laAtual.dashboardMin };
+  if (e.leituraAutomatica !== undefined) {
+    const la = e.leituraAutomatica;
+    if (!la || typeof la !== 'object' || Array.isArray(la)) throw erro(400, 'Leitura automática: configuração inválida.');
+    if (typeof la.ligada !== 'boolean') throw erro(400, 'Leitura automática: "ligada" deve ser verdadeiro ou falso.');
+    if (!Number.isInteger(la.intervaloMin) || la.intervaloMin < 1 || la.intervaloMin > 60) throw erro(400, 'Leitura automática: olhar a pasta a cada 1 a 60 minutos.');
+    if (!Number.isInteger(la.dashboardMin) || la.dashboardMin < 0 || la.dashboardMin > 1440) throw erro(400, 'Leitura automática: atualizar o Dashboard a cada 0 a 1440 minutos (0 = não atualizar).');
+    leituraAutomatica = { ligada: la.ligada, intervaloMin: la.intervaloMin, dashboardMin: la.dashboardMin };
+  }
   let liberacao = liberacaoValida(atual.liberacao) ? atual.liberacao : null;
   if (e.senhaLiberacao !== undefined) {
     if (typeof e.senhaLiberacao !== 'string') throw erro(400, 'Senha de liberação inválida.');
@@ -538,6 +560,7 @@ function validarEntregas(e, atual) {
     diasPedidosAnteriores: diasPed,
     diasDiferencasMax: diasDif,
     saldoNegativo: saldoNeg,
+    leituraAutomatica,
     liberacao,
   };
 }

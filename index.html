@@ -322,6 +322,17 @@ tr.aberto .chev{transform:rotate(90deg)}
 .sub-cfg{font-size:11px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 8px}
 .cfg-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .botoes-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.auto-linha{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:11.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.45;min-width:0}
+.auto-linha>span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.auto-linha .ic{width:15px;height:15px;flex:none;color:var(--accent)}
+.auto-linha.aten .ic{color:var(--amber-txt)}
+.auto-linha.erro{color:var(--text)}
+.auto-linha.erro .ic{color:var(--red)}
+.auto-dados{margin-top:12px}
+.auto-dados .aviso{margin-bottom:0}
+.auto-dados .aviso>div{min-width:0;overflow-wrap:anywhere}
+.auto-desligada{display:flex;align-items:center;gap:6px;margin:12px 0 0}
+.auto-desligada .ic{width:14px;height:14px;flex:none}
 .add-usuario{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .add-usuario input{flex:1;min-width:180px}
 .mini-sel{min-height:34px;padding:7px 10px;font-size:12.5px}
@@ -885,6 +896,9 @@ const CUSTO_POR_VOLUME_PADRAO = 10;
 // janela dos pedidos pendentes de dias anteriores, o que fazer quando a conferência passa do saldo do
 // lote e o derivado da senha de liberação (null = não definida; o texto da senha nunca chega aqui).
 // diasDiferencasMax = maior período (em dias) de uma consulta da lista de diferenças (etapa 4).
+// leituraAutomatica = leitura automática da pasta do robô (ligada; intervaloMin 1–60 = de quanto em quanto
+// tempo olha a pasta para os pedidos do dia; dashboardMin 0–1440 = intervalo mínimo entre envios automáticos
+// das vendas ao Dashboard, 0 = não envia).
 const ENTREGAS_PADRAO = {
   etiqueta: { marca: 'Mellpe Alimentos', larguraMm: 100, alturaMm: 30, dpi: 203, mostrarReferencia: true },
   unidades: ['CX', 'KG', 'SC'],
@@ -892,6 +906,7 @@ const ENTREGAS_PADRAO = {
   diasPedidosAnteriores: 7,
   diasDiferencasMax: 31,
   saldoNegativo: 'avisar',
+  leituraAutomatica: { ligada: false, intervaloMin: 1, dashboardMin: 60 },
   liberacao: null
 };
 const DPIS_ETIQUETA = [203, 300];
@@ -918,7 +933,9 @@ function completarEntregas(e) {
   const p = JSON.parse(JSON.stringify(ENTREGAS_PADRAO));
   if (!e || typeof e !== 'object') return p;
   const et = e.etiqueta && typeof e.etiqueta === 'object' ? e.etiqueta : {};
+  const la = e.leituraAutomatica && typeof e.leituraAutomatica === 'object' ? e.leituraAutomatica : {};
   const num = (v, min, max, pad) => (typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : pad);
+  const inteiroEntre = (v, min, max, pad) => (Number.isInteger(v) && v >= min && v <= max ? v : pad);
   const unidades = Array.isArray(e.unidades) ? Array.from(new Set(e.unidades.filter((u) => typeof u === 'string' && RE_UNIDADE.test(u)))).sort() : [];
   return {
     etiqueta: {
@@ -933,6 +950,11 @@ function completarEntregas(e) {
     diasPedidosAnteriores: Number.isInteger(e.diasPedidosAnteriores) && e.diasPedidosAnteriores >= 1 && e.diasPedidosAnteriores <= 60 ? e.diasPedidosAnteriores : p.diasPedidosAnteriores,
     diasDiferencasMax: Number.isInteger(e.diasDiferencasMax) && e.diasDiferencasMax >= 1 && e.diasDiferencasMax <= 92 ? e.diasDiferencasMax : p.diasDiferencasMax,
     saldoNegativo: MODOS_SALDO_NEGATIVO.includes(e.saldoNegativo) ? e.saldoNegativo : p.saldoNegativo,
+    leituraAutomatica: {
+      ligada: typeof la.ligada === 'boolean' ? la.ligada : p.leituraAutomatica.ligada,
+      intervaloMin: inteiroEntre(la.intervaloMin, 1, 60, p.leituraAutomatica.intervaloMin),
+      dashboardMin: inteiroEntre(la.dashboardMin, 0, 1440, p.leituraAutomatica.dashboardMin)
+    },
     liberacao: liberacaoValida(e.liberacao) ? { sal: e.liberacao.sal, hash: e.liberacao.hash, iter: e.liberacao.iter } : null
   };
 }
@@ -1180,6 +1202,7 @@ function aplicarConfig(cfg) {
   E.config.entregas = completarEntregas(E.config.entregas);
   E.regrasCompiladas = compilarRegras(E.config.grupos);
   cacheGrupo.clear();
+  reconfigurarAuto(); // leitura automática da pasta segue a config (e o papel) que acabou de chegar
 }
 // Grupos com menos de 2% do total viram "Demais". Retorna função de mapeamento e a ordem.
 function agruparPequenos(totais) {
@@ -2555,12 +2578,24 @@ async function escolherPasta(tipo) {
     const h = await window.showDirectoryPicker({ id: 'mellpe-' + tipo, mode: 'read' });
     E.pastas[tipo] = h;
     await idbGravar('pasta-' + tipo, h);
+    if (tipo === 'vendas') { novaPastaAuto(); reconfigurarAuto(); }
     renderDados();
   } catch (e) {
     if (e && e.name === 'AbortError') return;
     E.upload[tipo] = { erro: 'Não foi possível usar a pasta: ' + (e.message || e) };
     renderDados();
   }
+}
+// Arquivo mais recente da pasta (.xlsx/.xls/.csv, sem os temporários "~$" do Excel) ou null.
+// Regra única do "Atualizar da pasta" e da leitura automática.
+async function arquivoMaisNovoDaPasta(h) {
+  let maisNovo = null;
+  for await (const [nome, ent] of h.entries()) {
+    if (ent.kind !== 'file' || !/\.(xlsx|xls|csv)$/i.test(nome) || nome.startsWith('~$')) continue;
+    const f = await ent.getFile();
+    if (!maisNovo || f.lastModified > maisNovo.lastModified) maisNovo = f;
+  }
+  return maisNovo;
 }
 async function atualizarDaPasta(tipo) {
   const h = E.pastas[tipo];
@@ -2569,12 +2604,8 @@ async function atualizarDaPasta(tipo) {
     let perm = await h.queryPermission({ mode: 'read' });
     if (perm !== 'granted') perm = await h.requestPermission({ mode: 'read' });
     if (perm !== 'granted') throw new Error('Permissão de leitura da pasta negada.');
-    let maisNovo = null;
-    for await (const [nome, ent] of h.entries()) {
-      if (ent.kind !== 'file' || !/\.(xlsx|xls|csv)$/i.test(nome) || nome.startsWith('~$')) continue;
-      const f = await ent.getFile();
-      if (!maisNovo || f.lastModified > maisNovo.lastModified) maisNovo = f;
-    }
+    if (tipo === 'vendas' && AUTO.precisaAutorizar) { AUTO.precisaAutorizar = false; reconfigurarAuto(); }
+    const maisNovo = await arquivoMaisNovoDaPasta(h);
     if (!maisNovo) throw new Error('Nenhum arquivo .xlsx, .xls ou .csv na pasta "' + h.name + '".');
     await processarArquivo(tipo, maisNovo);
   } catch (e) {
@@ -2603,6 +2634,7 @@ function cartaoEnvio(tipo) {
       '<button class="btn sec" type="button" data-atualizar-pasta="' + tipo + '"' + (p && !bloq ? '' : ' disabled') + '>' + icone('i-arrows-clockwise') + 'Atualizar da pasta</button>' +
       '<small>' + (p ? 'Pasta: <b>' + esc(p.name) + '</b> (usa o arquivo mais recente)' : 'Nenhuma pasta escolhida') + '</small></div>';
   }
+  if (tipo === 'vendas') h += '<div class="auto-dados" data-auto-situacao="dados">' + situacaoAutoHtml('dados') + '</div>';
   h += '<p class="colunas-esperadas">Colunas esperadas: ' + esc(cols) + '</p>';
 
   if (u && u.lendo) h += '<div class="aviso ok">' + icone('i-clock') + '<div>Lendo <b>' + esc(u.arquivo) + '</b>…</div></div>';
@@ -2631,7 +2663,7 @@ function renderDados() {
   let h = '<div class="cab-painel"><div><h2>Importar dados</h2><p>Situação da base e envio dos arquivos exportados do sistema.</p></div></div>';
   if (E.preview) h += '<div class="aviso">' + icone('i-warning') + '<div><b>Preview com dados de exemplo.</b> Os envios aqui só atualizam a memória desta página; nada é gravado.</div></div>';
   if (E.enviando) {
-    h += '<div class="aviso ok faixa-envio" data-enviando="' + E.enviando + '" role="status"><span class="giro mini"></span><div><b>Enviando ' + TITULOS[E.enviando].toLowerCase() + '…</b> não feche a página. Os outros envios ficam bloqueados até terminar.</div><span class="barra-envio"><i></i></span></div>';
+    h += '<div class="aviso ok faixa-envio" data-enviando="' + E.enviando + '" role="status"><span class="giro mini"></span><div><b>Enviando ' + TITULOS[E.enviando].toLowerCase() + (AUTO.enviandoDashboard ? ' (leitura automática)' : '') + '…</b> não feche a página. Os outros envios ficam bloqueados até terminar.</div><span class="barra-envio"><i></i></span></div>';
   }
   if (!temPasta()) h += '<p class="fornecedores" style="margin:-6px 0 14px">Para ler direto de uma pasta do computador, use o Chrome ou o Edge no computador. Neste navegador, use o envio de arquivo.</p>';
   h += '<div class="grade g2">' + cartaoEnvio('vendas') + cartaoEnvio('compras') + '</div>';
@@ -2810,6 +2842,13 @@ function cartaoEntregas() {
     '<label class="campo"><span>Leitura que passa do saldo do lote</span><select id="cfg-ent-saldo-neg"' + dis + '>' +
     [['avisar', 'Avisar e deixar seguir'], ['bloquear', 'Bloquear a leitura']].map((o) => '<option value="' + o[0] + '"' + (en.saldoNegativo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
     '<p class="ajuda">"Dias anteriores" em Pedidos busca os pedidos não entregues desse período. A tela Diferenças consulta no máximo o período indicado de cada vez (de 1 a 92 dias). O saldo do lote pode ficar negativo na conferência (o físico manda); com "Bloquear", a leitura que passa do saldo é recusada no aparelho.</p>';
+  const la = en.leituraAutomatica;
+  h += '<h4 class="sub-cfg">Leitura automática da pasta</h4>' +
+    '<label class="interruptor"><input type="checkbox" id="cfg-ent-auto"' + (la.ligada ? ' checked' : '') + dis + '><span class="trilha"></span><span class="rot-int">Ler sozinho o arquivo de vendas da pasta do robô</span></label>' +
+    '<div class="grade-cfg">' +
+    '<label class="campo"><span>Pedidos do dia: olhar a pasta a cada (minutos)</span><input type="number" id="cfg-ent-auto-int" min="1" max="60" step="1" inputmode="numeric" value="' + la.intervaloMin + '"' + dis + '></label>' +
+    '<label class="campo"><span>Dashboard: atualizar a cada (minutos; 0 = não)</span><input type="number" id="cfg-ent-auto-dash" min="0" max="1440" step="1" inputmode="numeric" value="' + la.dashboardMin + '"' + dis + '></label></div>' +
+    '<p class="ajuda">Funciona no computador em que a pasta do robô foi escolhida em Importar dados, com o painel aberto no Chrome ou Edge. Os pedidos de hoje entram sozinhos, sem confirmação (só grava o que mudou; nunca apaga pedido nem leitura). O Dashboard recebe as vendas do arquivo no máximo uma vez a cada período indicado (de 0 a 1440 minutos; 0 = só pelo envio manual).</p>';
   h += '<h4 class="sub-cfg">Senha de liberação</h4><div class="senha-lib"><span class="selo ' + (en.senhaLiberacao === '' ? 'selo-revisar' : en.senhaLiberacao || en.liberacao ? 'selo-entregue' : 'selo-neutro') + '" data-senha-estado>' + estadoSenhaCfg(en) + '</span>' +
     (ed ? '<input type="password" class="sel" id="cfg-ent-senha" autocomplete="off" maxlength="32" placeholder="' + (en.liberacao ? 'Nova senha (4 a 32)' : 'Definir senha (4 a 32)') + '" aria-label="Senha de liberação">' +
       (en.liberacao && en.senhaLiberacao !== '' ? '<button class="btn sec btn-sm" type="button" data-remover-senha>' + icone('i-trash') + 'Remover senha</button>' : '') : '') + '</div>' +
@@ -2945,6 +2984,10 @@ function validarRascunho(cfg) {
     if (!Number.isInteger(en.diasPedidosAnteriores) || en.diasPedidosAnteriores < 1 || en.diasPedidosAnteriores > 60) return 'Pedidos de dias anteriores: informe de 1 a 60 dias.';
     if (!Number.isInteger(en.diasDiferencasMax) || en.diasDiferencasMax < 1 || en.diasDiferencasMax > 92) return 'Diferenças: informe de 1 a 92 dias por consulta.';
     if (!MODOS_SALDO_NEGATIVO.includes(en.saldoNegativo)) return 'Escolha o que fazer quando a leitura passa do saldo do lote.';
+    const la = en.leituraAutomatica || {};
+    if (typeof la.ligada !== 'boolean') return 'Leitura automática: configuração inválida.';
+    if (!Number.isInteger(la.intervaloMin) || la.intervaloMin < 1 || la.intervaloMin > 60) return 'Leitura automática: olhar a pasta a cada 1 a 60 minutos.';
+    if (!Number.isInteger(la.dashboardMin) || la.dashboardMin < 0 || la.dashboardMin > 1440) return 'Leitura automática: atualizar o Dashboard a cada 0 a 1440 minutos (0 = não atualizar).';
     if (typeof en.senhaLiberacao === 'string' && en.senhaLiberacao !== '' && (en.senhaLiberacao.length < 4 || en.senhaLiberacao.length > 32)) return 'Senha de liberação: de 4 a 32 caracteres.';
   }
   return null;
@@ -3133,6 +3176,7 @@ function ligarEventosConfig() {
     if (t.id === 'cfg-ent-dpi') { E.cfg.entregas.etiqueta.dpi = Number(t.value); marcarSujo('entregas'); atualizarPreviaCfgEtiqueta(); }
     if (t.id === 'cfg-ent-ref') { E.cfg.entregas.etiqueta.mostrarReferencia = t.checked; marcarSujo('entregas'); atualizarPreviaCfgEtiqueta(); }
     if (t.id === 'cfg-ent-saldo-neg') { E.cfg.entregas.saldoNegativo = t.value; marcarSujo('entregas'); }
+    if (t.id === 'cfg-ent-auto') { E.cfg.entregas.leituraAutomatica.ligada = t.checked; marcarSujo('entregas'); }
   });
   box.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && ev.target.id === 'cfg-ent-nova-unidade') { ev.preventDefault(); const b = box.querySelector('[data-add-unidade]'); if (b) b.click(); }
@@ -3154,6 +3198,11 @@ function ligarEventosConfig() {
     if (t.id === 'cfg-ent-dias') { E.cfg.entregas.diasCargasRecentes = Number(t.value); return marcarSujo('entregas'); }
     if (t.id === 'cfg-ent-dias-ped') { E.cfg.entregas.diasPedidosAnteriores = Number(t.value); return marcarSujo('entregas'); }
     if (t.id === 'cfg-ent-dias-dif') { E.cfg.entregas.diasDiferencasMax = Number(t.value); return marcarSujo('entregas'); }
+    if (t.id === 'cfg-ent-auto-int' || t.id === 'cfg-ent-auto-dash') {
+      // Campo vazio não vira 0 (0 = "não atualizar" no Dashboard): fica inválido até ser preenchido.
+      E.cfg.entregas.leituraAutomatica[t.id === 'cfg-ent-auto-int' ? 'intervaloMin' : 'dashboardMin'] = String(t.value).trim() === '' ? NaN : Number(t.value);
+      return marcarSujo('entregas');
+    }
     if (t.id === 'cfg-ent-senha') {
       if (t.value) E.cfg.entregas.senhaLiberacao = t.value; else delete E.cfg.entregas.senhaLiberacao;
       const st = box.querySelector('[data-senha-estado]');
@@ -4959,8 +5008,12 @@ function assinaturaPedido(p) {
   const itens = (p.itens || []).map((i) => [i.chave, i.prod, i.un, Number(i.qtVendida), i.forn, i.cid]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   return JSON.stringify([p.data, p.cliente, itens]);
 }
+// Acima disso, as leituras dos pedidos alterados vêm numa consulta só (as do dia); abaixo, uma por pedido.
+const MAX_CONSULTAS_LEITURAS_POR_PEDIDO = 10;
 // Compara o arquivo com o que já está no banco (só leituras: pedidos do dia, os de outro dia com o mesmo
-// número e as leituras do dia) e devolve o plano de gravação.
+// número e as leituras dos pedidos que mudaram) e devolve o plano de gravação.
+// Economia de cota: as leituras só são consultadas para os pedidos ALTERADOS (decidem o "revisar"); sem
+// alterado, nenhuma leitura é consultada (a leitura automática da pasta roda isto várias vezes por dia).
 async function planejarImportacao(rows, dia) {
   const { F, db } = ENT.fb;
   const m = montarPedidosDoDia(rows, dia);
@@ -4970,14 +5023,22 @@ async function planejarImportacao(rows, dia) {
   const outros = m.lista.filter((p) => !exist.has(p.numero));
   const so = await Promise.all(outros.map((p) => F.getDoc(refDoc('pedidos', p.numero))));
   for (const s of so) if (s.exists()) exist.set(s.id, docComId(s));
-  const sl = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('dataPedido', '==', dia)));
-  const comLeitura = new Set(sl.docs.map((d) => d.data()).filter((l) => !l.desfeita).map((l) => l.pedido));
-  for (const p of m.lista) {
-    const e = exist.get(p.numero);
-    if (e && e.data !== dia && !comLeitura.has(p.numero)) {
-      const s = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('pedido', '==', p.numero)));
-      if (s.docs.some((d) => !d.data().desfeita)) comLeitura.add(p.numero);
+  const mudaram = m.lista.filter((p) => { const e = exist.get(p.numero); return e && assinaturaPedido(e) !== assinaturaPedido(p); });
+  const comLeitura = new Set();
+  const temLeituraValida = (s) => s.docs.some((d) => !d.data().desfeita);
+  if (mudaram.length > MAX_CONSULTAS_LEITURAS_POR_PEDIDO) {
+    const sl = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('dataPedido', '==', dia)));
+    for (const l of sl.docs.map((d) => d.data())) if (!l.desfeita) comLeitura.add(l.pedido);
+    for (const p of mudaram) {
+      const e = exist.get(p.numero);
+      if (e.data !== dia && !comLeitura.has(p.numero)) {
+        const s = await F.getDocs(F.query(F.collection(db, 'leituras'), F.where('pedido', '==', p.numero)));
+        if (temLeituraValida(s)) comLeitura.add(p.numero);
+      }
     }
+  } else {
+    const ss = await Promise.all(mudaram.map((p) => F.getDocs(F.query(F.collection(db, 'leituras'), F.where('pedido', '==', p.numero)))));
+    mudaram.forEach((p, i) => { if (temLeituraValida(ss[i])) comLeitura.add(p.numero); });
   }
   const plano = { dia, linhas: m.linhas, ignoradas: m.ignoradas, cortados: m.cortados, total: m.lista.length, novos: [], alterados: [], iguais: [], voltaram: [], sumiram: [] };
   const noArquivo = new Set();
@@ -5015,6 +5076,336 @@ async function gravarImportacao(plano) {
     if (r === 'pendente') return { ops: ops.length, pendente: true };
   }
   return { ops: ops.length, pendente: false };
+}
+
+/* ---------- leitura automática da pasta do robô ----------
+   O robô da A2 regrava sozinho, a cada poucos minutos, o arquivo de vendas (últimos 90 dias) na pasta do
+   escritório, sempre com o mesmo nome. Com o painel aberto (em QUALQUER tela) no computador em que a pasta
+   de vendas foi escolhida em Importar dados, o motor olha a pasta a cada leituraAutomatica.intervaloMin:
+   (1) pedidos de hoje → planejarImportacao + gravarImportacao, sem confirmação (só grava o que mudou;
+       nunca apaga pedido nem leitura). Economia de cota: se a assinatura dos pedidos de hoje no arquivo for
+       igual à da última gravação bem-sucedida, o Firestore nem é consultado;
+   (2) se dashboardMin > 0, envia as vendas ao Dashboard pelo mesmo PUT /dados/vendas do envio manual, no
+       máximo uma vez a cada dashboardMin minutos (um envio por vez: E.enviando).
+   Permissão da pasta: no temporizador só queryPermission; requestPermission só num clique ("Autorizar a pasta").
+   Estado só em memória (AUTO). */
+const AUTO = {
+  situacao: 'desligada',  // desligada | sem_navegador | sem_pasta | autorizar | sem_internet | aguardando | lendo | ok | sem_vendas_hoje | erro
+  timer: null,
+  intervaloMs: 0,
+  rodando: false,
+  geracao: 0,             // muda ao sair do sistema: um ciclo em andamento de outra sessão para no próximo passo
+  precisaAutorizar: false,
+  ultimaVerificacao: 0,   // millis da última vez que olhou a pasta
+  arquivoProcessado: '',  // dia|nome|lastModified|size do último arquivo tratado por inteiro
+  falhasLeitura: 0,       // falhas seguidas de leitura (o robô pode estar regravando o arquivo)
+  erro: '',
+  gravandoPedidos: false,
+  assinaturaPedidos: '',  // dia + hash dos pedidos de hoje da última leitura gravada com sucesso
+  ultimaGravacao: null,   // {em, novos, alterados, voltaram, fora, mudancas, pendente}
+  falhasPedidos: 0,
+  esperaPedidosAte: 0,    // depois de uma falha nos pedidos, espera crescente (1, 2, 4… até 30 min)
+  dashPendente: null,     // {de, ate, rows, hash} esperando a vez de ir ao Dashboard
+  hashDashboard: '',      // hash do conteúdo do último envio automático (ou do que já estava no painel)
+  ultimoDashboard: 0,
+  enviandoDashboard: false,
+  erroDashboard: ''
+};
+const AUTO_FALHAS_AVISO = 3;
+const AUTO_ESPERA_MAX_MIN = 30;
+
+function cfgAuto() {
+  return cfgEntregas().leituraAutomatica || ENTREGAS_PADRAO.leituraAutomatica;
+}
+// Por que o motor não pode rodar agora ('' = pode).
+function motivoAutoParado() {
+  if (E.preview) return 'desligada';
+  if (document.getElementById('app').hidden || !localStorage.getItem(CHAVE_TOKEN)) return 'desligada';
+  if (!podeGerirPedidos()) return 'desligada';
+  if (!cfgAuto().ligada) return 'desligada';
+  if (!temPasta()) return 'sem_navegador';
+  if (!E.pastas.vendas) return 'sem_pasta';
+  if (AUTO.precisaAutorizar) return 'autorizar';
+  if (!navigator.onLine) return 'sem_internet';
+  return '';
+}
+function pararTimerAuto() {
+  if (AUTO.timer) clearInterval(AUTO.timer);
+  AUTO.timer = null;
+  AUTO.intervaloMs = 0;
+}
+// Liga, desliga ou ajusta o temporizador único conforme a config, o papel, a pasta e a internet.
+// Chamado quando a config é aplicada (carregar/salvar), ao abrir o painel, ao escolher a pasta e nos eventos online/offline.
+function reconfigurarAuto() {
+  const parado = motivoAutoParado();
+  if (parado) {
+    pararTimerAuto();
+    AUTO.situacao = parado;
+  } else {
+    const ms = cfgAuto().intervaloMin * 60000;
+    if (!AUTO.timer || AUTO.intervaloMs !== ms) {
+      pararTimerAuto();
+      AUTO.intervaloMs = ms;
+      AUTO.timer = setInterval(cicloAuto, ms);
+      if (['desligada', 'sem_navegador', 'sem_pasta', 'autorizar', 'sem_internet'].includes(AUTO.situacao)) AUTO.situacao = 'aguardando';
+      if (Date.now() - AUTO.ultimaVerificacao >= ms) setTimeout(cicloAuto, 0);
+    }
+  }
+  atualizarIndicadoresAuto();
+}
+// Pasta de vendas escolhida (de novo): recomeça a leitura do zero.
+function novaPastaAuto() {
+  Object.assign(AUTO, { precisaAutorizar: false, arquivoProcessado: '', falhasLeitura: 0, erro: '', ultimaVerificacao: 0 });
+  if (AUTO.situacao === 'erro') AUTO.situacao = 'aguardando';
+}
+// Sair do sistema: para o motor e esquece tudo (outro usuário pode entrar neste navegador).
+function zerarAuto() {
+  pararTimerAuto();
+  AUTO.geracao++;
+  Object.assign(AUTO, { situacao: 'desligada', rodando: false, precisaAutorizar: false, ultimaVerificacao: 0, arquivoProcessado: '', falhasLeitura: 0, erro: '',
+    gravandoPedidos: false, assinaturaPedidos: '', ultimaGravacao: null, falhasPedidos: 0, esperaPedidosAte: 0, dashPendente: null, hashDashboard: '',
+    ultimoDashboard: 0, enviandoDashboard: false, erroDashboard: '' });
+}
+// A folha "Atualizar pedidos" está conferindo ou gravando (o motor espera o próximo ciclo).
+function importacaoManualEmAndamento() {
+  const f = ENTD.folha;
+  return !!(f && f.tipo === 'importarPedidos' && (f.etapa === 'conferindo' || f.etapa === 'gravando'));
+}
+// Um ciclo: olha a pasta, trata o arquivo se ele mudou e envia ao Dashboard se for a hora. Nunca dois ao mesmo tempo.
+async function cicloAuto() {
+  if (AUTO.rodando) return;
+  if (motivoAutoParado()) return reconfigurarAuto();
+  if (E.enviando || importacaoManualEmAndamento()) return; // envio manual em andamento: tenta no próximo ciclo
+  AUTO.rodando = true;
+  const ger = AUTO.geracao;
+  const vivo = () => ger === AUTO.geracao;
+  AUTO.ultimaVerificacao = Date.now();
+  try {
+    await passoAuto(vivo);
+  } catch (e) {
+    if (vivo()) { AUTO.situacao = 'erro'; AUTO.erro = (e && e.message) || String(e); }
+  } finally {
+    if (vivo()) AUTO.rodando = false;
+    atualizarIndicadoresAuto();
+  }
+}
+async function passoAuto(vivo) {
+  const h = E.pastas.vendas;
+  let perm = 'prompt';
+  try { perm = await h.queryPermission({ mode: 'read' }); } catch (_) { perm = 'prompt'; }
+  if (!vivo()) return;
+  if (perm !== 'granted') {
+    // Só um clique do usuário pode pedir a permissão de novo (requestPermission exige gesto).
+    AUTO.precisaAutorizar = true;
+    pararTimerAuto();
+    AUTO.situacao = 'autorizar';
+    return;
+  }
+  const hoje = hojeSP();
+  let f = null;
+  try {
+    f = await arquivoMaisNovoDaPasta(h);
+    if (!f) throw new Error('Nenhum arquivo .xlsx, .xls ou .csv na pasta "' + h.name + '".');
+  } catch (e) {
+    if (vivo()) falhaLeituraAuto(e, AUTO.situacao);
+    return;
+  }
+  if (!vivo()) return;
+  const idArquivo = hoje + '|' + f.name + '|' + f.lastModified + '|' + f.size;
+  if (idArquivo !== AUTO.arquivoProcessado) {
+    const antes = AUTO.situacao;
+    AUTO.situacao = 'lendo';
+    atualizarIndicadoresAuto();
+    let r;
+    try {
+      r = lerPlanilha('vendas', await f.arrayBuffer(), f.name);
+    } catch (e) {
+      // O robô apaga e regrava o arquivo: pode não existir ou estar pela metade neste instante.
+      if (vivo()) falhaLeituraAuto(e, antes);
+      return;
+    }
+    if (!vivo()) return;
+    AUTO.falhasLeitura = 0;
+    const okPedidos = await pedidosAuto(r.rows, hoje, vivo);
+    if (!vivo()) return;
+    if (cfgAuto().dashboardMin > 0) {
+      const hash = hashCurto(JSON.stringify(r.rows));
+      AUTO.dashPendente = hash !== AUTO.hashDashboard ? { de: r.de, ate: r.ate, rows: r.rows, hash } : null;
+    }
+    if (okPedidos) AUTO.arquivoProcessado = idArquivo;
+  }
+  await dashboardAuto(vivo);
+}
+function falhaLeituraAuto(e, situacaoAntes) {
+  AUTO.falhasLeitura++;
+  if (AUTO.falhasLeitura >= AUTO_FALHAS_AVISO) {
+    AUTO.situacao = 'erro';
+    AUTO.erro = 'Não foi possível ler o arquivo da pasta (' + AUTO.falhasLeitura + ' tentativas seguidas): ' + ((e && e.message) || String(e));
+  } else {
+    // 1ª e 2ª falhas seguidas não são erro para o usuário: tenta de novo no próximo ciclo.
+    AUTO.situacao = situacaoAntes && situacaoAntes !== 'lendo' ? situacaoAntes : 'aguardando';
+  }
+}
+// Conecta ao banco de entregas sem navegar nem mexer na tela em uso (o SDK é carregado sob demanda).
+async function garantirBancoAuto() {
+  if (ENT.estado === 'conectado' && ENT.fb && !(ENT.sessaoGuardada && navigator.onLine)) return;
+  if (ENT.estado === 'nao_configurado' && ENT.tentouNaAbertura) throw new Error(ENT.erro || 'A conexão com o banco de entregas não está configurada no servidor.');
+  await conectarEntregas();
+  if (ENT.estado !== 'conectado' || !ENT.fb) throw new Error(ENT.erro || 'Sem conexão com o banco de entregas.');
+}
+// Pedidos de hoje do arquivo → banco. Devolve true quando o arquivo foi tratado (gravado, sem mudança ou sem
+// vendas de hoje); false para tentar de novo num próximo ciclo.
+async function pedidosAuto(rows, hoje, vivo) {
+  if (Date.now() < AUTO.esperaPedidosAte) return false;
+  const m = montarPedidosDoDia(rows, hoje);
+  // Sem nenhuma venda de hoje: nada é gravado (protege contra marcar o dia inteiro como "fora do arquivo").
+  if (!m.lista.length) { AUTO.situacao = 'sem_vendas_hoje'; AUTO.erro = ''; return true; }
+  const assinatura = hoje + ':' + hashCurto(m.lista.map(assinaturaPedido).join('\n'));
+  if (assinatura === AUTO.assinaturaPedidos) { AUTO.situacao = 'ok'; AUTO.erro = ''; return true; }
+  if (importacaoManualEmAndamento()) return false;
+  AUTO.gravandoPedidos = true;
+  try {
+    await garantirBancoAuto();
+    if (!vivo()) return false;
+    const plano = await planejarImportacao(rows, hoje);
+    if (!vivo()) return false;
+    const mudancas = plano.novos.length + plano.alterados.length + plano.voltaram.length + plano.sumiram.length;
+    const g = mudancas ? await gravarImportacao(plano) : { ops: 0, pendente: false };
+    if (!vivo()) return false;
+    AUTO.assinaturaPedidos = assinatura;
+    AUTO.ultimaGravacao = { em: Date.now(), novos: plano.novos.length, alterados: plano.alterados.length, voltaram: plano.voltaram.length, fora: plano.sumiram.length, mudancas, pendente: !!g.pendente };
+    Object.assign(AUTO, { situacao: 'ok', erro: '', falhasPedidos: 0, esperaPedidosAte: 0 });
+    return true;
+  } catch (e) {
+    if (!vivo()) return false;
+    AUTO.falhasPedidos++;
+    AUTO.esperaPedidosAte = Date.now() + Math.min(AUTO_ESPERA_MAX_MIN, Math.pow(2, AUTO.falhasPedidos - 1)) * 60000;
+    AUTO.situacao = 'erro';
+    AUTO.erro = 'Não foi possível atualizar os pedidos de hoje: ' + (e && e.code ? mensagemGravacao(e) : ((e && e.message) || String(e))) +
+      ' Nova tentativa a partir das ' + horaCurta(AUTO.esperaPedidosAte) + '.';
+    return false;
+  } finally {
+    AUTO.gravandoPedidos = false;
+  }
+}
+// As linhas do arquivo no período dele já são exatamente as do painel? (evita um envio sem mudança, ex.: ao reabrir a página)
+function vendasIguaisAoPainel(de, ate, rows) {
+  const atuais = E.bruto.vendas.rows.filter((l) => l[0] >= de && l[0] <= ate);
+  return atuais.length === rows.length && JSON.stringify(atuais) === JSON.stringify(rows);
+}
+// Envio automático das vendas ao Dashboard: mesmo caminho do envio manual confirmado (PUT /dados/vendas e recarga).
+async function dashboardAuto(vivo) {
+  const la = cfgAuto();
+  const d = AUTO.dashPendente;
+  if (!d || la.dashboardMin <= 0 || E.offlineAbertura) return;
+  if (AUTO.ultimoDashboard && Date.now() - AUTO.ultimoDashboard < la.dashboardMin * 60000) return;
+  if (E.enviando) return; // um envio por vez
+  if (vendasIguaisAoPainel(d.de, d.ate, d.rows)) { AUTO.hashDashboard = d.hash; AUTO.dashPendente = null; AUTO.erroDashboard = ''; return; }
+  E.enviando = 'vendas';
+  AUTO.enviandoDashboard = true;
+  window.addEventListener('beforeunload', avisarSaida);
+  if (E.aba === 'dados') renderDados();
+  try {
+    await api('/dados/vendas', { method: 'PUT', body: { de: d.de, ate: d.ate, rows: d.rows } });
+    if (!vivo()) return;
+    AUTO.ultimoDashboard = Date.now();
+    AUTO.hashDashboard = d.hash;
+    AUTO.erroDashboard = '';
+    if (AUTO.dashPendente === d) AUTO.dashPendente = null;
+    try { await carregarDadosRemotos(); } catch (_) { /* a recarga tenta de novo no próximo envio; os dados gravados não mudam */ }
+  } catch (e) {
+    if (vivo()) AUTO.erroDashboard = 'O envio automático das vendas ao Dashboard não foi concluído (' + ((e && e.message) || String(e)) + '). Nova tentativa no próximo ciclo.';
+  } finally {
+    E.enviando = null;
+    AUTO.enviandoDashboard = false;
+    window.removeEventListener('beforeunload', avisarSaida);
+  }
+  if (!vivo() || document.getElementById('app').hidden) return;
+  // Redesenha a tela em uso sem tirar o usuário dela (Entregas, Cadastros e Configurações não dependem destes dados).
+  if (E.aba === 'dados') renderDados();
+  else if (!noModuloBanco() && E.aba !== 'config') renderAbaAtiva();
+}
+// Botão "Autorizar a pasta" (gesto do usuário: aqui pode chamar requestPermission).
+async function autorizarPastaAuto() {
+  const h = E.pastas.vendas;
+  if (!h) return;
+  try {
+    const p = await h.requestPermission({ mode: 'read' });
+    if (p === 'granted') {
+      Object.assign(AUTO, { precisaAutorizar: false, erro: '', ultimaVerificacao: 0 });
+      AUTO.situacao = 'aguardando';
+      reconfigurarAuto();
+      return;
+    }
+  } catch (_) { /* continua pedindo autorização */ }
+  atualizarIndicadoresAuto();
+}
+function textoResultadoAuto() {
+  const g = AUTO.ultimaGravacao;
+  if (!g) return '';
+  if (!g.mudancas) return 'pedidos conferidos às ' + horaCurta(g.em) + ', sem mudança';
+  const partes = [g.novos + ' novo' + (g.novos === 1 ? '' : 's'), g.alterados + ' alterado' + (g.alterados === 1 ? '' : 's'), g.fora + ' fora do arquivo'];
+  if (g.voltaram) partes.push(g.voltaram + ' de volta ao arquivo');
+  return 'pedidos gravados às ' + horaCurta(g.em) + ': ' + partes.join(', ') + (g.pendente ? ' (aguardando a confirmação do banco)' : '');
+}
+// Situação da leitura automática: onde = 'dados' (Importar dados › Vendas) ou 'pedidos' (Entregas › Pedidos).
+// Conferente e preview não veem nada.
+function situacaoAutoHtml(onde) {
+  if (E.preview || !podeGerirPedidos()) return '';
+  const la = cfgAuto();
+  const s = AUTO.situacao;
+  const btnAutorizar = '<button class="btn sec btn-sm" type="button" data-auto-autorizar>' + icone('i-lock-simple') + 'Autorizar a pasta</button>';
+  if (onde === 'pedidos') {
+    if (!la.ligada) return '';
+    let cls = '', ic = 'i-clock', txt = '', extra = '';
+    if (s === 'sem_navegador') { cls = ' aten'; ic = 'i-warning'; txt = 'Leitura automática: este navegador não lê a pasta do robô (use o Chrome ou o Edge no computador).'; }
+    else if (s === 'sem_pasta') { cls = ' aten'; ic = 'i-warning'; txt = 'Leitura automática: nenhuma pasta de vendas escolhida neste computador (Importar dados).'; }
+    else if (s === 'autorizar') { cls = ' aten'; ic = 'i-warning'; txt = 'Leitura automática parada: autorize a pasta de novo.'; extra = btnAutorizar; }
+    else if (s === 'sem_internet') { cls = ' aten'; ic = 'i-wifi-slash'; txt = 'Leitura automática: sem internet, volta sozinha.'; }
+    else if (s === 'erro') { cls = ' erro'; ic = 'i-warning'; txt = 'Leitura automática: ' + AUTO.erro; }
+    else {
+      ic = 'i-arrows-clockwise';
+      const g = AUTO.ultimaGravacao;
+      txt = s === 'lendo' ? 'Leitura automática: lendo o arquivo da pasta…'
+        : 'Leitura automática: ' + (g ? 'última atualização às ' + horaCurta(g.em) : s === 'sem_vendas_hoje' ? 'o arquivo ainda não tem vendas de hoje' : 'aguardando a primeira leitura') +
+          (AUTO.ultimaVerificacao ? ' · verificado às ' + horaCurta(AUTO.ultimaVerificacao) : '');
+    }
+    return '<p class="auto-linha' + cls + '" role="status">' + icone(ic) + '<span>' + esc(txt) + '</span>' + extra + '</p>';
+  }
+  // Importar dados › Vendas
+  if (!la.ligada) return temPasta() ? '<p class="ajuda auto-desligada">' + icone('i-clock') + 'Leitura automática da pasta: desligada' + (ehAdmin() ? ' (liga-se em Configurações › Entregas).' : ' (um administrador liga em Configurações › Entregas).') + '</p>' : '';
+  const titulo = '<b>Leitura automática da pasta</b> · a cada ' + la.intervaloMin + ' min';
+  if (s === 'sem_navegador') return '<div class="aviso">' + icone('i-warning') + '<div>' + titulo + '<br>Ligada, mas este navegador não lê pastas do computador. Use o Chrome ou o Edge no computador em que fica a pasta do robô.</div></div>';
+  if (s === 'sem_pasta') return '<div class="aviso">' + icone('i-warning') + '<div>' + titulo + '<br>Ligada, mas nenhuma pasta de vendas foi escolhida neste computador. Clique em "Escolher pasta" e escolha a pasta do robô.</div></div>';
+  if (s === 'autorizar') return '<div class="aviso">' + icone('i-warning') + '<div>' + titulo + '<br>O navegador pede que você autorize de novo a leitura da pasta (costuma acontecer depois de reiniciar o navegador).<div class="botoes-inline">' + btnAutorizar + '</div></div></div>';
+  if (s === 'sem_internet') return '<div class="aviso">' + icone('i-wifi-slash') + '<div>' + titulo + '<br>Sem internet: a leitura automática volta sozinha quando a conexão voltar.</div></div>';
+  const detalhes = [];
+  if (AUTO.ultimaVerificacao) detalhes.push('última verificação às ' + horaCurta(AUTO.ultimaVerificacao));
+  const res = textoResultadoAuto();
+  if (res) detalhes.push(res);
+  detalhes.push(la.dashboardMin > 0 ? (AUTO.ultimoDashboard ? 'Dashboard atualizado às ' + horaCurta(AUTO.ultimoDashboard) : 'Dashboard: atualiza no máximo a cada ' + la.dashboardMin + ' min') : 'Dashboard: só pelo envio manual');
+  const estado = s === 'lendo' ? 'Lendo o arquivo da pasta…' : s === 'sem_vendas_hoje' ? 'O arquivo ainda não tem vendas de hoje.' : s === 'ok' ? 'Pedidos de hoje em dia com o arquivo.' : s === 'erro' ? '' : 'Ligada, aguardando a próxima verificação.';
+  let h = '<div class="aviso ' + (s === 'erro' ? 'erro' : 'ok') + '" role="status">' + icone(s === 'erro' ? 'i-warning' : s === 'lendo' ? 'i-clock' : 'i-arrows-clockwise') + '<div>' + titulo +
+    (s === 'erro' ? '<br>' + esc(AUTO.erro) : estado ? '<br>' + estado : '') +
+    '<br><span class="fornecedores">' + esc(detalhes.join(' · ')) + '</span>' +
+    (AUTO.erroDashboard ? '<br><b>' + esc(AUTO.erroDashboard) + '</b>' : '') + '</div></div>';
+  return h;
+}
+// Atualiza só as linhas de situação que estão na tela (não redesenha nada mais nem tira o foco do campo em uso).
+function atualizarIndicadoresAuto() {
+  for (const el of document.querySelectorAll('[data-auto-situacao]')) el.innerHTML = situacaoAutoHtml(el.dataset.autoSituacao);
+}
+function ligarEventosAuto() {
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-auto-autorizar]')) autorizarPastaAuto();
+  });
+  window.addEventListener('online', reconfigurarAuto);
+  window.addEventListener('offline', reconfigurarAuto);
+  // Aba em segundo plano: o navegador espaça os temporizadores; ao voltar a ficar visível, verifica se já passou a hora.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !AUTO.timer) return;
+    if (Date.now() - AUTO.ultimaVerificacao >= AUTO.intervaloMs) cicloAuto();
+  });
 }
 
 /* ---------- estado dos pedidos (tudo calculado no aparelho) ---------- */
@@ -5255,6 +5646,7 @@ function preencherPedidos(box) {
     if (b) b.disabled = est.situacao === 'entregue';
     return;
   }
+  pon('auto', situacaoAutoHtml('pedidos'));
   if (PED.segmento === 'anteriores') { pon('lista', listaAnterioresHtml()); return; }
   const todos = pedidosDoDiaComEstado();
   pon('aviso', avisoListaPedidosHtml(todos));
@@ -5274,6 +5666,7 @@ function esqueletoListaPedidos() {
   const ctrl = '<div class="controles">' + (podeGerirPedidos() ? '<button class="btn" type="button" data-ped-importar>' + icone('i-upload-simple') + 'Atualizar pedidos</button>' : '') +
     '<button class="btn sec" type="button" data-ent-recarregar title="Recarregar do banco" aria-label="Atualizar">' + icone('i-arrows-clockwise') + '<span class="so-largo">Atualizar</span></button></div>';
   let h = cabecalhoTela(null, 'Pedidos', 'Conferência da entrega: abra o pedido e bipe uma caixa de cada lote.', ctrl);
+  if (podeGerirPedidos()) h += '<div data-ped-sec="auto" data-auto-situacao="pedidos"></div>';
   h += '<div class="segmentos" role="tablist" aria-label="Quais pedidos">' +
     '<button class="segmento' + (PED.segmento === 'dia' ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (PED.segmento === 'dia') + '" data-ped-seg="dia">' + icone('i-calendar-blank') + '<span>Do dia</span></button>' +
     '<button class="segmento' + (PED.segmento === 'anteriores' ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (PED.segmento === 'anteriores') + '" data-ped-seg="anteriores">' + icone('i-clock') + '<span>Dias anteriores</span></button></div>';
@@ -5845,6 +6238,7 @@ async function conferirImportacao() {
   const f = ENTD.folha;
   if (!f || f.tipo !== 'importarPedidos') return;
   if (!navigator.onLine || ENT.estado !== 'conectado') { f.msg = { tipo: 'erro', texto: 'Sem conexão com o banco de entregas. Atualizar pedidos precisa de internet.' }; return renderFolha(); }
+  if (AUTO.gravandoPedidos) { f.msg = { tipo: 'erro', texto: 'A leitura automática da pasta está atualizando os pedidos agora. Tente de novo em instantes.' }; return renderFolha(); }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dia || '') || f.dia > hojeSP()) { f.msg = { tipo: 'erro', texto: 'Escolha um dia válido (até hoje).' }; return renderFolha(); }
   const rows = f.fonte === 'painel' ? E.bruto.vendas.rows : f.rows;
   if (!rows) { f.msg = { tipo: 'erro', texto: f.fonte === 'arquivo' ? 'Escolha o arquivo de vendas.' : 'Não há vendas carregadas no painel.' }; return renderFolha(); }
@@ -6754,6 +7148,7 @@ function mostrarApp() {
   document.getElementById('usuario-email').textContent = E.preview ? 'Modo preview (administrador)' : (E.sessao.email || localStorage.getItem(CHAVE_EMAIL) || '');
   atualizarAbaConfig();
   irPara(location.hash.slice(1) || 'dashboard');
+  reconfigurarAuto();
 }
 
 function sair(msg) {
@@ -6764,6 +7159,7 @@ function sair(msg) {
   localStorage.removeItem(CHAVE_VALIDADO);
   E.sessao = { email: '', papel: 'usuario', validado: false };
   E.cfg = null;
+  zerarAuto();
   sairEntregas();
   destruirGraficos('');
   mostrarLogin(msg);
@@ -6944,6 +7340,7 @@ async function iniciar() {
   ligarEventosEntregas();
   ligarEventosPedidos();
   ligarEventosDiferencas();
+  ligarEventosAuto();
   ligarLogin();
   await carregarPastas();
   if (typeof window.__MELLPE_PREVIEW__ === 'string') {
